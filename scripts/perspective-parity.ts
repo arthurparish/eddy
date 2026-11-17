@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { readFile,writeFile,mkdir } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { perspectiveFixtures } from './perspective-fixtures';
+import { validateDocument } from '../src/shared/documentValidation';
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane/parity';
+await mkdir(output,{recursive:true});await mkdir('.cache',{recursive:true});
+const fixtures=perspectiveFixtures();for(const fixture of fixtures)validateDocument(fixture.document);
+const documents=output+'/perspective-documents.json';await writeFile(documents,JSON.stringify(fixtures,null,2));
+const canonical=await readFile('scripts/compositor-parity.ts','utf8');
+const seam="await waitForMedia(document.getElementById('preview'));await document.fonts.ready;await paint();";
+assert.equal(canonical.split(seam).length,2,'Pinned canonical readiness seam');
+// Keep the canonical suite/thresholds untouched; this wrapper adds readiness only for the new asynchronous surfaces.
+const readiness=seam+"const deadline=performance.now()+30000;while(!document.querySelector('#preview canvas[data-projective-ready]')||[...document.querySelectorAll('#preview canvas[data-projective-ready]')].some(c=>c.dataset.projectiveReady!=='true'||Number(c.dataset.projectiveFrame)!==frame)){if(performance.now()>deadline)throw new Error('Perspective preview did not finish frame '+frame);await paint();}";
+const runner='.cache/perspective-parity-runner.ts';
+const saturated=process.argv.includes('--saturated');
+const fixtureImage="nullsrc=s=180x140,geq=lum='64+96*X/W+32*Y/H':cb=128:cr=128";
+const source=canonical.replaceAll("from './","from '../scripts/").replaceAll("from '../scripts/src/","from './src/").replace(seam,readiness);
+await writeFile(runner,saturated?source:source.replace("'testsrc=size=180x140:rate=1'",JSON.stringify(fixtureImage)));
+await writeFile(output+'/harness-provenance.json',JSON.stringify({canonicalSourceSha256:createHash('sha256').update(canonical).digest('hex'),canonicalModified:false,adapter:'Adds readiness for asynchronous projective surfaces and a neutral two-axis luminance fixture. All original comparison/probe/MP4 thresholds unchanged.',fixtureImage:saturated?'Original saturated testsrc control':fixtureImage,fixtures:fixtures.length},null,2));
+const flags=process.argv.slice(2).filter(arg=>!arg.startsWith('--output=')&&arg!=='--saturated');
+const child=spawn(process.execPath,['--import','tsx',runner,'--documents='+documents,'--output='+output,...flags],{stdio:'inherit',windowsHide:true});
+const code=await new Promise<number|null>((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});process.exitCode=code??1;

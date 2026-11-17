@@ -1,0 +1,124 @@
+{
+  "target": "Eddy",
+  "startingHead": "8bf6a5561110eedfdfa80dab407613b51f165f16",
+  "localOnly": true,
+  "site": {
+    "projectId": "appgprj_6aacc4385e248191a158cb46a6af9c53",
+    "title": "Eddy",
+    "slug": "eddy-engineering-preview",
+    "url": "https://eddy-engineering-preview.igs-group-4819.chatgpt.site",
+    "versionRetained": 29,
+    "metadataRenameComplete": true,
+    "buildDeploymentPerformed": false,
+    "audiencePreserved": true,
+    "descriptionRequired": "Eddy Site composition editor"
+  },
+  "environment": [
+    {
+      "from": "KINEMOTION_REPRO_BORDER",
+      "to": "EDDY_REPRO_BORDER",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_REPRO_DOCUMENT",
+      "to": "EDDY_REPRO_DOCUMENT",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_REPRO_KEEP",
+      "to": "EDDY_REPRO_KEEP",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_REPRO_NO_PARENT",
+      "to": "EDDY_REPRO_NO_PARENT",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_REPRO_OPAQUE",
+      "to": "EDDY_REPRO_OPAQUE",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_REPRO_RADIUS",
+      "to": "EDDY_REPRO_RADIUS",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_REPRO_SCALE",
+      "to": "EDDY_REPRO_SCALE",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_TEST_DIST",
+      "to": "EDDY_TEST_DIST",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_TEST_FFMPEG",
+      "to": "EDDY_TEST_FFMPEG",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    },
+    {
+      "from": "KINEMOTION_TEST_MIGRATIONS",
+      "to": "EDDY_TEST_MIGRATIONS",
+      "action": "Local test/development configuration only; set new key and remove old key. No fallback."
+    }
+  ],
+  "buildDefines": [
+    "__EDDY_CLIENT_BUILD_ID__",
+    "__EDDY_BENCHMARK_BUILD__"
+  ],
+  "oauth": {
+    "scope": {
+      "from": "kinemotion",
+      "to": "eddy"
+    },
+    "audience": {
+      "from": "https://kinemotion-engineering-preview.igs-group-4819.chatgpt.site/api/mcp",
+      "to": "https://eddy-engineering-preview.igs-group-4819.chatgpt.site/api/mcp"
+    },
+    "preserve": [
+      "MCP_AUTH_ISSUER",
+      "MCP_AUTH_JWKS_URL",
+      "MCP_USER_MAP",
+      "SITE_USER_MAP",
+      "MCP_FILE_HOSTS",
+      "existing provider client ID and owner IDs"
+    ],
+    "update": [
+      "MCP_AUTH_AUDIENCE",
+      "OAuth provider resource/audience and scope",
+      "provider allowed origins/callbacks referencing the changed Site origin",
+      "connector registration: display Eddy and discover eddy_* only"
+    ],
+    "existingClientId": "oaiapp_UHrSc7nYQSTsEo6KRM9v7Let"
+  },
+  "infrastructure": {
+    "controlledWorkerName": "eddy (disposable local preview only)",
+    "controlledD1Name": "eddy-local-projects (disposable local only)",
+    "controlledR2Name": "eddy-local-assets (disposable local only)",
+    "liveNames": "No human-readable Worker/D1/R2/Auth0 resource names are declared in source. Live provider names were not inventoried through credentials; resolve opaque resource IDs at authorized cutover, preserve them and rename labels in place where supported.",
+    "opaqueIdsMustNotChange": [
+      "Site project_id",
+      "auth_client_id",
+      "existing DB and BUCKET resource IDs",
+      "owner/project/revision/session/asset/request IDs"
+    ]
+  },
+  "storage": {
+    "bindings": {
+      "d1": "DB",
+      "r2": "BUCKET",
+      "static": "ASSETS"
+    },
+    "lastAppliedMigration": "0015_reclamation_holders",
+    "sqlMigrationRequired": false,
+    "objectMigrationRequired": false,
+    "preserveAllHistoricalEvidence": true,
+    "browserTransferProcedure": "namespace-cutover.md: deployment order step 2",
+    "browserReaderRemoval": "Only after retained drafts/claims are transferred and no former keys remain."
+  },
+  "deploymentOrder": "namespace-cutover.md",
+  "noProductionAuthenticationPerformed": true
+}

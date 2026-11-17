@@ -1,0 +1,15 @@
+# Deployment
+
+The existing OpenAI Site is Eddy. `.openai/hosting.json` links this source folder to that Site. The deployed client and Worker use the existing D1 `DB`, R2 `BUCKET` and static `ASSETS` bindings. No separately operated Eddy runtime is needed for normal user workflows.
+
+Run the relevant [checks](checks.md), build with `npm run sites:build`, then publish a version to the **existing** Site using the Sites connector. A local build does not publish. Confirm the deployment succeeds, an existing signed-in project still opens, and media/edit/export workflows work in the browser. Preserve the existing D1/R2 bindings and data. Deployment staging directories and archives are temporary.
+
+## Database migrations
+
+The integrated migration chain contains 16 migrations, `0000_opposite_johnny_storm`, `0001_puzzling_gateway`, `0002_v7_sites_compatibility`, `0003_loose_gressill`, `0004_benchmark_campaigns`, `0005_bounded_reads`, `0006_executor_lifecycle`, `0007_project_workspace`, `0008_transport_cleanup`, `0009_benchmark_deletion_receipts`, `0010_semantic_retention`, `0011_project_lifecycle`, `0012_restore_fence`, `0013_aggregate_limits`, `0014_deleted_session_requests`, `0015_reclamation_holders`. The current head is `0015_reclamation_holders`. Existing projects, revisions, sessions and acknowledged assets are retained. Fresh stores apply the full history; managed deployment projections preserve already-applied schema. Take a supported D1 backup before deployment where available. Managed Sites does not expose native scheduler state through the supported workflow. `npm run sites:deployment-preflight` returns **SKIPPED — managed Sites scheduler state not exposed** when evidence is unavailable, stale, mismatched or does not establish the native schedule. Fresh matching evidence of the 15-minute trigger returns PASS. Unavailable evidence alone does not block ordinary development or release checks. Local scheduled-handler cleanup tests remain required where relevant. Escalate only with concrete evidence that cleanup is failing and causing a functional or storage problem.
+
+## MCP activation
+
+The Worker exposes OAuth-protected `/api/mcp` and public `/.well-known/oauth-protected-resource`. Ordinary Site routes use Sign in with ChatGPT's authenticated `oai-authenticated-user-email` header and the server-side `SITE_USER_MAP` JSON binding, which maps approved email addresses to existing Eddy owner IDs. Anonymous API requests receive 401; signed-in users absent from the map receive 403 before D1/R2. Sites can serve static files before the Worker, so the public HTML is a minimal sign-in view whose small bootstrap loads the editor only after `/api/me` authorizes the visitor. Static client bundles contain no private project data; D1/R2 access stays behind the Worker guard. MCP uses its separate Auth0 `MCP_USER_MAP`. Configure `SITE_USER_MAP` before changing the Site audience to public. The browser-operation executor runs inside an approved signed-in Site session tab; see [MCP](mcp.md#external-activation).
+
+Node/npm, Vite, TypeScript and Miniflare are build/test tools. The deployed runtime is the Site Worker and browser.

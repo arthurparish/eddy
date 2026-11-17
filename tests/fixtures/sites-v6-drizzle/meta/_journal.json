@@ -1,0 +1,8 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "entries": [
+    { "idx": 0, "version": "6", "when": 1789709881801, "tag": "0000_opposite_johnny_storm", "breakpoints": true },
+    { "idx": 1, "version": "6", "when": 1789952508289, "tag": "0001_puzzling_gateway", "breakpoints": true }
+  ]
+}

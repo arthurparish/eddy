@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
+import {syntheticDocument} from '../tests/synthetic';
+import {scaleDocument} from '../tests/consolidation-fixtures';
+import {capabilityCatalogue} from '../src/shared/compositionCapabilities';
+import {revisionBaselines} from '../benchmarks/revisions/baselines';
+import {blankDocument,sourceForDocument} from '../src/shared/compositionSession';
+import {metrics} from '../src/shared/runMetrics';
+// @ts-expect-error Shared preview runtime.
+import {sitesRuntime} from './sites-runtime.mjs';
+const directory=await mkdtemp(path.join(os.tmpdir(),'eddy-sites-session-'));let runtime=await sitesRuntime(directory);
+const origin='https://eddy.test';
+const request=(route:string,method='GET',data?:unknown,token='',owner='alice')=>runtime.dispatchFetch(origin+route,{method,headers:{...(owner?{'oai-authenticated-user-email':`${owner}@example.test`}:{}),Origin:origin,'Content-Type':'application/json',...(token?{'x-composition-claim':token}:{})},body:data===undefined?undefined:JSON.stringify(data)});
+const ok=async(response:any)=>{const value=await response.json();assert.ok(response.ok,response.status+': '+JSON.stringify(value));return value;};
+let session:any,token='';const route=(action='')=>'/api/composition/sessions/'+session.id+(action?'/'+action:'');
+const call=async(action:string,data:Record<string,unknown>={})=>{const value=await ok(await request(route(action),'POST',{...data,expectedVersion:session.version},token));session=value.session??value;return value;};
+const build=async()=>{const source=await ok(await request(route('source')));return call('build',{sourceRevision:source.revision,sourceHash:source.hash,document:syntheticDocument(session.projectId)});};
+try{
+  assert.deepEqual(blankDocument('fresh','Fresh').elements,[]);
+  const largeWorkspace=await ok(await request('/api/projects','POST',{document:scaleDocument(1200)}));
+  const largeSession=await ok(await request('/api/composition/sessions','POST',{projectId:largeWorkspace.document.id,expectedRevision:1,request:'Large baseline round trip'}));
+  const largeRoute='/api/composition/sessions/'+largeSession.id;
+  assert.deepEqual(await ok(await request('/api/projects/'+largeWorkspace.document.id+'/status')),{revision:1,active_session_id:largeSession.id});
+  const largeSource=await ok(await request(largeRoute+'/source'));
+  assert.deepEqual(JSON.parse(largeSource.files['baseline.json']),largeWorkspace.document);
+  const largeClaim=await ok(await request(largeRoute+'/claim','POST',{}));
+  const largeBuild=await ok(await request(largeRoute+'/build','POST',{expectedVersion:largeClaim.session.version,sourceRevision:largeSource.revision,sourceHash:largeSource.hash,document:largeWorkspace.document},largeClaim.claimToken));
+  await ok(await request(largeRoute+'/complete','POST',{expectedVersion:largeBuild.session.version},largeClaim.claimToken));
+  assert.deepEqual(await ok(await request('/api/projects/'+largeWorkspace.document.id+'/status')),{revision:2,active_session_id:null});
+  assert.deepEqual((await ok(await request('/api/projects/'+largeWorkspace.document.id+'/workspace'))).document,largeWorkspace.document);
+  // Historical snapshots must not bypass the current admission contract.
+  const db=await runtime.getD1Database('DB');
+  const legacyFiles={...largeSource.files,'baseline.json':JSON.stringify(largeWorkspace.document,null,2)};
+  assert.ok(new TextEncoder().encode(JSON.stringify(legacyFiles)).length>900_000);
+  await db.prepare('UPDATE revisions SET source_files = ? WHERE project_id = ? AND revision = 1').bind(JSON.stringify(legacyFiles),largeWorkspace.document.id).run();
+  const rejectedRestore=await request('/api/projects/'+largeWorkspace.document.id+'/revisions/1','POST',{expectedRevision:2});
+  assert.equal(rejectedRestore.status,400,'An oversized historical source must fail before publishing a restored revision.');
+  assert.equal((await ok(await request('/api/projects/'+largeWorkspace.document.id+'/workspace'))).workspaceRevision,2);
+  await db.prepare('UPDATE revisions SET source_files = ? WHERE project_id = ? AND revision = 2').bind(JSON.stringify(legacyFiles),largeWorkspace.document.id).run();
+  const rejectedSession=await request('/api/composition/sessions','POST',{projectId:largeWorkspace.document.id,expectedRevision:2,request:'Reject unsupported stored source'});
+  assert.equal(rejectedSession.status,400,'Reject an unsupported baseline before opening a session or claiming its project.');
+  assert.equal((await db.prepare('SELECT active_session_id FROM projects WHERE id = ?').bind(largeWorkspace.document.id).first()).active_session_id,null);
+  assert.equal((await db.prepare('SELECT source_files FROM revisions WHERE project_id = ? AND revision = 1').bind(largeWorkspace.document.id).first()).source_files,JSON.stringify(legacyFiles),'Never rewrite historical authored source.');
+  assert.equal(blankDocument('fresh','Fresh').background,'#ffffff');
+  const sequence=(names:string[])=>names.map((event,index)=>({event,at:new Date(index*1000).toISOString()}));
+  assert.equal(metrics(sequence(['source-write','build-success','preview-frame','complete']),{},'completed').selfRevisionPasses,0);
+  const sample=metrics(sequence(['source-read','source-write','build-success','preview-frame','source-write','build-success','complete']),{'project.ts':'x'},'completed');
+  assert.equal(sample.selfRevisionPasses,1);assert.equal(sample.writesAfterInspection,1);assert.equal(sample.buildsAfterInspection,1);assert.equal(sample.editBuildInspectLoops,1);
+  for(const baseline of Object.values(revisionBaselines)){
+    const imported=await ok(await request('/api/projects','POST',{document:baseline}));
+    const seeded=await ok(await request('/api/composition/sessions','POST',{projectId:imported.document.id,expectedRevision:1,request:'Benchmark baseline identity check',benchmark:true}));
+    const source=await ok(await request('/api/composition/sessions/'+seeded.id+'/source'));
+    assert.deepEqual(source.files,sourceForDocument({...baseline,id:imported.document.id}),'Sites imports the same fixed baseline/source as Node.');
+    await ok(await request('/api/composition/sessions/'+seeded.id+'/cancel','POST',{expectedVersion:seeded.version}));
+  }
+  assert.equal((await request('/api/composition/sessions','GET',undefined,'','')).status,401);
+  session=await ok(await request('/api/composition/sessions','POST',{title:'Autonomous test',request:'Fresh intent',benchmark:true}));
+  const id=session.id,projectId=session.projectId;assert.equal(session.baseProjectRevision,null);
+  assert.equal((await request(route(),'GET',undefined,'','bob')).status,404);
+  assert.equal((await request('/api/composition/sessions','POST',{projectId,expectedRevision:0,request:'Another writer'})).status,409);
+  const parallel=await ok(await request('/api/composition/sessions','POST',{title:'Parallel',request:'Different project'}));
+  assert.equal((await request('/api/composition/sessions/'+parallel.id+'/cancel','POST',{expectedVersion:parallel.version})).status,200);
+  const claims=await Promise.all([request(route('claim'),'POST',{}),request(route('claim'),'POST',{})]);assert.deepEqual(claims.map(r=>r.status).sort(),[200,409]);
+  const claimed=await ok(claims.find(r=>r.status===200)!);session=claimed.session;token=claimed.claimToken;
+  const initial=await ok(await request('/api/projects/'+projectId+'/workspace'));assert.equal(initial.workspaceRevision,0);
+  assert.equal((await request('/api/projects/'+projectId+'/workspace','PUT',{expectedRevision:1,document:initial.document})).status,423);
+  const context=await ok(await request(route('context')));assert.ok(context.contract.length<2000,`Startup contract must remain compact: ${context.contract.length} characters`);assert.ok(!('files' in context));assert.equal(context.session.projectBrief,'Fresh intent');
+  const contextText=JSON.stringify(context);assert.ok(context.contract.includes('technical scaffolding')&&context.contract.includes('no implied house style'));
+  assert.ok(context.tools.includes('eddy_get_text_layout'),'Startup lists the typography inspection tool.');
+  for(const field of ['textAppearance.alignment','glyphBounds','lineBaselines'])assert.ok(context.contract.includes(field),'Every composing agent receives typography guidance: '+field);
+  assert.ok(context.contract.includes('authorTransition')&&context.contract.includes('Preserve existing dormant tracks'),'Compact startup retains active-range authoring and legacy-track guidance.');
+  for(const excluded of ['Signal','Vizylab','evaluator','score','prior agent reasoning'])assert.ok(!contextText.includes(excluded),`Fresh context leaked ${excluded}`);
+  assert.equal(context.session.request,'Fresh intent');assert.deepEqual(JSON.parse(context.source.files['baseline.json']).elements,[]);assert.ok(context.capabilities.length&&context.tools.length);
+  const original=await ok(await request(route('source')));
+  const readsBefore=(await ok(await request(route('events')))).filter((e:any)=>e.event==='source-read').length;
+  for(let poll=0;poll<3;poll++) {
+    await ok(await request(route('context?observer=1')));
+    await ok(await request(route('source?observer=1')));
+  }
+  assert.equal((await ok(await request(route('events')))).filter((e:any)=>e.event==='source-read').length,readsBefore,'Passive observer refresh must not record semantic source reads.');
+  await ok(await request(route('source')));
+  assert.equal((await ok(await request(route('events')))).filter((e:any)=>e.event==='source-read').length,readsBefore+1,'Explicit source reads remain recorded.');
+  assert.equal((await request(route('source'),'POST',{expectedVersion:session.version,files:{'project.ts':'','../escape.ts':''}},token)).status,400);
+  const writes=await Promise.all(['A','B'].map(label=>request(route('source'),'POST',{expectedVersion:session.version,files:{...original.files,'project.ts':original.files['project.ts']+'\n// '+label}},token)));
+  assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);session=await ok(await request(route()));
+  const snapshot=await ok(await request(route('source')));assert.equal(snapshot.revision,1);
+  const built=await build();assert.equal(built.build.sourceHash,snapshot.hash);
+  assert.equal((await request(route('build'),'POST',{expectedVersion:session.version,sourceHash:original.hash,sourceRevision:0,document:syntheticDocument(projectId)},token)).status,409);
+  const versionBeforePreview=session.version;
+  await call('preview',{buildId:session.buildId,frame:17});await call('preview',{buildId:session.buildId,from:1,to:44});
+  assert.equal(session.version,versionBeforePreview,'Observational previews must not advance authoring CAS.');
+  const caps=await ok(await request(route('capabilities?query=geometry')));assert.ok(caps.some((x:any)=>x.id==='geometry'));
+  for(const capability of capabilityCatalogue) {
+    const values=await ok(await request(route('capabilities?query='+capability.id)));
+    const entry=values.find((v:any)=>v.id===capability.id);
+    for(const [index,name] of [...capability.types,...('helpers' in capability?capability.helpers:[])].entries())assert.ok(entry.declarations[index]?.includes(name),capability.id+'/'+name+' missing from Sites');
+  }
+  for(const helper of ['makeBase','makeTransition'])assert.ok((await ok(await request(route('capabilities?query='+helper)))).some((entry:any)=>entry.declarations.some((d:string)=>d.includes('export const '+helper))));
+  assert.ok(context.capabilities.every((entry:any)=>Object.keys(entry).sort().join(',')==='id,summary'),'Startup includes only the compact index.');
+  await call('source',{files:{...snapshot.files,'project.ts':snapshot.files['project.ts']+'\n// persisted after viewing'}});
+  const saved=await ok(await request(route('source')));await runtime.dispose();runtime=await sitesRuntime(directory);assert.deepEqual(await ok(await request(route('source'))),saved,'Draft survives runtime restart.');
+  session=await ok(await request(route()));assert.equal((await request(route('complete'),'POST',{expectedVersion:session.version},token)).status,409,'Internal publish rejects stale build.');
+  await build();await call('complete');assert.equal(session.status,'completed');assert.equal((await ok(await request('/api/projects/'+projectId+'/workspace'))).workspaceRevision,1);
+  const events=await ok(await request(route('events')));assert.ok(events.some((e:any)=>e.event==='preview-playback'&&JSON.parse(e.details).to===44));assert.ok(events.some((e:any)=>e.event==='complete'));assert.ok(events.some((e:any)=>e.event==='capability-query'));
+  const listed=await ok(await request(`/api/composition/sessions?projectId=${projectId}`));assert.ok(listed.items.some((item:any)=>item.id===id&&item.metrics.selfRevisionPasses===1));
+  const exported=await ok(await request(`/api/composition/sessions/${id}/export`));assert.equal(exported.format,'eddy-agent-run');assert.equal(exported.session.status,'completed');assert.equal(exported.finalDocument.id,projectId);assert.equal(exported.retainedBuilds.length,2);assert.equal(exported.retainedSources.length,3);
+  assert.equal((await request(`/api/composition/sessions/${id}/export`,'GET',undefined,'','bob')).status,404);
+  assert.deepEqual(await ok(await request('/api/composition/sessions?projectId='+projectId,'GET',undefined,'','bob')),{items:[],nextCursor:null});
+  const revision=await ok(await request('/api/composition/sessions','POST',{projectId,expectedRevision:1,request:'Narrow revision'}));session=revision;token='';const claim2=await ok(await request(route('claim'),'POST',{}));session=claim2.session;token=claim2.claimToken;
+  assert.deepEqual((await ok(await request(route('source')))).files,saved.files);assert.equal(session.projectBrief,'Fresh intent');assert.equal(session.request,'Narrow revision');
+  await build();await call('complete');assert.equal(session.status,'completed');assert.ok(!(await ok(await request(route('events')))).some((e:any)=>e.event.startsWith('preview')),'No preview gate.');
+  const cancel=await ok(await request('/api/composition/sessions','POST',{projectId,expectedRevision:2,request:'Cancelled draft'}));session=cancel;token='';await call('cancel');assert.equal((await ok(await request('/api/projects/'+projectId+'/workspace'))).workspaceRevision,2);
+  const constraint=await ok(await request('/api/composition/sessions','POST',{title:'Constraint',request:'Explicit width',hardConstraints:{width:100}}));session=constraint;const cc=await ok(await request(route('claim'),'POST',{}));session=cc.session;token=cc.claimToken;await build();assert.equal((await request(route('complete'),'POST',{expectedVersion:session.version},token)).status,422);await call('cancel');
+  await (await runtime.getD1Database('DB')).prepare('UPDATE store_maintenance SET retention_enabled = 1 WHERE id = 1').run(); // Disposable retention qualification only.
+  session=await ok(await request('/api/composition/sessions','POST',{title:'Ordinary retention test',request:'Exercise pruning.'}));token='';
+  const ordinaryClaim=await ok(await request(route('claim'),'POST',{}));session=ordinaryClaim.session;token=ordinaryClaim.claimToken;
+  const ordinaryInitial=await ok(await request(route('source')));
+  await call('source',{files:{...ordinaryInitial.files,'project.ts':ordinaryInitial.files['project.ts']+'\n// first'}});await build();
+  const firstBuild=session.buildId;await call('preview',{buildId:firstBuild,frame:1});
+  const ordinarySource=await ok(await request(route('source')));
+  await call('source',{files:{...ordinarySource.files,'project.ts':ordinarySource.files['project.ts']+'\n// second'}});await build();
+  const ordinaryExport=await ok(await request(route('export')));assert.equal(ordinaryExport.retainedBuilds.length,1);assert.equal(ordinaryExport.retainedSources.length,2);assert.equal(ordinaryExport.metrics.selfRevisionPasses,1);assert.ok(ordinaryExport.events.some((event:any)=>event.buildId===firstBuild));
+  assert.ok(ordinaryExport.retention.includes('pruned'));
+  assert.equal((await request('/api/composition/sessions/'+id+'/claim','POST',{})).status,409);
+  console.log('Sites autonomous session checks passed: source CAS, build provenance, free inspection, persisted recovery, atomic completion, no-review completion, revisions, cancellation, constraints, ownership, concurrent projects and passive telemetry.');
+}finally{await runtime.dispose();await rm(directory,{recursive:true,force:true});}

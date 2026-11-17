@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { openBrowser } from '@remotion/renderer';
+
+const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-benchmark-ui-'));
+let browser: Awaited<ReturnType<typeof openBrowser>> | undefined;
+const server = http.createServer(async (req, res) => {
+  res.setHeader('Content-Type', req.url === '/ui.js' ? 'text/javascript' : 'text/html');
+  res.end(req.url === '/ui.js' ? await readFile(path.join(root, 'ui.js')) : '<div id="root"></div><script src="/ui.js"></script>');
+});
+try {
+  await build({ stdin: { contents: `import React from 'react'; import {createRoot} from 'react-dom/client'; import {Benchmarks,BenchmarkEvaluator} from './src/sites/Benchmarks';
+    window.pending=[]; window.fetch=(url,init)=>new Promise(resolve=>window.pending.push({url,init,resolve}));
+    window.deliver=(url,value,last=false)=>{const index=last?window.pending.findLastIndex(item=>item.url===url):window.pending.findIndex(item=>item.url===url); if(index<0)throw Error('Missing '+url); window.pending.splice(index,1)[0].resolve({ok:true,json:async()=>value});};
+    const root=createRoot(document.getElementById('root')); window.showEvaluator=id=>root.render(<BenchmarkEvaluator runId={id}/>); root.render(<Benchmarks/>);`, loader: 'tsx', resolveDir: process.cwd() },
+    outfile: path.join(root, 'ui.js'), bundle: true, platform: 'browser', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"development"', __EDDY_CLIENT_BUILD_ID__: '"test-client"' }, plugins: [{ name: 'state-only-renderer', setup(p) {
+      p.onResolve({ filter: /DocumentRenderer$|^@remotion\/player$/ }, () => ({ path: 'renderer', namespace: 'test' }));
+      p.onLoad({ filter: /.*/, namespace: 'test' }, () => ({ contents: 'export const Player=()=>null; export const DocumentRenderer=()=>null;' }));
+    } }] });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  browser = await openBrowser('chrome', { logLevel: 'error' });
+  const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
+  await page.goto({ url: `http://127.0.0.1:${(server.address() as { port: number }).port}`, timeout: 30_000 });
+  const wait = async (expression: string) => { const end = Date.now() + 10_000; while (!await page.evaluate(expression)) { if (Date.now() > end) throw Error('Timed out: ' + expression); await new Promise(resolve => setTimeout(resolve, 20)); } };
+  const deliver = (url: string, value: unknown, last = false) => page.evaluate(`window.deliver(${JSON.stringify(url)},${JSON.stringify(value)},${last})`);
+  const click = (label: string) => page.evaluate(`[...document.querySelectorAll('button')].find(item=>item.textContent.startsWith(${JSON.stringify(label)})).click()`);
+  const campaign = (id: string) => ({ id, name: id, type: 'generation', created_at: '2026-09-29', host_model: null, notes: '', runs: [], nextCursor: null });
+  await wait('window.pending.length===2');
+  await deliver('/api/benchmarks/definitions', { generation: [], revision: [] });
+  await deliver('/api/benchmarks/campaigns', { items: [campaign('A'), campaign('B')], nextCursor: null });
+  await wait("document.querySelectorAll('.sites-feature-row').length===2");
+  await click('Refresh'); await click('Refresh');
+  await deliver('/api/benchmarks/campaigns', { items: [campaign('A'), campaign('B'), campaign('C')], nextCursor: 'older' }, true);
+  await wait("document.querySelectorAll('.sites-feature-row').length===3");
+  await deliver('/api/benchmarks/campaigns', { items: [campaign('A'), campaign('B')], nextCursor: null });
+  await page.evaluate('new Promise(resolve=>setTimeout(resolve,50))');
+  assert.equal(await page.evaluate("document.querySelectorAll('.sites-feature-row').length"), 3, 'Late refresh cannot overwrite a newer list.');
+  await click('Load older campaigns'); await click('Refresh');
+  await deliver('/api/benchmarks/campaigns', { items: [campaign('A'), campaign('B'), campaign('C')], nextCursor: null });
+  await deliver('/api/benchmarks/campaigns?cursor=older', { items: [campaign('D')], nextCursor: 'obsolete-cursor' });
+  await page.evaluate('new Promise(resolve=>setTimeout(resolve,50))');
+  assert.equal(await page.evaluate("document.querySelectorAll('.sites-feature-row').length"), 3);
+  assert.equal(await page.evaluate("document.body.innerText.includes('Load older campaigns')"), false, 'Obsolete pagination cannot rewind the refreshed cursor.');
+  await click('A'); await click('B');
+  await deliver('/api/benchmarks/campaigns/B', campaign('B')); await wait("[...document.querySelectorAll('h2')].some(item=>item.textContent==='B')");
+  await deliver('/api/benchmarks/campaigns/A', campaign('A'));
+  await page.evaluate('new Promise(resolve=>setTimeout(resolve,50))');
+  assert.equal(await page.evaluate("[...document.querySelectorAll('h2')].some(item=>item.textContent==='A')"), false, 'Late campaign A cannot replace B.');
+  await click('Results'); await click('A'); await deliver('/api/benchmarks/campaigns/A', campaign('A'));
+  await deliver('/api/benchmarks/campaigns/B/results', { completed: 9, runCount: 9, failedBuilds: 0, buildFailureRate: 0, errorRunRate: 0, elapsedMs: {}, dimensions: {} });
+  await page.evaluate('new Promise(resolve=>setTimeout(resolve,50))');
+  assert.equal(await page.evaluate("document.body.innerText.includes('9/9 completed')"), false, 'Late results cannot cross campaign selection.');
+
+  const packet = (id: string) => ({ blindId: id, type: 'generation', request: id, hardConstraints: {}, finalDocument: { id, width: 10, height: 10, fps: 30, duration: 30 }, baselineDocument: null, evaluation: null, target: { buildId: id, output: { applicationBuildId: 'test-client' } }, evaluatorId: 'private-pseudonym', evaluationHistory: [], rubric: { digest: 'rubric' } });
+  await page.evaluate("window.showEvaluator('a')"); await wait("window.pending.some(item=>item.url==='/api/benchmarks/runs/a/evaluate')");
+  await page.evaluate("window.showEvaluator('b')"); await wait("window.pending.some(item=>item.url==='/api/benchmarks/runs/b/evaluate')");
+  await deliver('/api/benchmarks/runs/b/evaluate', packet('B'));
+  await deliver('/api/benchmarks/runs/a/evaluate', packet('A'));
+  await wait("document.body.innerText.includes('Blind ID B')");
+  assert.equal(await page.evaluate("document.body.innerText.includes('Blind ID A')"), false);
+  await page.evaluate("document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))");
+  await wait("window.pending.some(item=>item.init?.method==='POST')");
+  const submission = { id: 'submission-1', evaluatorId: 'private-pseudonym', predecessorId: null, submittedAt: '2026-10-03T00:00:00Z', notes: 'Original note', scores: { briefFit: 3 }, target: { buildId: 'B' } };
+  await deliver('/api/benchmarks/runs/b/evaluate', submission);
+  await wait("document.body.innerText.includes('Submit amendment')&&document.querySelectorAll('details').length===2");
+  await page.evaluate("document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))");
+  await wait("window.pending.some(item=>item.init?.method==='POST')");
+  assert.equal(await page.evaluate("JSON.parse(window.pending.find(item=>item.init?.method==='POST').init.body).predecessorId"), 'submission-1');
+  await page.evaluate("window.showEvaluator('c')"); await wait("window.pending.some(item=>item.url==='/api/benchmarks/runs/c/evaluate')");
+  await deliver('/api/benchmarks/runs/c/evaluate', packet('C'));
+  await deliver('/api/benchmarks/runs/b/evaluate', { ...submission, id: 'late-amendment', predecessorId: submission.id });
+  await wait("document.body.innerText.includes('Blind ID C')");
+  assert.equal(await page.evaluate("document.body.innerText.includes('late-amendment')||document.body.innerText.includes('Evaluation saved;')"), false, 'Late submission cannot update another run.');
+  await page.evaluate("window.showEvaluator('new-release')"); await wait("window.pending.some(item=>item.url==='/api/benchmarks/runs/new-release/evaluate')");
+  await deliver('/api/benchmarks/runs/new-release/evaluate', { ...packet('NEW'), target: { buildId: 'NEW', output: { applicationBuildId: 'new-client' } } });
+  await wait("document.body.innerText.includes('Reload this page before scoring')");
+  assert.equal(await page.evaluate("document.querySelector('form button').disabled"), true, 'Cached client fetching a new-release packet cannot score it.');
+  await page.evaluate("document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))");
+  assert.equal(await page.evaluate("window.pending.some(item=>item.init?.method==='POST')"), false);
+  console.log('Benchmark browser checks passed: delayed campaign/results/evaluator/submission responses and amendment history UX.');
+} finally { await browser?.close({ silent: true }); await new Promise<void>(resolve => server.close(() => resolve())); await rm(root, { recursive: true, force: true }); }

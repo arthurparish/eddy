@@ -1,0 +1,5879 @@
+{
+  "baseline": "0f5a8322cf39c5a2eb58e62d8be19297fbad54c5",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.7790.0 Safari/537.36",
+  "dimensions": [
+    320,
+    240
+  ],
+  "noMp4": false,
+  "instrument": true,
+  "thresholds": {
+    "lossless": {
+      "mean": 0.75,
+      "p99": 4,
+      "max": 8,
+      "analytic": 3
+    },
+    "codec": {
+      "mean": 2,
+      "p99": 12,
+      "interior": 6,
+      "video": "mean<=2 and interior<=6, colour edges reported separately"
+    }
+  },
+  "results": [
+    {
+      "id": "control",
+      "classification": "PASS",
+      "expectation": "Opaque children source-over in group local space, no effects.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "a-only",
+              "preview": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "name": "actual-overlap",
+              "preview": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "name": "b-only",
+              "preview": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "name": "outside",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.021080729166666666,
+              "p99": 1,
+              "max": 6
+            },
+            "nativeDecoded": {
+              "mean": 0.021080729166666666,
+              "p99": 1,
+              "max": 6
+            },
+            "regions": [
+              {
+                "name": "a-only",
+                "preview": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "input": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "decoded": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              },
+              {
+                "name": "actual-overlap",
+                "preview": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "input": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "decoded": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              },
+              {
+                "name": "b-only",
+                "preview": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "input": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "decoded": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              },
+              {
+                "name": "outside",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  2,
+                  2,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "opacity-overlap",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Composite opaque children, then multiply completed group alpha by .5 once.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 analytic actual-overlap: alpha 128/192, expected 128",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "a-only",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "actual-overlap",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                192
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "b-only",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "outside",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 3.5,
+              "p99": 64,
+              "max": 64
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 3.5,
+              "p99": 64,
+              "max": 64
+            },
+            "alpha": {
+              "mean": 3.5,
+              "p99": 64,
+              "max": 64
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 3.5,
+              "p99": 64,
+              "max": 64
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0712109375,
+              "p99": 2,
+              "max": 17
+            },
+            "nativeDecoded": {
+              "mean": 3.557356770833333,
+              "p99": 64,
+              "max": 67
+            },
+            "regions": [
+              {
+                "name": "a-only",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "decoded": [
+                  128,
+                  128,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "actual-overlap",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  192,
+                  192,
+                  192,
+                  255
+                ],
+                "decoded": [
+                  192,
+                  192,
+                  192,
+                  255
+                ]
+              },
+              {
+                "name": "b-only",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "decoded": [
+                  128,
+                  128,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "outside",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  2,
+                  2,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "opacity-nested",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Composite children, apply inner .5 once, then outer .5 once.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 analytic actual-overlap: alpha 64/112, expected 64",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "a-only",
+              "preview": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                64
+              ]
+            },
+            {
+              "name": "actual-overlap",
+              "preview": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                112
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                64
+              ]
+            },
+            {
+              "name": "b-only",
+              "preview": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                64
+              ]
+            },
+            {
+              "name": "outside",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 2.625,
+              "p99": 48,
+              "max": 48
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 2.625,
+              "p99": 48,
+              "max": 48
+            },
+            "alpha": {
+              "mean": 2.625,
+              "p99": 48,
+              "max": 48
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 2.625,
+              "p99": 48,
+              "max": 48
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.12407552083333333,
+              "p99": 2,
+              "max": 17
+            },
+            "nativeDecoded": {
+              "mean": 2.6273307291666668,
+              "p99": 47,
+              "max": 53
+            },
+            "regions": [
+              {
+                "name": "a-only",
+                "preview": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "input": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "decoded": [
+                  64,
+                  64,
+                  64,
+                  255
+                ]
+              },
+              {
+                "name": "actual-overlap",
+                "preview": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "input": [
+                  112,
+                  112,
+                  112,
+                  255
+                ],
+                "decoded": [
+                  111,
+                  111,
+                  111,
+                  255
+                ]
+              },
+              {
+                "name": "b-only",
+                "preview": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "input": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "decoded": [
+                  64,
+                  64,
+                  64,
+                  255
+                ]
+              },
+              {
+                "name": "outside",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  2,
+                  2,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "opacity-child",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Child a .5, child b opaque; source-over children then group .5 once.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 analytic actual-overlap: alpha 128/160, expected 128",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "a-only",
+              "preview": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                64
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                64
+              ]
+            },
+            {
+              "name": "actual-overlap",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                160
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "b-only",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "outside",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 1.75,
+              "p99": 32,
+              "max": 32
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 1.75,
+              "p99": 32,
+              "max": 32
+            },
+            "alpha": {
+              "mean": 1.75,
+              "p99": 32,
+              "max": 32
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 1.75,
+              "p99": 32,
+              "max": 32
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.06697916666666667,
+              "p99": 2,
+              "max": 16
+            },
+            "nativeDecoded": {
+              "mean": 1.8104166666666666,
+              "p99": 32,
+              "max": 33
+            },
+            "regions": [
+              {
+                "name": "a-only",
+                "preview": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "input": [
+                  64,
+                  64,
+                  64,
+                  255
+                ],
+                "decoded": [
+                  64,
+                  64,
+                  64,
+                  255
+                ]
+              },
+              {
+                "name": "actual-overlap",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  160,
+                  160,
+                  160,
+                  255
+                ],
+                "decoded": [
+                  160,
+                  160,
+                  160,
+                  255
+                ]
+              },
+              {
+                "name": "b-only",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "decoded": [
+                  128,
+                  128,
+                  128,
+                  255
+                ]
+              },
+              {
+                "name": "outside",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  2,
+                  2,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "parent-blur",
+      "classification": "PASS",
+      "expectation": "Composite opaque children, then blur completed group by 8px once.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.012447916666666666,
+              "p99": 1,
+              "max": 2
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.012447916666666666,
+              "p99": 1,
+              "max": 2
+            },
+            "alpha": {
+              "mean": 0.012447916666666666,
+              "p99": 1,
+              "max": 2
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.012447916666666666,
+              "p99": 1,
+              "max": 2
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.5822526041666667,
+              "p99": 6,
+              "max": 20
+            },
+            "nativeDecoded": {
+              "mean": 0.5844140625,
+              "p99": 6,
+              "max": 20
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "parent-blur-seam",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Two abutting opaque rectangles form one solid rectangle; completed parent blur must not introduce a translucent seam.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 analytic seam: alpha 255/192.66666666666666, expected 255",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "seam",
+              "preview": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                192.66666666666666
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                255
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 1.3172916666666667,
+              "p99": 50,
+              "max": 64
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 1.3172916666666667,
+              "p99": 50,
+              "max": 64
+            },
+            "alpha": {
+              "mean": 1.3172916666666667,
+              "p99": 50,
+              "max": 64
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 1.3172916666666667,
+              "p99": 50,
+              "max": 64
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.5307552083333333,
+              "p99": 5,
+              "max": 12
+            },
+            "nativeDecoded": {
+              "mean": 1.7471875,
+              "p99": 50,
+              "max": 63
+            },
+            "regions": [
+              {
+                "name": "seam",
+                "preview": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "input": [
+                  192.66666666666666,
+                  192.66666666666666,
+                  192.66666666666666,
+                  255
+                ],
+                "decoded": [
+                  193.16666666666666,
+                  193.16666666666666,
+                  193.16666666666666,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested-blur",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Blur child a 4px, source-over with b, then blur completed group 8px.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 3.4947916666666665,
+              "p99": 44,
+              "max": 74
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 3.4947916666666665,
+              "p99": 44,
+              "max": 74
+            },
+            "alpha": {
+              "mean": 3.4947916666666665,
+              "p99": 44,
+              "max": 74
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 3.4947916666666665,
+              "p99": 44,
+              "max": 74
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.44950520833333335,
+              "p99": 5,
+              "max": 14
+            },
+            "nativeDecoded": {
+              "mean": 3.6884895833333333,
+              "p99": 44,
+              "max": 80
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "parent-blur-child-glow",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Child a white glow (existing drop-shadow) before source-over b, then parent blur 8px.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 4.859609375,
+              "p99": 78,
+              "max": 166
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                },
+                {
+                  "width": 150,
+                  "height": 130,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 385200,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 19500
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 4.859609375,
+              "p99": 78,
+              "max": 166
+            },
+            "alpha": {
+              "mean": 4.859609375,
+              "p99": 78,
+              "max": 166
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 150,
+                  "height": 130,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 385200,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 19500
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 4.859609375,
+              "p99": 78,
+              "max": 166
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.4064583333333333,
+              "p99": 6,
+              "max": 19
+            },
+            "nativeDecoded": {
+              "mean": 5.126484375,
+              "p99": 78,
+              "max": 166
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "parent-blur-child-colour",
+      "classification": "PASS",
+      "expectation": "Child a colourMix .5 resolves white to middle grey before completed parent blur. ColourMix is paint interpolation, not brightness.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.022643229166666667,
+              "p99": 1,
+              "max": 2
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.023825214460784207,
+              "p99": 1,
+              "max": 2.007843137254902
+            },
+            "alpha": {
+              "mean": 0.012447916666666666,
+              "p99": 1,
+              "max": 2
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.022643229166666667,
+              "p99": 1,
+              "max": 2
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.575390625,
+              "p99": 5,
+              "max": 13
+            },
+            "nativeDecoded": {
+              "mean": 0.5779036458333333,
+              "p99": 5,
+              "max": 13
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "parent-glow-opacity",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Completed children receive parent white glow, then group .5 once.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 analytic a-only: alpha 128/187.83333333333334, expected 128",
+        "frame 4 analytic actual-overlap: alpha 128/240, expected 128",
+        "frame 4 analytic b-only: alpha 128/189.66666666666666, expected 128",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "a-only",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                187.83333333333334
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "actual-overlap",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                240
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "b-only",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                189.66666666666666
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            },
+            {
+              "name": "outside",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 17.77557291666667,
+              "p99": 112,
+              "max": 112
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 334,
+                  "height": 234,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 619824,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 78156
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 17.77557291666667,
+              "p99": 112,
+              "max": 112
+            },
+            "alpha": {
+              "mean": 17.77557291666667,
+              "p99": 112,
+              "max": 112
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 334,
+                  "height": 234,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 619824,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 78156
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 17.77557291666667,
+              "p99": 112,
+              "max": 112
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.4850260416666667,
+              "p99": 4,
+              "max": 15
+            },
+            "nativeDecoded": {
+              "mean": 17.846354166666668,
+              "p99": 110,
+              "max": 111
+            },
+            "regions": [
+              {
+                "name": "a-only",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  187.83333333333334,
+                  187.83333333333334,
+                  187.83333333333334,
+                  255
+                ],
+                "decoded": [
+                  187,
+                  187,
+                  187,
+                  255
+                ]
+              },
+              {
+                "name": "actual-overlap",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  240,
+                  240,
+                  240,
+                  255
+                ],
+                "decoded": [
+                  239,
+                  239,
+                  239,
+                  255
+                ]
+              },
+              {
+                "name": "b-only",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  189.66666666666666,
+                  189.66666666666666,
+                  189.66666666666666,
+                  255
+                ],
+                "decoded": [
+                  188.66666666666666,
+                  188.66666666666666,
+                  188.66666666666666,
+                  255
+                ]
+              },
+              {
+                "name": "outside",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  2,
+                  2,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested-glow",
+      "classification": "PASS",
+      "expectation": "Child glow, then parent glow, both on completed respective layers.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 334,
+                  "height": 234,
+                  "draws": 2
+                },
+                {
+                  "width": 150,
+                  "height": 130,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 697824,
+              "precomposedTiles": 2,
+              "drawn3dPixels": 97656
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 334,
+                  "height": 234,
+                  "draws": 2
+                },
+                {
+                  "width": 150,
+                  "height": 130,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 697824,
+              "precomposedTiles": 2,
+              "drawn3dPixels": 97656
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.6674348958333334,
+              "p99": 9,
+              "max": 31
+            },
+            "nativeDecoded": {
+              "mean": 0.6674348958333334,
+              "p99": 9,
+              "max": 31
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "fill-border-blur",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Paint white fill and grey 8px border together, then blur completed Shape 6px; retain expanded alpha edges.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 4.464739583333333,
+              "p99": 55,
+              "max": 60
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 4.464566176470504,
+              "p99": 54.72941176470589,
+              "max": 59.83921568627451
+            },
+            "alpha": {
+              "mean": 4.436458333333333,
+              "p99": 55,
+              "max": 59
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 4.464739583333333,
+              "p99": 55,
+              "max": 60
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.39986979166666664,
+              "p99": 4,
+              "max": 16
+            },
+            "nativeDecoded": {
+              "mean": 4.490364583333333,
+              "p99": 55,
+              "max": 67
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "fill-border-control",
+      "classification": "PASS",
+      "expectation": "Unfiltered Shape fill and border source-over, for blur control.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.1112890625,
+              "p99": 2,
+              "max": 7
+            },
+            "nativeDecoded": {
+              "mean": 0.1112890625,
+              "p99": 2,
+              "max": 7
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "clip-rect",
+      "classification": "PASS",
+      "expectation": "Local hard inset clip intersects Shape alpha before layer opacity.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "inside",
+              "preview": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "name": "clipped",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.016393229166666665,
+              "p99": 1,
+              "max": 8
+            },
+            "nativeDecoded": {
+              "mean": 0.016393229166666665,
+              "p99": 1,
+              "max": 8
+            },
+            "regions": [
+              {
+                "name": "inside",
+                "preview": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "input": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "decoded": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              },
+              {
+                "name": "clipped",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "clip-ellipse",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Local ellipse clips the completed Shape.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.3210677083333333,
+              "p99": 0,
+              "max": 141
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.3210677083333333,
+              "p99": 0,
+              "max": 141
+            },
+            "alpha": {
+              "mean": 0.3210677083333333,
+              "p99": 0,
+              "max": 141
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.3210677083333333,
+              "p99": 0,
+              "max": 141
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.09889322916666667,
+              "p99": 3,
+              "max": 66
+            },
+            "nativeDecoded": {
+              "mean": 0.37548177083333334,
+              "p99": 4,
+              "max": 140
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "clip-inverted",
+      "classification": "PASS",
+      "expectation": "Evenodd path subtracts local centre rectangle from an outer rectangle; inversion equivalent, not an inversion property.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "hole",
+              "preview": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "still": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "rim",
+              "preview": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                255
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "nativeDecoded": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "regions": [
+              {
+                "name": "hole",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              {
+                "name": "rim",
+                "preview": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "input": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "decoded": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-linear",
+      "classification": "PASS",
+      "expectation": "Completed Shape multiplied by linear alpha in target local coordinates.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "quarter",
+              "preview": [
+                255,
+                255,
+                255,
+                191.16666666666666
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                191.16666666666666
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                191
+              ]
+            },
+            {
+              "name": "three-quarter",
+              "preview": [
+                255,
+                255,
+                255,
+                63.833333333333336
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                63.833333333333336
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                63
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.24264322916666667,
+              "p99": 2,
+              "max": 11
+            },
+            "nativeDecoded": {
+              "mean": 0.24264322916666667,
+              "p99": 2,
+              "max": 11
+            },
+            "regions": [
+              {
+                "name": "quarter",
+                "preview": [
+                  191.16666666666666,
+                  191.16666666666666,
+                  191.16666666666666,
+                  255
+                ],
+                "input": [
+                  191.16666666666666,
+                  191.16666666666666,
+                  191.16666666666666,
+                  255
+                ],
+                "decoded": [
+                  190.5,
+                  190.5,
+                  190.5,
+                  255
+                ]
+              },
+              {
+                "name": "three-quarter",
+                "preview": [
+                  63.833333333333336,
+                  63.833333333333336,
+                  63.833333333333336,
+                  255
+                ],
+                "input": [
+                  63.833333333333336,
+                  63.833333333333336,
+                  63.833333333333336,
+                  255
+                ],
+                "decoded": [
+                  63.5,
+                  63.5,
+                  63.5,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-linear-inverse",
+      "classification": "PASS",
+      "expectation": "Reversed linear alpha stops supply inversion-equivalent fade.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "quarter",
+              "preview": [
+                255,
+                255,
+                255,
+                63.833333333333336
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                63.833333333333336
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                64
+              ]
+            },
+            {
+              "name": "three-quarter",
+              "preview": [
+                255,
+                255,
+                255,
+                191.16666666666666
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                191.16666666666666
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                192
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.2604036458333333,
+              "p99": 2,
+              "max": 13
+            },
+            "nativeDecoded": {
+              "mean": 0.2604036458333333,
+              "p99": 2,
+              "max": 13
+            },
+            "regions": [
+              {
+                "name": "quarter",
+                "preview": [
+                  63.833333333333336,
+                  63.833333333333336,
+                  63.833333333333336,
+                  255
+                ],
+                "input": [
+                  63.833333333333336,
+                  63.833333333333336,
+                  63.833333333333336,
+                  255
+                ],
+                "decoded": [
+                  63,
+                  63,
+                  63,
+                  255
+                ]
+              },
+              {
+                "name": "three-quarter",
+                "preview": [
+                  191.16666666666666,
+                  191.16666666666666,
+                  191.16666666666666,
+                  255
+                ],
+                "input": [
+                  191.16666666666666,
+                  191.16666666666666,
+                  191.16666666666666,
+                  255
+                ],
+                "decoded": [
+                  192,
+                  192,
+                  192,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-opacity",
+      "classification": "PASS",
+      "expectation": "Apply local gradient then .5 layer opacity once.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.08932291666666667,
+              "p99": 1,
+              "max": 1
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.08932291666666667,
+              "p99": 1,
+              "max": 1
+            },
+            "alpha": {
+              "mean": 0.08932291666666667,
+              "p99": 1,
+              "max": 1
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.08932291666666667,
+              "p99": 1,
+              "max": 1
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.3376822916666667,
+              "p99": 3,
+              "max": 10
+            },
+            "nativeDecoded": {
+              "mean": 0.3416666666666667,
+              "p99": 3,
+              "max": 10
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-parent-opacity",
+      "classification": "PASS",
+      "expectation": "Child mask and own .5 opacity before parent .5 opacity.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.045572916666666664,
+              "p99": 1,
+              "max": 1
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.045572916666666664,
+              "p99": 1,
+              "max": 1
+            },
+            "alpha": {
+              "mean": 0.045572916666666664,
+              "p99": 1,
+              "max": 1
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.045572916666666664,
+              "p99": 1,
+              "max": 1
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.38329427083333334,
+              "p99": 3,
+              "max": 12
+            },
+            "nativeDecoded": {
+              "mean": 0.3928515625,
+              "p99": 3,
+              "max": 12
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-blur",
+      "classification": "PASS",
+      "expectation": "CSS current order: filter completed Shape first, then local gradient mask clips filter output.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.36954427083333335,
+              "p99": 4,
+              "max": 14
+            },
+            "nativeDecoded": {
+              "mean": 0.36954427083333335,
+              "p99": 4,
+              "max": 14
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "clip-blur",
+      "classification": "PASS",
+      "expectation": "CSS current order: blur completed Shape first, then local hard clip.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.016393229166666665,
+              "p99": 1,
+              "max": 8
+            },
+            "nativeDecoded": {
+              "mean": 0.016393229166666665,
+              "p99": 1,
+              "max": 8
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-scale",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Local gradient on a .8 centre-origin scaled target; no blur or ancestor opacity.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.6568619791666667,
+              "p99": 2,
+              "max": 158
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.6568619791666667,
+              "p99": 2,
+              "max": 158
+            },
+            "alpha": {
+              "mean": 0.6568619791666667,
+              "p99": 2,
+              "max": 158
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.6568619791666667,
+              "p99": 2,
+              "max": 158
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.274375,
+              "p99": 3,
+              "max": 18
+            },
+            "nativeDecoded": {
+              "mean": 0.8379557291666667,
+              "p99": 5,
+              "max": 163
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-rotate",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Local gradient on a 12deg rotated target; no blur or ancestor opacity.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 24.089895833333333,
+              "p99": 249,
+              "max": 253
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 24.089895833333333,
+              "p99": 249,
+              "max": 253
+            },
+            "alpha": {
+              "mean": 24.089895833333333,
+              "p99": 249,
+              "max": 253
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 24.089895833333333,
+              "p99": 249,
+              "max": 253
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.5628125,
+              "p99": 5,
+              "max": 27
+            },
+            "nativeDecoded": {
+              "mean": 24.028645833333332,
+              "p99": 249,
+              "max": 255
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "clip-rotate",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Local hard clip on a 12deg rotated target; no blur or opacity.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.39697916666666666,
+              "p99": 0,
+              "max": 198
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.39697916666666666,
+              "p99": 0,
+              "max": 198
+            },
+            "alpha": {
+              "mean": 0.39697916666666666,
+              "p99": 0,
+              "max": 198
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.39697916666666666,
+              "p99": 0,
+              "max": 198
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.11584635416666667,
+              "p99": 3,
+              "max": 66
+            },
+            "nativeDecoded": {
+              "mean": 0.4695963541666667,
+              "p99": 4,
+              "max": 196
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "clip-transformed",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Nested translated/scaled group, rotated/scaled target; mask stays local, own .5 and parent .5 apply after target processing.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.10220052083333334,
+              "p99": 0,
+              "max": 63
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.10220052083333334,
+              "p99": 0,
+              "max": 63
+            },
+            "alpha": {
+              "mean": 0.10220052083333334,
+              "p99": 0,
+              "max": 63
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.10220052083333334,
+              "p99": 0,
+              "max": 63
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.13450520833333332,
+              "p99": 3,
+              "max": 25
+            },
+            "nativeDecoded": {
+              "mean": 0.19930989583333333,
+              "p99": 3,
+              "max": 60
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "mask-transformed",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Nested translated/scaled group, rotated/scaled target; mask stays local, own .5 and parent .5 apply after target processing.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 2.718359375,
+              "p99": 57,
+              "max": 61
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 2.718359375,
+              "p99": 57,
+              "max": 61
+            },
+            "alpha": {
+              "mean": 2.718359375,
+              "p99": 57,
+              "max": 61
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                },
+                {
+                  "width": 206,
+                  "height": 146,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 427504,
+              "precomposedTiles": 1,
+              "drawn3dPixels": 30076
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 2.718359375,
+              "p99": 57,
+              "max": 61
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.26098958333333333,
+              "p99": 4,
+              "max": 14
+            },
+            "nativeDecoded": {
+              "mean": 2.74984375,
+              "p99": 57,
+              "max": 60
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested-transform",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Centre-origin .8 outer scale and .75 inner scale; non-origin translations; opaque overlap remains opaque.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.05393229166666667,
+              "p99": 0,
+              "max": 16
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.05393229166666667,
+              "p99": 0,
+              "max": 16
+            },
+            "alpha": {
+              "mean": 0.05393229166666667,
+              "p99": 0,
+              "max": 16
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.05393229166666667,
+              "p99": 0,
+              "max": 16
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.14197916666666666,
+              "p99": 2,
+              "max": 29
+            },
+            "nativeDecoded": {
+              "mean": 0.170390625,
+              "p99": 2,
+              "max": 38
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "lifecycle-animation",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Ancestor presence [2,10); child presence [3,9). Opacity linearly 1→.25 over [2,8], applied once to completed subtree.",
+      "failures": [
+        "frame 3 opaque native/still differs",
+        "frame 3 alpha native/still differs",
+        "frame 3 analytic lifecycle/opacity",
+        "frame 5 opaque native/still differs",
+        "frame 5 alpha native/still differs",
+        "frame 5 analytic lifecycle/opacity",
+        "frame 8 opaque native/still differs",
+        "frame 8 alpha native/still differs",
+        "frame 8 analytic lifecycle/opacity",
+        "frame 3 actual encoder input differs",
+        "frame 5 actual encoder input differs",
+        "frame 8 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 0
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 0,
+            "preview": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "nativeDecoded": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "regions": []
+          }
+        },
+        {
+          "frame": 2,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 0
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 0,
+            "preview": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "nativeDecoded": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "regions": []
+          }
+        },
+        {
+          "frame": 3,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.5983333333333334,
+              "p99": 28,
+              "max": 28
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.5983333333333334,
+              "p99": 28,
+              "max": 28
+            },
+            "alpha": {
+              "mean": 0.5983333333333334,
+              "p99": 28,
+              "max": 28
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 223.125,
+            "preview": [
+              255,
+              255,
+              255,
+              223
+            ],
+            "still": [
+              255,
+              255,
+              255,
+              251
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.5983333333333334,
+              "p99": 28,
+              "max": 28
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.11333333333333333,
+              "p99": 3,
+              "max": 27
+            },
+            "nativeDecoded": {
+              "mean": 0.6538541666666666,
+              "p99": 27,
+              "max": 34
+            },
+            "regions": []
+          }
+        },
+        {
+          "frame": 5,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 1.21390625,
+              "p99": 60,
+              "max": 60
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 1.21390625,
+              "p99": 60,
+              "max": 60
+            },
+            "alpha": {
+              "mean": 1.21390625,
+              "p99": 60,
+              "max": 60
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 159.375,
+            "preview": [
+              255,
+              255,
+              255,
+              159
+            ],
+            "still": [
+              255,
+              255,
+              255,
+              219
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 1.21390625,
+              "p99": 60,
+              "max": 60
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0890234375,
+              "p99": 2,
+              "max": 29
+            },
+            "nativeDecoded": {
+              "mean": 1.2444661458333333,
+              "p99": 59,
+              "max": 61
+            },
+            "regions": []
+          }
+        },
+        {
+          "frame": 8,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 1.0469270833333333,
+              "p99": 49,
+              "max": 49
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 1.0469270833333333,
+              "p99": 49,
+              "max": 49
+            },
+            "alpha": {
+              "mean": 1.0469270833333333,
+              "p99": 49,
+              "max": 49
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 63.75,
+            "preview": [
+              255,
+              255,
+              255,
+              63
+            ],
+            "still": [
+              255,
+              255,
+              255,
+              112
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 1.0469270833333333,
+              "p99": 49,
+              "max": 49
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.034192708333333335,
+              "p99": 1,
+              "max": 7
+            },
+            "nativeDecoded": {
+              "mean": 1.0307291666666667,
+              "p99": 48,
+              "max": 51
+            },
+            "regions": []
+          }
+        },
+        {
+          "frame": 9,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 0
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 0,
+            "preview": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.000013020833333333334,
+              "p99": 0,
+              "max": 1
+            },
+            "nativeDecoded": {
+              "mean": 0.000013020833333333334,
+              "p99": 0,
+              "max": 1
+            },
+            "regions": []
+          }
+        },
+        {
+          "frame": 10,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 0
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "lifecycle": {
+            "expectedAlpha": 0,
+            "preview": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.000013020833333333334,
+              "p99": 0,
+              "max": 1
+            },
+            "nativeDecoded": {
+              "mean": 0.000013020833333333334,
+              "p99": 0,
+              "max": 1
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "classification": "PASS",
+      "expectation": "Arial text raster then layer .6 opacity; no group or blur.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.004401041666666667,
+              "p99": 0,
+              "max": 1
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 4
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.004401041666666667,
+              "p99": 0,
+              "max": 1
+            },
+            "alpha": {
+              "mean": 0.004401041666666667,
+              "p99": 0,
+              "max": 1
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 3
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.004401041666666667,
+              "p99": 0,
+              "max": 1
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.19453125,
+              "p99": 6,
+              "max": 36
+            },
+            "nativeDecoded": {
+              "mean": 0.195859375,
+              "p99": 6,
+              "max": 36
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "polygon",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Inline SVG triangle raster then .6 layer opacity in translated local box.",
+      "failures": [
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 4 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.4083333333333333,
+              "p99": 2,
+              "max": 77
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.4076367442810548,
+              "p99": 2.3999999999999773,
+              "max": 76.8
+            },
+            "alpha": {
+              "mean": 0.7969791666666667,
+              "p99": 2,
+              "max": 153
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.4083333333333333,
+              "p99": 2,
+              "max": 77
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.3319401041666667,
+              "p99": 6,
+              "max": 30
+            },
+            "nativeDecoded": {
+              "mean": 0.7134244791666666,
+              "p99": 9,
+              "max": 77
+            },
+            "regions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "image-fill",
+      "classification": "PASS",
+      "expectation": "Canonical full-box image fill then Shape .5 opacity.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "interior",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.16221354166666666,
+              "p99": 2,
+              "max": 33
+            },
+            "nativeDecoded": {
+              "mean": 0.16221354166666666,
+              "p99": 2,
+              "max": 33
+            },
+            "regions": [
+              {
+                "name": "interior",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "decoded": [
+                  128,
+                  128,
+                  128,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "classification": "PASS",
+      "expectation": "Standalone decoded Image then .5 opacity.",
+      "failures": [],
+      "samples": [
+        {
+          "frame": 4,
+          "probes": [
+            {
+              "name": "interior",
+              "preview": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "still": [
+                255,
+                255,
+                255,
+                128
+              ],
+              "expected": [
+                255,
+                255,
+                255,
+                128
+              ]
+            }
+          ],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.16221354166666666,
+              "p99": 2,
+              "max": 33
+            },
+            "nativeDecoded": {
+              "mean": 0.16221354166666666,
+              "p99": 2,
+              "max": 33
+            },
+            "regions": [
+              {
+                "name": "interior",
+                "preview": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "input": [
+                  128,
+                  128,
+                  128,
+                  255
+                ],
+                "decoded": [
+                  128,
+                  128,
+                  128,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "classification": "FAIL — IMPLEMENTATION",
+      "expectation": "Decoded media trim sourceStart=28, present [1,10): frame1 red source28, frame4 green source31; then .5 opacity.",
+      "failures": [
+        "frame 1 opaque native/still differs",
+        "frame 1 alpha native/still differs",
+        "frame 4 opaque native/still differs",
+        "frame 4 alpha native/still differs",
+        "frame 9 opaque native/still differs",
+        "frame 9 alpha native/still differs",
+        "frame 1 actual encoder input differs",
+        "frame 4 actual encoder input differs",
+        "frame 9 actual encoder input differs"
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 0
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "video": {
+            "preview": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "alpha": [
+              0,
+              0
+            ],
+            "expectedAlpha": 0,
+            "expectedChannel": null
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "nativeDecoded": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 1,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.128125,
+              "p99": 1,
+              "max": 41
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.13703124999999763,
+              "p99": 1,
+              "max": 41
+            },
+            "alpha": {
+              "mean": 0.375,
+              "p99": 1,
+              "max": 41
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "video": {
+            "preview": [
+              127,
+              12,
+              0,
+              255
+            ],
+            "still": [
+              128,
+              12,
+              0,
+              255
+            ],
+            "alpha": [
+              127,
+              128
+            ],
+            "expectedAlpha": 128,
+            "expectedChannel": 0
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.128125,
+              "p99": 1,
+              "max": 41
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 1.1760373263888888,
+              "p99": 13,
+              "max": 113
+            },
+            "nativeDecoded": {
+              "mean": 1.054040798611111,
+              "p99": 13,
+              "max": 112
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  127,
+                  12,
+                  0,
+                  255
+                ],
+                "input": [
+                  128,
+                  12,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  123,
+                  13,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 4,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.09551215277777778,
+              "p99": 1,
+              "max": 34
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.08921735430284082,
+              "p99": 0.8509803921568562,
+              "max": 33.886274509803926
+            },
+            "alpha": {
+              "mean": 0.375,
+              "p99": 1,
+              "max": 41
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "video": {
+            "preview": [
+              0,
+              108,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              109,
+              0,
+              255
+            ],
+            "alpha": [
+              127,
+              128
+            ],
+            "expectedAlpha": 128,
+            "expectedChannel": 1
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.09551215277777778,
+              "p99": 1,
+              "max": 34
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.37390625,
+              "p99": 12,
+              "max": 65
+            },
+            "nativeDecoded": {
+              "mean": 0.4162065972222222,
+              "p99": 8,
+              "max": 65
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  108,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  109,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  109,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 9,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0.09993489583333333,
+              "p99": 1,
+              "max": 34
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 2
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0.09227359068628387,
+              "p99": 0.8509803921568562,
+              "max": 33.886274509803926
+            },
+            "alpha": {
+              "mean": 0.375,
+              "p99": 1,
+              "max": 41
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "video": {
+            "preview": [
+              0,
+              108,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              109,
+              0,
+              255
+            ],
+            "alpha": [
+              127,
+              128
+            ],
+            "expectedAlpha": 128,
+            "expectedChannel": 1
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.09993489583333333,
+              "p99": 1,
+              "max": 34
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.3362673611111111,
+              "p99": 21,
+              "max": 59
+            },
+            "nativeDecoded": {
+              "mean": 0.3864279513888889,
+              "p99": 13,
+              "max": 53
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  108,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  109,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  109,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 10,
+          "probes": [],
+          "opaque": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 1
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "transparent": {
+            "rgb": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "alpha": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "resources": {
+              "surfaces": [
+                {
+                  "width": 320,
+                  "height": 240,
+                  "draws": 0
+                }
+              ],
+              "rgbaBytesAllocated": 307200,
+              "precomposedTiles": 0,
+              "drawn3dPixels": 0
+            }
+          },
+          "video": {
+            "preview": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "alpha": [
+              0,
+              0
+            ],
+            "expectedAlpha": 0,
+            "expectedChannel": null
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "nativeDecoded": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "url-mask",
+      "classification": "UNSUPPORTED",
+      "reason": "Error: “mask” uses a mask unsupported by browser export. Use a linear-gradient mask or bake the mask into a transparent image."
+    },
+    {
+      "id": "radial-mask",
+      "classification": "UNSUPPORTED",
+      "reason": "Error: “mask” uses a mask unsupported by browser export. Use a linear-gradient mask or bake the mask into a transparent image."
+    },
+    {
+      "id": "external-clip",
+      "classification": "UNSUPPORTED",
+      "reason": "Error: “mask” uses an external clip path unsupported by browser export. Use a basic CSS shape."
+    },
+    {
+      "id": "child-brightness-filter",
+      "classification": "UNSUPPORTED",
+      "reason": "No current brightness/filter-stack document property. ColourMix fixture is paint interpolation only."
+    }
+  ],
+  "repeatVerification": {
+    "instrumentedVsUninstrumented": {
+      "pairs": 176,
+      "byteMismatches": [],
+      "verdictsAgree": true
+    },
+    "videoCold": {
+      "classification": "PASS",
+      "samples": [
+        {
+          "frame": 0,
+          "rgb": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "alpha": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "video": {
+            "preview": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "alpha": [
+              0,
+              0
+            ],
+            "expectedAlpha": 0,
+            "expectedChannel": null
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "nativeDecoded": {
+              "mean": 0.0070703125,
+              "p99": 0,
+              "max": 2
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 1,
+          "rgb": {
+            "mean": 0.09375,
+            "p99": 1,
+            "max": 1
+          },
+          "alpha": {
+            "mean": 0.28125,
+            "p99": 1,
+            "max": 1
+          },
+          "video": {
+            "preview": [
+              127,
+              12,
+              0,
+              255
+            ],
+            "still": [
+              128,
+              12,
+              0,
+              255
+            ],
+            "alpha": [
+              127,
+              128
+            ],
+            "expectedAlpha": 128,
+            "expectedChannel": 0
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.09375,
+              "p99": 1,
+              "max": 1
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 1.1760373263888888,
+              "p99": 13,
+              "max": 113
+            },
+            "nativeDecoded": {
+              "mean": 1.0822873263888888,
+              "p99": 13,
+              "max": 112
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  127,
+                  12,
+                  0,
+                  255
+                ],
+                "input": [
+                  128,
+                  12,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  123,
+                  13,
+                  2,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 4,
+          "rgb": {
+            "mean": 0.07000434027777777,
+            "p99": 1,
+            "max": 1
+          },
+          "alpha": {
+            "mean": 0.28125,
+            "p99": 1,
+            "max": 1
+          },
+          "video": {
+            "preview": [
+              0,
+              108,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              109,
+              0,
+              255
+            ],
+            "alpha": [
+              127,
+              128
+            ],
+            "expectedAlpha": 128,
+            "expectedChannel": 1
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.07000434027777777,
+              "p99": 1,
+              "max": 1
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.37390625,
+              "p99": 12,
+              "max": 65
+            },
+            "nativeDecoded": {
+              "mean": 0.4308897569444444,
+              "p99": 12,
+              "max": 65
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  108,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  109,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  109,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 9,
+          "rgb": {
+            "mean": 0.07404513888888889,
+            "p99": 1,
+            "max": 1
+          },
+          "alpha": {
+            "mean": 0.28125,
+            "p99": 1,
+            "max": 1
+          },
+          "video": {
+            "preview": [
+              0,
+              108,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              109,
+              0,
+              255
+            ],
+            "alpha": [
+              127,
+              128
+            ],
+            "expectedAlpha": 128,
+            "expectedChannel": 1
+          },
+          "encoder": {
+            "native": {
+              "mean": 0.07404513888888889,
+              "p99": 1,
+              "max": 1
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0.3362673611111111,
+              "p99": 21,
+              "max": 59
+            },
+            "nativeDecoded": {
+              "mean": 0.3923524305555556,
+              "p99": 21,
+              "max": 59
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  108,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  109,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  109,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "frame": 10,
+          "rgb": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "alpha": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "video": {
+            "preview": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "still": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "alpha": [
+              0,
+              0
+            ],
+            "expectedAlpha": 0,
+            "expectedChannel": null
+          },
+          "encoder": {
+            "native": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "still": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "codec": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "nativeDecoded": {
+              "mean": 0,
+              "p99": 0,
+              "max": 0
+            },
+            "regions": [
+              {
+                "name": "decoded-media-interior",
+                "preview": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "input": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "decoded": [
+                  0,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "videoAfterImage": "PASS",
+    "videoAfterControl": "PASS"
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+renders/
+runtime-data/
+dist-server/
+build/
+.sites-runtime/
+screenshots/
+visual-qa/
+tmp-renders/
+coverage/
+.cache/
+*.tsbuildinfo
+.DS_Store
+.scratch/
+exports/
+*.log

@@ -1,0 +1,4336 @@
+{
+  "beforeHead": "8bf6a5561110eedfdfa80dab407613b51f165f16",
+  "cleanTree": true,
+  "baselineBuild": "PASS: npm run build",
+  "journalLast": "0015_reclamation_holders",
+  "target": {
+    "display": "Eddy",
+    "namespace": "eddy",
+    "environment": "EDDY_",
+    "tools": "eddy_"
+  },
+  "scope": "Tracked production repository. Generated output/dependencies/caches and retired sibling checkouts are not live source. Workspace historical outputs/archives are preserved.",
+  "paths": [],
+  "entries": [
+    {
+      "file": "CONTEXT.md",
+      "line": 1,
+      "lineDigest": "0bf48ae09dca3e910fbf9b96f052fd22602bd26bde654242954653fa48f4af1d",
+      "occurrences": [
+        {
+          "column": 3,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "CONTEXT.md",
+      "line": 3,
+      "lineDigest": "2693af579beafc14773dc44f25b47ba6cca597cd2e11145c1bf47cc9415a6bc5",
+      "occurrences": [
+        {
+          "column": 1,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "CONTEXT.md",
+      "line": 7,
+      "lineDigest": "f36e07686468f317a01f19bed1d6e9ffd2b343731dc4dde458dd9885aa9553d1",
+      "occurrences": [
+        {
+          "column": 24,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "README.md",
+      "line": 1,
+      "lineDigest": "0bf48ae09dca3e910fbf9b96f052fd22602bd26bde654242954653fa48f4af1d",
+      "occurrences": [
+        {
+          "column": 3,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "README.md",
+      "line": 3,
+      "lineDigest": "88f680b12db412ad0c0ea1e2ef46cf6559f54d5fa62bd7fcbfb7fd496d8007c8",
+      "occurrences": [
+        {
+          "column": 1,
+          "category": "CURRENT"
+        },
+        {
+          "column": 80,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "agent/composition-contract.md",
+      "line": 1,
+      "lineDigest": "9f1e4fe6fc4169fe4d9f27a556eb82fa6c98e39c1e3186c5f83d0c975f40eeb5",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "agent/composition-contract.md",
+      "line": 3,
+      "lineDigest": "5a9149b1199064d1672df29991379c4287aca7dea54af0fb9c0928de03d8a09c",
+      "occurrences": [
+        {
+          "column": 145,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "agent/composition-contract.md",
+      "line": 7,
+      "lineDigest": "107d452ee4af93b5240d454b60e7450b6387fb4c4753944860a85104804ee8f6",
+      "occurrences": [
+        {
+          "column": 7,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "benchmarks/README.md",
+      "line": 5,
+      "lineDigest": "ec2427546f868b2dd9a6b3e6f34f5d17f62997b175d5162b0fd73e4f994a11cf",
+      "occurrences": [
+        {
+          "column": 208,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "benchmarks/README.md",
+      "line": 18,
+      "lineDigest": "84a2b15185dc568029aa475fcb596cea530431d552c7cdf8bdae93c730b4155b",
+      "occurrences": [
+        {
+          "column": 46,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0001-canonical-project-data-and-history.md",
+      "line": 15,
+      "lineDigest": "6903b00438cfaa265a920f0191dadbb883bd10397352ff7a6b48fe8f260565e9",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0001-canonical-project-data-and-history.md",
+      "line": 106,
+      "lineDigest": "bbb84ec3984b2fbef8f2b607e308e1a6eaf3f4df93b3610db4ab91f1edd99c68",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 9,
+      "lineDigest": "008441abf33b22c9ea1294302b3b3736e32d1402f1ee7a2bd6bcb2f6d575b309",
+      "occurrences": [
+        {
+          "column": 1,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 15,
+      "lineDigest": "d7d2f203aac3338beee6d9af965871b48c710d65620e169aceb83a832af7f0e9",
+      "occurrences": [
+        {
+          "column": 180,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 255,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 104,
+      "lineDigest": "2637a6e2de952bd7463ab7712381a0731a1da45fde48a0e047d5b0bc98e2f039",
+      "occurrences": [
+        {
+          "column": 139,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 107,
+      "lineDigest": "db9d581e1b7408baa5a9eccf4fe4b56507dae556e9972c46cfe5049c4adb68e4",
+      "occurrences": [
+        {
+          "column": 293,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 108,
+      "lineDigest": "5abf58692c32ecedb114978c47b2d373df3c553f445ff6bbc47cd04ab7e28043",
+      "occurrences": [
+        {
+          "column": 182,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 109,
+      "lineDigest": "f00c69b6881c8eac6f74d9277d48963f4ed6bd332865970e29f43d2929e1243a",
+      "occurrences": [
+        {
+          "column": 194,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 110,
+      "lineDigest": "d1ec81f1f2cdb1a3dcc9dd884119f24e52ce95edbd9ab43df036a4698c36e59d",
+      "occurrences": [
+        {
+          "column": 214,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 111,
+      "lineDigest": "f39ae90cd739678af0457e601f0a32275c79547b7fa2cf040fe8465df99bb136",
+      "occurrences": [
+        {
+          "column": 189,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 112,
+      "lineDigest": "a377b76589af9e5be180b7d0ece56f883ade52c00c81399aab0d586a388bdc9e",
+      "occurrences": [
+        {
+          "column": 251,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 113,
+      "lineDigest": "0f4e01c7028e8407f333630c24da4d498d72d09b6819aadd4727897e66f845b3",
+      "occurrences": [
+        {
+          "column": 240,
+          "category": "CURRENT"
+        },
+        {
+          "column": 317,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 114,
+      "lineDigest": "031cde626e360d4fd24cc924c7a750de548a0691cce2807e9c310cf9c890272f",
+      "occurrences": [
+        {
+          "column": 175,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 126,
+      "lineDigest": "c8d3fa5bee9d5c57622436c20f1888d0870e0ebb53c1379f0b95f793033e93ad",
+      "occurrences": [
+        {
+          "column": 63,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 133,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 142,
+      "lineDigest": "e591c0ba4d10acf440fcc71ae539bf1cd5b5eb175ea7148cd1e69b290db5c338",
+      "occurrences": [
+        {
+          "column": 39,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 57,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 118,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 136,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 199,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 281,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 299,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 419,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 163,
+      "lineDigest": "a4d9112703bfc6cdc1350e07bcac2bd49ea4e6484032a0e5cd5abee30ef9f00a",
+      "occurrences": [
+        {
+          "column": 28,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+      "line": 184,
+      "lineDigest": "7dac93cf03c5696a4978a5e5e42770c9cfbadb843e754414b56d4e8c20c5564c",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        },
+        {
+          "column": 115,
+          "category": "CURRENT"
+        },
+        {
+          "column": 202,
+          "category": "CURRENT"
+        },
+        {
+          "column": 290,
+          "category": "CURRENT"
+        },
+        {
+          "column": 382,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 9,
+      "lineDigest": "bba9d387a95b1426192f64b01f5d7d3d01e73a7b5f679f9dff98733a0565ee6b",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 17,
+      "lineDigest": "8768eea0a7aaac0c845e5dcbba8b9a4f865a436ffc52d31fa4d98765b6f287c4",
+      "occurrences": [
+        {
+          "column": 171,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 254,
+          "category": "CURRENT"
+        },
+        {
+          "column": 398,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 82,
+      "lineDigest": "43945a574eaca5f4ab6bee4fe5ebdf438504438bc61c74fee123e6de014a21a5",
+      "occurrences": [
+        {
+          "column": 60,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 187,
+      "lineDigest": "32180d87019d83a019b8ac38e0001a012f6d9a5d22012b87c0d9ea8f5960f183",
+      "occurrences": [
+        {
+          "column": 33,
+          "category": "CURRENT"
+        },
+        {
+          "column": 114,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 188,
+      "lineDigest": "66d747060cc1af5aa732508e72beb0b5c3cba5ac283b67b533f101c5782b9524",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        },
+        {
+          "column": 121,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 189,
+      "lineDigest": "208376ba72aac33f0772cb9298adc4b1b63499186f0129147915cf325542ca72",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        },
+        {
+          "column": 117,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 190,
+      "lineDigest": "d3a60ac0eb367d931cb0e4a210c49c2c3e1095bc4e3cf63cff69387b1f5b33ba",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 191,
+      "lineDigest": "ac7e3911212c19e21417c63d0d677765f90f789c8b0346b70582f06507d0de65",
+      "occurrences": [
+        {
+          "column": 28,
+          "category": "CURRENT"
+        },
+        {
+          "column": 115,
+          "category": "CURRENT"
+        },
+        {
+          "column": 197,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 192,
+      "lineDigest": "b9a5c2805b44dd7ff3f7d4e0f42c490378f735061d83777b6c760ba3c2e501e6",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        },
+        {
+          "column": 104,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 193,
+      "lineDigest": "4e82f615894bd4842e444f6c676729ce5645fbc55e086901c3bb4f49dfa5418a",
+      "occurrences": [
+        {
+          "column": 41,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 194,
+      "lineDigest": "a7c048795ba0b1bcb4bca4f4e9b1146583f78757d5c6b7b0db2311ea39739da9",
+      "occurrences": [
+        {
+          "column": 24,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 195,
+      "lineDigest": "ef9aae47730d0b4a194697f53637ff9642044584e708b75bda8c3fcb7be8c41c",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        },
+        {
+          "column": 125,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+      "line": 196,
+      "lineDigest": "75eeb7b13d8ad688e190d937ea55c793d9619cb2b9731f903619ba6cbeb13c09",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0004-project-run-and-session-state.md",
+      "line": 8,
+      "lineDigest": "d41ad2569bedf19a27201a8abcb6b837ab6254292b71363a2cf858f08a862c69",
+      "occurrences": [
+        {
+          "column": 35,
+          "category": "CURRENT"
+        },
+        {
+          "column": 128,
+          "category": "CURRENT"
+        },
+        {
+          "column": 223,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0004-project-run-and-session-state.md",
+      "line": 50,
+      "lineDigest": "81fdb0ef8c9bc53a2cf06dc4daf5c8c4b8263643faeabd467d8c06132d1e4179",
+      "occurrences": [
+        {
+          "column": 65,
+          "category": "CURRENT"
+        },
+        {
+          "column": 184,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0005-executor-readiness-and-recovery.md",
+      "line": 8,
+      "lineDigest": "ad9c566f35544e5b8d8c508eb989c113f4645addb0676b89dab81a2a6e726ef2",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        },
+        {
+          "column": 154,
+          "category": "CURRENT"
+        },
+        {
+          "column": 252,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0005-executor-readiness-and-recovery.md",
+      "line": 37,
+      "lineDigest": "f1a85262e0f828df9b49b1b5e8d8cf3fafa701be3638eafd020ece42608964e8",
+      "occurrences": [
+        {
+          "column": 75,
+          "category": "CURRENT"
+        },
+        {
+          "column": 169,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0007-owner-provisioning-and-revocation.md",
+      "line": 12,
+      "lineDigest": "37ff4ece546b03761b687dd255466e21498c3a390e936eb21689368d41ecfa5b",
+      "occurrences": [
+        {
+          "column": 71,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0007-owner-provisioning-and-revocation.md",
+      "line": 19,
+      "lineDigest": "6e6455642cac922d35ffbb7a3584bdaaff811eea2038b965900460eec8146be0",
+      "occurrences": [
+        {
+          "column": 287,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0007-owner-provisioning-and-revocation.md",
+      "line": 27,
+      "lineDigest": "9bf736a5d194cefa567be59063586503d148e50cc0ed389ea6db664781074545",
+      "occurrences": [
+        {
+          "column": 23,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/adr/0007-owner-provisioning-and-revocation.md",
+      "line": 29,
+      "lineDigest": "4a5fc16eeee9a1ca8d78cc62e475af2bdf99f42da89e7d9e3eb0175627b10480",
+      "occurrences": [
+        {
+          "column": 143,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/checks.md",
+      "line": 64,
+      "lineDigest": "b7c9f88158b3f7d0cacf0353f7d7b648737d13ec03e7d27f9e3dce1886ea6240",
+      "occurrences": [
+        {
+          "column": 117,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/deployment.md",
+      "line": 3,
+      "lineDigest": "bd637179ac2a3e33c851e8ce64a7f03ddd945a3f8cf173e93ed99f911da329a8",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        },
+        {
+          "column": 225,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/deployment.md",
+      "line": 13,
+      "lineDigest": "c673676b4449310fd11fb6a86ecd7fb26f21956c301b1347fc6b92bc9cd9e6f9",
+      "occurrences": [
+        {
+          "column": 297,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 15,
+      "lineDigest": "7dbe66f9babb979a231ebd79c00fad790ac07e965565093e6414a89573737257",
+      "occurrences": [
+        {
+          "column": 6,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 16,
+      "lineDigest": "74c9a1a51bbed08fb0e0e06765f64106f1c2b7aada4c8523de965df0438e18e8",
+      "occurrences": [
+        {
+          "column": 6,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 17,
+      "lineDigest": "3c14ff66e30e87b747f45c2d631033f13d4823b0d92d06cade5eb3195c48d863",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        },
+        {
+          "column": 45,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 18,
+      "lineDigest": "85e4b12167a10510fccb02dee96045eb5108f5ed5a1db088e084580d3ae9f857",
+      "occurrences": [
+        {
+          "column": 6,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 19,
+      "lineDigest": "daa7ab2f92a5bd3bf787ee9fcfb7e7c2602a9fc790f23cd812577ce0aaf3ceb2",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 20,
+      "lineDigest": "79141a2d1cb6808cde31ca1be1b996d0039ca645c54ff648a309a9e5e29a3367",
+      "occurrences": [
+        {
+          "column": 6,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/exporting.md",
+      "line": 21,
+      "lineDigest": "1db7059f54b1ec66d6f4fb38c0bc7468144f2a0bc22993a5801f1fea7a9a6c2c",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 1,
+      "lineDigest": "0a9371ed4959dccbfbb136b53d5b80ab940ed156dccaef6effadb4b72838b66a",
+      "occurrences": [
+        {
+          "column": 3,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 3,
+      "lineDigest": "fdbe6d6c91e0a44b85b7c647ab8b477f651fb89534436745a5a0fa2bdbdace71",
+      "occurrences": [
+        {
+          "column": 136,
+          "category": "CURRENT"
+        },
+        {
+          "column": 226,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 13,
+      "lineDigest": "0e34081333e506ca6d1881d4287e7fb3b180463225070201f806a2109478a56f",
+      "occurrences": [
+        {
+          "column": 81,
+          "category": "CURRENT"
+        },
+        {
+          "column": 164,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 18,
+      "lineDigest": "c2a7bc1e0f3a91979276f36c8895c40f4422a67550d9534b264ba2d883616b89",
+      "occurrences": [
+        {
+          "column": 79,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 53,
+      "lineDigest": "23565c2a45d1c0f77c9e6f719a12540f3933b6c60bb077cce3b8238203cd25af",
+      "occurrences": [
+        {
+          "column": 129,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 57,
+      "lineDigest": "91e590b1e93fcc783e50ab902ac40f3496a051f3680de1db72e27e5a5dd625f6",
+      "occurrences": [
+        {
+          "column": 66,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 97,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 147,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 165,
+          "category": "HISTORICAL_EVIDENCE"
+        },
+        {
+          "column": 217,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/mcp.md",
+      "line": 59,
+      "lineDigest": "4a2cc21c299f12855cb02310d95ecd6430b07a656df6246620aeec6657fc8587",
+      "occurrences": [
+        {
+          "column": 204,
+          "category": "CURRENT"
+        },
+        {
+          "column": 345,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/sites.md",
+      "line": 3,
+      "lineDigest": "acd00e9813d933c84fd7636f4efe030d54e6bb9c5655f4e266036c7d39c70991",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/sites.md",
+      "line": 11,
+      "lineDigest": "d93acebfe28d2a046f3efdcfc04c4609a20a83a844ee45b83eaf9460433bf88a",
+      "occurrences": [
+        {
+          "column": 140,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/sites.md",
+      "line": 35,
+      "lineDigest": "5288991e65b5275286456e99e1db00b6780141486f738f9d531dfc9059f02056",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "docs/ticket20-evidence.md",
+      "line": 3,
+      "lineDigest": "8a7bbc35a0c48bb65b3b369becc7e2bcba8dc6dfb207361868cc459d7d7a081a",
+      "occurrences": [
+        {
+          "column": 128,
+          "category": "HISTORICAL_EVIDENCE"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "package-lock.json",
+      "line": 2,
+      "lineDigest": "5a169493b88dbf5570e755de9f2b71c960952757479b431fa946812d687406fb",
+      "occurrences": [
+        {
+          "column": 12,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "package-lock.json",
+      "line": 8,
+      "lineDigest": "f9f3d1faf393e3e072ed0d230939eeaee6a78fefaa2893773ec07f5766745275",
+      "occurrences": [
+        {
+          "column": 16,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "package.json",
+      "line": 2,
+      "lineDigest": "5a169493b88dbf5570e755de9f2b71c960952757479b431fa946812d687406fb",
+      "occurrences": [
+        {
+          "column": 12,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "package.json",
+      "line": 3,
+      "lineDigest": "1462dd4cfa7169912a53e36e1af64a6c775ffe28799bd5956d0357ea03349a29",
+      "occurrences": [
+        {
+          "column": 19,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/benchmark-browser-check.ts",
+      "line": 9,
+      "lineDigest": "7dae3dc54cb40324cee64391ed1dc599981c2ccaf9621d74d96f692d29341a8a",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/benchmark-browser-check.ts",
+      "line": 20,
+      "lineDigest": "831daec88fa13961c0518ecdc5ab8f2d633f55efe703e6bd01335321bff23304",
+      "occurrences": [
+        {
+          "column": 146,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/browser-activity-check.ts",
+      "line": 10,
+      "lineDigest": "45c44ac96f83d2b539ad029cbeb1ab3cac72126f4ae8738112820c6b2b6f5616",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/browser-activity-check.ts",
+      "line": 15,
+      "lineDigest": "09790d8c6962e506e43769ee1f4e0dc1cf5978c56b5e229f6fc30de35ce80ec3",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/browser-activity-check.ts",
+      "line": 280,
+      "lineDigest": "6970dcb2b4237eccfc452a1c5e5b70f898de2f0f5c788ecccb57966cbfc56c32",
+      "occurrences": [
+        {
+          "column": 73,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/build-sites-worker.mjs",
+      "line": 21,
+      "lineDigest": "dffa9c8c419dfa9a0c949285672ac0a8f459691536a28164491dc54969438081",
+      "occurrences": [
+        {
+          "column": 229,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/build-sites-worker.mjs",
+      "line": 22,
+      "lineDigest": "e2dbecc45ea708e422d605ca45a7ff2bc66e06cbf358f810dc15582196d7b140",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/consolidation-browser-check.ts",
+      "line": 12,
+      "lineDigest": "a200286d5e8392d8bca677f7360b8fe6c5eec47df930cc3aaee4d3b0831e4d82",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/consolidation-browser-check.ts",
+      "line": 76,
+      "lineDigest": "0b9c3c9763a3cef0a0d916c6fa93c567a51d5d6496198a04bcf55c47482e6d8a",
+      "occurrences": [
+        {
+          "column": 63,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/consolidation-browser-check.ts",
+      "line": 87,
+      "lineDigest": "a806d2c828dc66a29052550e2502921af2e3d145519981f367469d165ccb80b9",
+      "occurrences": [
+        {
+          "column": 123,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/consolidation-browser-check.ts",
+      "line": 96,
+      "lineDigest": "a7a98bcf37c5f055b71bd6aaffbbcaee807620dc087adcde05644556e1baab81",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        },
+        {
+          "column": 76,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/consolidation-browser-check.ts",
+      "line": 97,
+      "lineDigest": "89316225d90ec5019501fab97ad00902f8e904f4c071c2839b482e1173097cb0",
+      "occurrences": [
+        {
+          "column": 106,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/create-session-retry-check.ts",
+      "line": 11,
+      "lineDigest": "466c2b66a7e46ea419f2945e1db744a12edaa08f353f20cd14a5085ab4ef77d8",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/create-session-retry-check.ts",
+      "line": 50,
+      "lineDigest": "af1db7f53d8d28cb0c26de4897ac876e7cce07c52515d45c5a26057dc7e83d58",
+      "occurrences": [
+        {
+          "column": 51,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/create-session-retry-check.ts",
+      "line": 55,
+      "lineDigest": "28422483d16f8576a8232fbcdf12945e9c2396d655de9b86676ceff91afd21cc",
+      "occurrences": [
+        {
+          "column": 68,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/create-session-retry-check.ts",
+      "line": 85,
+      "lineDigest": "789e910b15e21bee513d82873ee8a24e6cefe81f76a6cb68c7734464201936d6",
+      "occurrences": [
+        {
+          "column": 120,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/editor-browser-performance.ts",
+      "line": 13,
+      "lineDigest": "9576c9cd0fa9ab5cc6a653c92bec93ac50e34d21a57dcc6c9fdb0d60dfbdae7c",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/editor-media-profile.ts",
+      "line": 19,
+      "lineDigest": "c6345a3685b96704a97c82b7a00d5c3e8cb6ad4cbbb802e77743ae4b93884d58",
+      "occurrences": [
+        {
+          "column": 49,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/editor-media-profile.ts",
+      "line": 72,
+      "lineDigest": "3870dfae219865977c9effe5bd657687a7c9596f7ec26d1c6264fc16b6118b8b",
+      "occurrences": [
+        {
+          "column": 246,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-browser-check.ts",
+      "line": 17,
+      "lineDigest": "9e54472380b3c5e85981a24314177dc3ff8dc91cb5259d57d05f17615b20261e",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-browser-check.ts",
+      "line": 60,
+      "lineDigest": "09790d8c6962e506e43769ee1f4e0dc1cf5978c56b5e229f6fc30de35ce80ec3",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-client-check.ts",
+      "line": 8,
+      "lineDigest": "a34909be90cb592a296de872f2b3c1065bb91629ac1912a6f7a0e9c9ee22a864",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-client-check.ts",
+      "line": 26,
+      "lineDigest": "4875613cc463d848041758f16a458e90053c459b90c0c6200356561a8bc51468",
+      "occurrences": [
+        {
+          "column": 39,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-lifecycle-check.ts",
+      "line": 10,
+      "lineDigest": "ada7f4be5437c7846dde3cb15b122600a38ed04607692607c44b5441df239694",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-lifecycle-check.ts",
+      "line": 14,
+      "lineDigest": "b8ba21c01030e391c68d467aba40e2896c194c4846560a0c243b9245f62ce4d2",
+      "occurrences": [
+        {
+          "column": 339,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/executor-lifecycle-check.ts",
+      "line": 125,
+      "lineDigest": "f52c021e0b4ebc3697f353bc930e3e1ce6c8d9b60b3f72b6ed7ca5e9429cfa33",
+      "occurrences": [
+        {
+          "column": 74,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/lifecycle-fixture.ts",
+      "line": 16,
+      "lineDigest": "38f3678f9d6669fbfa63f5fe17f801dc7d22a1f68345d08fe551fbf779b93eb1",
+      "occurrences": [
+        {
+          "column": 59,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/lifecycle-fixture.ts",
+      "line": 19,
+      "lineDigest": "09790d8c6962e506e43769ee1f4e0dc1cf5978c56b5e229f6fc30de35ce80ec3",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/lifecycle-fixture.ts",
+      "line": 46,
+      "lineDigest": "37a960d04bdeca6199ef59236f2b16d197df6bec788b2ac87efc83238b28e281",
+      "occurrences": [
+        {
+          "column": 90,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 14,
+      "lineDigest": "42c8bb30b432124e8315aed688a93e695d681e496baecf47b77f29d405e758db",
+      "occurrences": [
+        {
+          "column": 49,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 32,
+      "lineDigest": "ce335e6c0913ec6db3c7d2e30622c799c02e9fb83eb253b3b712a78309a7def8",
+      "occurrences": [
+        {
+          "column": 27,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 33,
+      "lineDigest": "231b3681fd00adc87adf340b5cf6f2138b414b02d3cc08e9ee3b5c3fd716306b",
+      "occurrences": [
+        {
+          "column": 221,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 43,
+      "lineDigest": "2606ce4f228cb33cb49d10166470d7603dc5d07c8cfa12559e90ec292f3f6d3e",
+      "occurrences": [
+        {
+          "column": 111,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 52,
+      "lineDigest": "d6c5474dfcdd7a09d13113f1b14f2225a1176569e2fe29865c4085d66bd9d566",
+      "occurrences": [
+        {
+          "column": 50,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 58,
+      "lineDigest": "d87a6a533e0ab9fb3ddb68d22665c346ab675b6d1852e9fc2e04722bd63ca997",
+      "occurrences": [
+        {
+          "column": 47,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 61,
+      "lineDigest": "ef7bbd471f306d4ec6a98e05e4f38dafadf2b02502a3919444266ab0019b21ce",
+      "occurrences": [
+        {
+          "column": 196,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 62,
+      "lineDigest": "fd01992dd2d148c6adeb99cb145483d412fb22f889205650c9314d250d75d4d5",
+      "occurrences": [
+        {
+          "column": 174,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 63,
+      "lineDigest": "4d8913da1c6d155c73b851a9c264eac2213af4cb17def126b5e893192bec9b7f",
+      "occurrences": [
+        {
+          "column": 107,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 64,
+      "lineDigest": "3a65256e1928d7c9bfdd94da1159d2ff0c9ec21e4cede578f43b2a6ebff5a176",
+      "occurrences": [
+        {
+          "column": 92,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-adapter-check.ts",
+      "line": 131,
+      "lineDigest": "bc12c97c7c5fa50fa7b708eff2442ee42ed585c980cace872a96acb1cbaeab14",
+      "occurrences": [
+        {
+          "column": 51,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-attachment-check.ts",
+      "line": 10,
+      "lineDigest": "a715439dc41655fbd111287a99e9d438992d504db4df49808d811a20a9107c01",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-attachment-check.ts",
+      "line": 11,
+      "lineDigest": "dee30684c69ee728115a00dbbe92978cb721dc92b399809e3a55e770dfad6d35",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-attachment-check.ts",
+      "line": 16,
+      "lineDigest": "c48bc6a97eacc2128c513693deb616473bdd8f6c17b42819c770e131949651cb",
+      "occurrences": [
+        {
+          "column": 88,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-attachment-check.ts",
+      "line": 66,
+      "lineDigest": "08ab65a43acb07b7fe2f8bbf28f5e2a282edb0b567bd37321df055ec8c35c5aa",
+      "occurrences": [
+        {
+          "column": 247,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 5,
+      "lineDigest": "19659ecaf4ee4225c93c453f756333265b852aacd444df37eea3b0c149d57581",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 9,
+      "lineDigest": "b4c047d011a4d20989be8948bd56b11439d40b1804fc109c477c3e7271a976ef",
+      "occurrences": [
+        {
+          "column": 124,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 44,
+      "lineDigest": "ef7da0b7930c35d4fecd35550d2791f4c82df68e6d19b542aed81bf98ce61bcb",
+      "occurrences": [
+        {
+          "column": 141,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 46,
+      "lineDigest": "10a011a0e8b6ce9c7ad6a5094648d280aa226dc80f7e9089feb078569dcbf947",
+      "occurrences": [
+        {
+          "column": 113,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 57,
+      "lineDigest": "1b8ae88917d655d28e5f9a7ea2fd1a87e153995697269174a6239548ef03451d",
+      "occurrences": [
+        {
+          "column": 73,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 65,
+      "lineDigest": "10a8a0c794d042c9a7071346aa4e9c944c973f9129ba011d75364364a32ceeb3",
+      "occurrences": [
+        {
+          "column": 95,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 67,
+      "lineDigest": "7c738a0d1b3ef0fc21abafb9134c12b45c4f3dfd5ba6ba9c1c8ed17362873e69",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mcp-metadata-check.ts",
+      "line": 71,
+      "lineDigest": "6b071f3045d52f8dfd7614b82b3dbed9ae62085db04eaf40fa85b12938ecaec2",
+      "occurrences": [
+        {
+          "column": 93,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/media-parity-check.ts",
+      "line": 14,
+      "lineDigest": "9124b4384cc1b9831b4a2046d0a5886bce20b25ac43412ee6793c8f3c2391e09",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/media-qualification.ts",
+      "line": 119,
+      "lineDigest": "62ab02906a0b9bd004cafe0be6aa458accb70536ce6d0b92cd80b5073159c3bb",
+      "occurrences": [
+        {
+          "column": 72,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/media-qualification.ts",
+      "line": 248,
+      "lineDigest": "12d29085b81ba76995ac7fc71c37ed0f965ec36c23ad5d92c089f81d892181cd",
+      "occurrences": [
+        {
+          "column": 262,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-fidelity-check.ts",
+      "line": 16,
+      "lineDigest": "ade6f5516c3003b294981158fabd8d81cf54f49ad2c5138bf4438651486fd220",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-fidelity-check.ts",
+      "line": 17,
+      "lineDigest": "1d995f4f2b7a2dfe10c00bc8446c00b7b95c28bdbd7ee42d5801da03a6ffa96a",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-fidelity-check.ts",
+      "line": 18,
+      "lineDigest": "647fd8beb3b4087a9858fb3afb5bf73e2dd659893f40bb7df65bb65dfa8c0364",
+      "occurrences": [
+        {
+          "column": 35,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-fidelity-check.ts",
+      "line": 21,
+      "lineDigest": "610d9ccccec8bd1333e5b776564bbce31ebde812c286b004b93f592220364aa9",
+      "occurrences": [
+        {
+          "column": 94,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-fidelity-check.ts",
+      "line": 34,
+      "lineDigest": "d013251b84c9fdff00542e064a170743995650fab6afbd5a42241d9b3f7aa5a4",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-fidelity-check.ts",
+      "line": 45,
+      "lineDigest": "5ca88d9464356af687a20d03ee4139d2fb6499078dedc58b0f4eddf8fea0c234",
+      "occurrences": [
+        {
+          "column": 21,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 13,
+      "lineDigest": "a086eeb2d717a8efeb86e9974a89508a5bd535957d72047aa0bc11df67c66c84",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 27,
+      "lineDigest": "ade6f5516c3003b294981158fabd8d81cf54f49ad2c5138bf4438651486fd220",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 28,
+      "lineDigest": "8854d22eeebf5028a1b3c7ebb1cdb482a7f44996c8dff3d7df54b01300fb9d61",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 37,
+      "lineDigest": "131daf29bad20016b8b782708680766507ffae31a7b59bc6aadc5e25b76d0c5b",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        },
+        {
+          "column": 98,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 76,
+      "lineDigest": "9187a5d94979ad309ae075d16d1abf0f84a8808e7a5211bb8163aca1196c9b54",
+      "occurrences": [
+        {
+          "column": 19,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 109,
+      "lineDigest": "8387802921b04887d8b989d227c07921637da2f7d89451d0c2fd45aa6342f7d8",
+      "occurrences": [
+        {
+          "column": 20,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/mp4-raster-repro.ts",
+      "line": 117,
+      "lineDigest": "65b784a2538c8ab92d4d07fd32e683bbd8bbf09b262d9492c7db8d4f78488299",
+      "occurrences": [
+        {
+          "column": 19,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 32,
+      "lineDigest": "e55628898b67a7e8eb2fefe2f13c176735b7cf78d270a6f3eca0cde7f1f2cc02",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 39,
+      "lineDigest": "10d796e9c4f73dd6e3c03ca1e49ab496aa86f033b47d88f114059caf590e69e1",
+      "occurrences": [
+        {
+          "column": 103,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 45,
+      "lineDigest": "07a231c38fa00a705a353b7fef8034b9238be28836f3c268ae20e24416775b13",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 63,
+      "lineDigest": "76b6a527ebc1fbf9181fb3679ec316cca2f7ba76d6bac5f65e1cea83923f8130",
+      "occurrences": [
+        {
+          "column": 90,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 141,
+      "lineDigest": "ed43de0430675fc285f5266c199ea56f5e7655698c9d3aa94cc2adb2f99d5e0b",
+      "occurrences": [
+        {
+          "column": 19,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 149,
+      "lineDigest": "d32ff9602673ecf733a1ab156713b8764e55e830742cc7ed843efa7442b48ef7",
+      "occurrences": [
+        {
+          "column": 84,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 258,
+      "lineDigest": "09790d8c6962e506e43769ee1f4e0dc1cf5978c56b5e229f6fc30de35ce80ec3",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 305,
+      "lineDigest": "464877c2b80ce6dae0a9a09fcc053a19688a0def662b36dcfde3f9f996c94e85",
+      "occurrences": [
+        {
+          "column": 243,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/onboarding-acceptance-check.ts",
+      "line": 316,
+      "lineDigest": "a50aea40222b685aa376e24fdd668e1cbc65fdd70743db41eb3fa512cc7df0b2",
+      "occurrences": [
+        {
+          "column": 53,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 12,
+      "lineDigest": "e04dc6c78979cde6039a9b3fd5d8b861eefa2550e0f7ba831db869ef037481af",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 17,
+      "lineDigest": "09790d8c6962e506e43769ee1f4e0dc1cf5978c56b5e229f6fc30de35ce80ec3",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 303,
+      "lineDigest": "73d9ccadc13354f647a11b1de944a01b68b44092be481ce9749275b7f3d789c5",
+      "occurrences": [
+        {
+          "column": 65,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 304,
+      "lineDigest": "a0488665ac1e628b30d08da752e4384facc1e268058d800b47c0f37bb6616c23",
+      "occurrences": [
+        {
+          "column": 65,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 349,
+      "lineDigest": "ee8cb82235941b164b67ec2b9f5e2cc6389f0892982854fffaeab70f79c36ff7",
+      "occurrences": [
+        {
+          "column": 78,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 350,
+      "lineDigest": "4952345e01d76d6ad6abe0ed82dd8231187af80eda4cb62c9b5faa39a79c3b69",
+      "occurrences": [
+        {
+          "column": 86,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 353,
+      "lineDigest": "dce794418ea48f84967461b8ff1dd286ccfce0087eb57235fc812d93400e70e0",
+      "occurrences": [
+        {
+          "column": 60,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 355,
+      "lineDigest": "8c971e83011033365d823b2fc2642768515284ad7d9c6d2f8cb88748500d7260",
+      "occurrences": [
+        {
+          "column": 84,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/partial-failure-check.ts",
+      "line": 366,
+      "lineDigest": "575879b2347ac5d5e8ad9ea5bcd2dee44e7cd9439b12532369f9f80f70e53532",
+      "occurrences": [
+        {
+          "column": 73,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-media-browser-check.ts",
+      "line": 11,
+      "lineDigest": "a0a6df8cd947ff760147e1add41da16178711035e63b42b88f16d8163ba78973",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 11,
+      "lineDigest": "79154cab833206f50340a27c1241a18666ac64bb7305c3a545e7ed6acf7604b9",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 13,
+      "lineDigest": "19659ecaf4ee4225c93c453f756333265b852aacd444df37eea3b0c149d57581",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 149,
+      "lineDigest": "baa13bcff8aa27b49df0be80ec8a3b727488af9053d75861a16b52759514aa5d",
+      "occurrences": [
+        {
+          "column": 11,
+          "category": "CURRENT"
+        },
+        {
+          "column": 34,
+          "category": "CURRENT"
+        },
+        {
+          "column": 61,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 152,
+      "lineDigest": "cf8c2622af0201b1b67353615b8cd8f37e7e68c66ab6714e26e2639cdf6cabe5",
+      "occurrences": [
+        {
+          "column": 92,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 153,
+      "lineDigest": "94d0f77884aa1b52ca418d378470b6d4f5f2fa5e23b27895badf2a8c09b7c03b",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 155,
+      "lineDigest": "b13ab49de1f31979fc0d4d544ce0747c4c26e47885effeaf19cb00588b37574e",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 157,
+      "lineDigest": "60c4e94b365f0c2e85e9d2cf0a264c58071d5a8e701349a168ed9b9e7cd33a92",
+      "occurrences": [
+        {
+          "column": 36,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 159,
+      "lineDigest": "8b3cc1bfe296830673519d36321699e821d62c7076b64b70fd71c07b278e022e",
+      "occurrences": [
+        {
+          "column": 15,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 163,
+      "lineDigest": "d9b9da67e6ea48535a1a8057be43ce79cb9d00076b11f7749d28e19b97d90029",
+      "occurrences": [
+        {
+          "column": 38,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 164,
+      "lineDigest": "8c37a69e94c9fb18f770b463c79eb39a1a5cd8633197faf09b074bbfce75fb3a",
+      "occurrences": [
+        {
+          "column": 38,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 165,
+      "lineDigest": "dc6ae6c24f232dc6771f304a5093f83bd520b3294b51ad7b35c36aab18d0cc5d",
+      "occurrences": [
+        {
+          "column": 36,
+          "category": "CURRENT"
+        },
+        {
+          "column": 82,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 167,
+      "lineDigest": "a41843a53846f40b900bc3e9bb5e5126356ffd876617cf867f626d1a965b6908",
+      "occurrences": [
+        {
+          "column": 38,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 169,
+      "lineDigest": "4a48200ff5b34a4f23a336c8901f1ec0806f8255c81468497c8c31b3db61b3a0",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 170,
+      "lineDigest": "459eef7e0d21acb037cc03d58a15d56973d12e2933b18b5732e84dec9dfd4b68",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        },
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 178,
+      "lineDigest": "414aa6c3bfe7ad5fd5f2b9b353b96298d40d6ed7097fdad4c95d2638f7e56ca5",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 183,
+      "lineDigest": "33fdab1600aedcab7199677b107b70dac008cb4608ebc0f69a735a02312b0868",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 185,
+      "lineDigest": "947a42a7f12108f180618d2696e869f667c481285746acc16002eb8b4e185cc2",
+      "occurrences": [
+        {
+          "column": 33,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 186,
+      "lineDigest": "267adb3a251360637a55a873b4dcefc6d0c601adf4152c22899149e952d188f5",
+      "occurrences": [
+        {
+          "column": 126,
+          "category": "CURRENT"
+        },
+        {
+          "column": 172,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 188,
+      "lineDigest": "428441f3d39aabf84d0222ba804c6c0aa67d60dc8c9b31e1abf0221f26b902f5",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 189,
+      "lineDigest": "c432c18afad771e5602165c69a19c26a9fa0c8dce1c85ab12a124c644daefe70",
+      "occurrences": [
+        {
+          "column": 36,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 193,
+      "lineDigest": "ff1997a42927460b6944a52f3e07f32e548be5b8be78cdd643aea10ff95659a0",
+      "occurrences": [
+        {
+          "column": 15,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 194,
+      "lineDigest": "20290e6a076c0f78e2b4033106ad5e1c38fe87b4ede28b800e92d5fae3213a57",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/project-workspace-check.ts",
+      "line": 197,
+      "lineDigest": "a1f7aff9008fdd48f0c20e5464651bcf1357f597325812731d5d0ce04f60a770",
+      "occurrences": [
+        {
+          "column": 46,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/release-record-check.mjs",
+      "line": 9,
+      "lineDigest": "a5f28a913c2f3911a97599974dafd8b5d7242138ba8d38b1c604fa9ca15167c5",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/release-record-check.mjs",
+      "line": 83,
+      "lineDigest": "190c2cef983b95a7d754f2cc58cc914e9877c04950518b7447e738d156f0efdf",
+      "occurrences": [
+        {
+          "column": 116,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/release-record.mjs",
+      "line": 63,
+      "lineDigest": "83ed2c2338aeaa690204eff330a9d82c71a17d07b83fc663a48a4dbbab26d155",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/restore-rehearsal.ts",
+      "line": 22,
+      "lineDigest": "6333efe4485301191cb779e38c44a0ba964aa740fcf39520d45975099b76e43e",
+      "occurrences": [
+        {
+          "column": 83,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/restore-rehearsal.ts",
+      "line": 127,
+      "lineDigest": "9957fb7caea9f5728ab4e7803fb899622979e547d510f53474af493cefee4de9",
+      "occurrences": [
+        {
+          "column": 374,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/session-ack-check.ts",
+      "line": 27,
+      "lineDigest": "a8c718dc95cab3ffcc3bebb12b9b8103146f679c2917e38c105222490ae1dbaf",
+      "occurrences": [
+        {
+          "column": 27,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/site-auth-boundary-check.ts",
+      "line": 7,
+      "lineDigest": "c845b2705bdb99c26c9a39e2967a5f2da3d97201e22d52cc7842d233d97721b4",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/site-auth-boundary-check.ts",
+      "line": 16,
+      "lineDigest": "d093d6a49cf33f74d328ab3095b0705cd3af385b13b03adafe918bad3becf25b",
+      "occurrences": [
+        {
+          "column": 69,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/site-auth-boundary-check.ts",
+      "line": 28,
+      "lineDigest": "8afdee36936a7c4056cc03547e6617aabd764ec72df12d946dd8f6e396be86f8",
+      "occurrences": [
+        {
+          "column": 127,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/site-auth-boundary-check.ts",
+      "line": 29,
+      "lineDigest": "e180a032d73ad5eaf0fded1aacccf67b3b4dcc7cbbe539f92fd3653f15f698cf",
+      "occurrences": [
+        {
+          "column": 128,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/site-autosave-repro.ts",
+      "line": 15,
+      "lineDigest": "0d85e48a61d960f14a2e0320310efe48a8a1da3459f5ed20f2b2318f769f002b",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/site-export-menu-check.ts",
+      "line": 13,
+      "lineDigest": "b7f69b74f2bb203a154e2e18c219c2e01557e140210b24f46f96a7129921b277",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-benchmark-check.ts",
+      "line": 13,
+      "lineDigest": "aaa880f5c4726be197d2ab8dd7156d69b9abab3b3e89e90de3edb2573efa14e3",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-benchmark-check.ts",
+      "line": 16,
+      "lineDigest": "19659ecaf4ee4225c93c453f756333265b852aacd444df37eea3b0c149d57581",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-benchmark-check.ts",
+      "line": 21,
+      "lineDigest": "6cd4450f1d219da9ec1ce75516b5524ed5b87a6f42050deef7c49f139db2f8c1",
+      "occurrences": [
+        {
+          "column": 28,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-bounded-reads-check.ts",
+      "line": 13,
+      "lineDigest": "b14508cc769dc2dd7114cf7f7a6da0a53b4c734edb37c1987b1dabcf499f0938",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-bounded-reads-check.ts",
+      "line": 25,
+      "lineDigest": "01b674be83493e783a6d90ff8a3f75b86501130f390b06f79a08726d24a57d34",
+      "occurrences": [
+        {
+          "column": 115,
+          "category": "CURRENT"
+        },
+        {
+          "column": 222,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-bounded-reads-check.ts",
+      "line": 47,
+      "lineDigest": "09790d8c6962e506e43769ee1f4e0dc1cf5978c56b5e229f6fc30de35ce80ec3",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-migration-check.ts",
+      "line": 11,
+      "lineDigest": "7e1ecf559af266d2013fb84ba0edddb184ae8085a3b2b357d99884e8dfce2bf1",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-migration-check.ts",
+      "line": 12,
+      "lineDigest": "868d0276ae38dc0eab208a55df5d88bb8d98fe6a474841840e38f34b8f1575b4",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-migration-check.ts",
+      "line": 13,
+      "lineDigest": "6f8d5af905df3100ce0758060e9e8a0a16ac7d08e53775f56ca9fe53ae465675",
+      "occurrences": [
+        {
+          "column": 69,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-migration-check.ts",
+      "line": 14,
+      "lineDigest": "51a250a9a9d22acb9e1b6bd79acff843ac667b6a573688ab46f4cad442ffbe8f",
+      "occurrences": [
+        {
+          "column": 64,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-migration-check.ts",
+      "line": 15,
+      "lineDigest": "19659ecaf4ee4225c93c453f756333265b852aacd444df37eea3b0c149d57581",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-preview.mjs",
+      "line": 6,
+      "lineDigest": "3377f8ca8184ea14dba82eb9624fea9f7f0cfcda23d3bd08f788bd4c36c399ba",
+      "occurrences": [
+        {
+          "column": 61,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-preview.mjs",
+      "line": 8,
+      "lineDigest": "855082fb182fe657a38f72758a3168694380265ad5e8c9d66ccafc795b72a4cc",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-preview.mjs",
+      "line": 21,
+      "lineDigest": "60c7a445874fa482df643ad8a65c3e806060b0b0c047da2b876dd9b87e5f04e9",
+      "occurrences": [
+        {
+          "column": 53,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-runtime.mjs",
+      "line": 5,
+      "lineDigest": "febdb78ac2b5690781a946e1833f3bdd1408d5c005da82a1c4c6d14b85a5911d",
+      "occurrences": [
+        {
+          "column": 78,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-runtime.mjs",
+      "line": 6,
+      "lineDigest": "d03e75844ad1048bc90dea867127828ef386a851d153c83f77554ff1cce29208",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-runtime.mjs",
+      "line": 9,
+      "lineDigest": "db64d5d3765b94d40f6b50d750a32fd4cc656137c6d2064085ae76df3946607c",
+      "occurrences": [
+        {
+          "column": 12,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-runtime.mjs",
+      "line": 10,
+      "lineDigest": "6c71d9a64cbf4890a28c769dbb0d3c128520ce5d8f87cb1901857a54baee0c34",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        },
+        {
+          "column": 77,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-session-check.ts",
+      "line": 11,
+      "lineDigest": "a7c7d8b803c23476301d22cba9eee9c3883526713461dc47ddeca7dabbed6427",
+      "occurrences": [
+        {
+          "column": 54,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-session-check.ts",
+      "line": 12,
+      "lineDigest": "e88ddea4ae4f3bbea5a018452c06e31e8faa918954f7313dd9bff6611b667b98",
+      "occurrences": [
+        {
+          "column": 23,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-session-check.ts",
+      "line": 104,
+      "lineDigest": "5ae5be43bca25697644550ed1ad23062bae4a66a1da4535d456c130df84eeb98",
+      "occurrences": [
+        {
+          "column": 114,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-store-check.ts",
+      "line": 8,
+      "lineDigest": "2a3cac3b517b120efab3187b9da77011ec5ea6e1bd7e8dedd52b374bd7fe3a81",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/sites-store-check.ts",
+      "line": 10,
+      "lineDigest": "19659ecaf4ee4225c93c453f756333265b852aacd444df37eea3b0c149d57581",
+      "occurrences": [
+        {
+          "column": 25,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/storage-inventory-check.ts",
+      "line": 12,
+      "lineDigest": "31a8acf936241a12e90d215bab1766d6b43d3655afdbb9fb9376f3258067842f",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/storage-inventory.ts",
+      "line": 10,
+      "lineDigest": "6100c95b92af86066e17e7b6056e352706f4c3606fc3f06434de39798a4c88f3",
+      "occurrences": [
+        {
+          "column": 56,
+          "category": "CURRENT"
+        },
+        {
+          "column": 108,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/ticket16-transport-check.ts",
+      "line": 22,
+      "lineDigest": "6f9823a06f199400db19f148dd5483cf618409f2abfd631ea12c740c61cb51b5",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/ticket16-transport-check.ts",
+      "line": 33,
+      "lineDigest": "7e1c9178addb269ad5a4013800c8a6142a324327eab7957cb556c57d8454c148",
+      "occurrences": [
+        {
+          "column": 289,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/ticket16-transport-check.ts",
+      "line": 255,
+      "lineDigest": "0fd1597b54f6f11933546ce5bd1b8b87814fdedad4f0ad063d7a967eed682a9c",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/video-fixture.ts",
+      "line": 8,
+      "lineDigest": "80886110becacaeec48765b16a168df6f6b1d0fa732641b15eda77e01df15d4a",
+      "occurrences": [
+        {
+          "column": 35,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/video-input-check.ts",
+      "line": 13,
+      "lineDigest": "a93e0170f2aaa4630d19eb24d41c87f87d77f8ce68b0917e68354beb7ebbd256",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/video-input-check.ts",
+      "line": 39,
+      "lineDigest": "534e8fa5169a0ac028cd8903211500447914d18624a1caa506b1a7c7a549bbb5",
+      "occurrences": [
+        {
+          "column": 118,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/video-input-check.ts",
+      "line": 40,
+      "lineDigest": "9ec82feb6e73f167c79f7a07f5d1cdc4ed9b3fcf91b909b73f8935be524a3515",
+      "occurrences": [
+        {
+          "column": 107,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/video-input-check.ts",
+      "line": 52,
+      "lineDigest": "a78efe35a4e1cbc44dd087d512d1724fcb7a1ebbb263d78e284ad9acfb3c093c",
+      "occurrences": [
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/video-input-check.ts",
+      "line": 69,
+      "lineDigest": "2a605fa55b85614386c67d25eb28a2fc7329c6d6ea3651b0c514a09112f769ae",
+      "occurrences": [
+        {
+          "column": 78,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 11,
+      "lineDigest": "5366bcd59dd8953a68affefbe1df11d904221752603c0531689daeca8ed0837c",
+      "occurrences": [
+        {
+          "column": 52,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 55,
+      "lineDigest": "7a5406f0ce7055c81fe5585dd14491b1047b89c711a8c6ed50eb489a616e4b35",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 94,
+      "lineDigest": "2cb1d3355374e183f2af006a4d5fe9b1bfe38f5ce1e403052b51615bfaff31de",
+      "occurrences": [
+        {
+          "column": 67,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 95,
+      "lineDigest": "94aaa49ad3ad80f7a948a17747bf63c771418046cd63f6752b693533273503e1",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 110,
+      "lineDigest": "0e3bbcee4e4a030a2cf18e272cbc55471298d4366f64fd0a02f7d6421715f892",
+      "occurrences": [
+        {
+          "column": 92,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 131,
+      "lineDigest": "507f78dfb39a58380437202d25fc2af97113eca9f9f75a353c076f5d09b25006",
+      "occurrences": [
+        {
+          "column": 56,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 132,
+      "lineDigest": "3f99ff6245c6f0f2f3df6ee242f4208dc251ed6c797e17fa2da8763c216650cf",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 140,
+      "lineDigest": "9804c485c40758b705c3c5bea5d48851e5cf4891b72f5c8f6050297a6500bece",
+      "occurrences": [
+        {
+          "column": 115,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 168,
+      "lineDigest": "954b790c6583c1dd2da163795259b456393b3759513250752195cc3cd2cff23a",
+      "occurrences": [
+        {
+          "column": 65,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "scripts/workspace-browser-check.ts",
+      "line": 169,
+      "lineDigest": "d384a6df9453593c9ae45aec13255eff98ee73e3d6511a6c83247d82df388bfd",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/agent-resources.d.ts",
+      "line": 1,
+      "lineDigest": "bf647e420d266f99eaf0e5433351c26d52968fd0cbd0e4a6a024dc7850929b76",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/benchmark-build.d.ts",
+      "line": 1,
+      "lineDigest": "b03d1771bcbb1db8e88d032249a08db7b47b3f39f1c5a7ad5597cb5f7d8e4169",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/benchmarkStore.ts",
+      "line": 24,
+      "lineDigest": "2a2136dfc39240c7bdd498d71791647e0b99ce57f3333308ac555a0978e8cf0e",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        },
+        {
+          "column": 86,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/benchmarkStore.ts",
+      "line": 236,
+      "lineDigest": "348647432e85d325e39ed4557d17089d15c26e9bba6caafe0f813090fb12a0b4",
+      "occurrences": [
+        {
+          "column": 23,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/browserOperations.ts",
+      "line": 245,
+      "lineDigest": "568cca820c33839a32f56889e751391503e093ff86730c5159d849ad278c9d04",
+      "occurrences": [
+        {
+          "column": 173,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/index.ts",
+      "line": 18,
+      "lineDigest": "296649e8a5c67a378e3e13518eda970bb060b8ab0212612efbaec4a409945248",
+      "occurrences": [
+        {
+          "column": 60,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/index.ts",
+      "line": 25,
+      "lineDigest": "67de3569aae65cf45118b9fba1297e9158cf2a8343d40107ece2bef4b3c35c25",
+      "occurrences": [
+        {
+          "column": 125,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/index.ts",
+      "line": 76,
+      "lineDigest": "975b20ce797c90bd896e1cd0ec927f378c0b4ba719fc50c0611fdbd3896191fa",
+      "occurrences": [
+        {
+          "column": 162,
+          "category": "CURRENT"
+        },
+        {
+          "column": 190,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 14,
+      "lineDigest": "a5a293f65c074e8553f58fc2bde3d12cca84d769134457186a6e9655b8cbe7ae",
+      "occurrences": [
+        {
+          "column": 43,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 31,
+      "lineDigest": "c93a14879fdc2e2dac99d155ff4f8d0bfe228b6d399c7d6fd0851788bf1a1f68",
+      "occurrences": [
+        {
+          "column": 102,
+          "category": "CURRENT"
+        },
+        {
+          "column": 317,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 32,
+      "lineDigest": "5aef3ca23d241eb0c5220d1c13c74b30b8bc36c7c8269e5f1003d7c69c5b899f",
+      "occurrences": [
+        {
+          "column": 38,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 62,
+      "lineDigest": "34f8abccd3898e5acae17cc3304b97566d5e752f5fcdb71b19b6b46a2a662fe5",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 63,
+      "lineDigest": "5b4a442b2b78727eb6a665e6b0f28cd031a21c6c559c83d4af27aa8e2c0dad4f",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 64,
+      "lineDigest": "575dfce6c8cb3519ea27ef5dab31efcd661fc22d8b11301222546ec9dd4ba59c",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 65,
+      "lineDigest": "8f7860b1906a2a56b37adb3fa59b9b5b9b49b501e21e5a0c6b638e8cb4622d32",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 67,
+      "lineDigest": "a7798e276ce25b9e5ce9645c934c3d475bce081512b9dc2f7b77b2bc9bd91937",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 68,
+      "lineDigest": "f4a4eafb3f2fbbab5bcb4eedcc43f14087a946e638c71a273ad058a7e9ccd3bd",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        },
+        {
+          "column": 48,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 69,
+      "lineDigest": "84cc0b0b7bc1ff39be79a5bcf0e3d2f4fbe7a6a95929a44d44591bddc63750a1",
+      "occurrences": [
+        {
+          "column": 63,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 71,
+      "lineDigest": "bc4d2621f0e854245198cd2f23d4da24a6f64d8a46ff0a48b27c0ef77f027d4b",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 72,
+      "lineDigest": "9a782d4f2c8625445155fbfa25b2ab2e11aac865966ac0f3537d11ceb7967fc8",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 73,
+      "lineDigest": "12a921aefd4a6ca5cd2b169383edcab5d82dc63b6c08883119f396ed62f46139",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 74,
+      "lineDigest": "ce9dc48ade12b80b6299d105e0b9ecc89640b2f12f90bb453682a4aa6b71da53",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 76,
+      "lineDigest": "aedf6f4d3883617ad38c996995f247761f9388dbe12fa02b5f3da086a9f8dc55",
+      "occurrences": [
+        {
+          "column": 8,
+          "category": "CURRENT"
+        },
+        {
+          "column": 27,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 78,
+      "lineDigest": "abb612012a16bc1b429040fe98747285be7c086b081e450ea0c5df5f9c8a0ba9",
+      "occurrences": [
+        {
+          "column": 26,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 81,
+      "lineDigest": "e0267b24c06985d88c989c18b3e1dc85aea8ebbec05b74611fd36638be404c64",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        },
+        {
+          "column": 57,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 84,
+      "lineDigest": "eda8bb7db61c2a9eba25ef97720a6fbdab80b44b2d0a67cc98241b25dbc31fd3",
+      "occurrences": [
+        {
+          "column": 27,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 85,
+      "lineDigest": "46fb260258332a56cfa6f92267d873f746d4d2eeb1cb5f700763d850bb5dc821",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 86,
+      "lineDigest": "1b5ba8a0746ab4198d97b9aaee7c0cb8bbb77e136184a9eb3b26f06597ff0669",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 105,
+      "lineDigest": "86ee39130430730bd9f2637a8cd2b7f6b5ac2d1e0ff1ba8550c1492473447739",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 106,
+      "lineDigest": "5e18fa2b08f74b4ec172e705d1ae53fb15de438474bd260e3ad7f664e870f4e0",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 112,
+      "lineDigest": "7279147fab926645c7d70c2484af664fe87ebc06830b7149f791f75adf0eedb2",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        },
+        {
+          "column": 49,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 114,
+      "lineDigest": "b535f93208895b60eb0228ab7ad15f5b23a9587103657baf89e781209ba03dfc",
+      "occurrences": [
+        {
+          "column": 85,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 133,
+      "lineDigest": "0484ef35c1f94e0d3d2fc0d2111c0efced00ffa50ed77e57c3c6e10544676c1c",
+      "occurrences": [
+        {
+          "column": 81,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 142,
+      "lineDigest": "7d86b564ccb57f1ef091afe8a94cf090ff05da2e86dce8bac9b5f1d82b981c63",
+      "occurrences": [
+        {
+          "column": 51,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 150,
+      "lineDigest": "7d4f054d1411bd8a5d8408b15c4ddf72c0cf91604e41ab3b74e9df20b4968e4e",
+      "occurrences": [
+        {
+          "column": 174,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 157,
+      "lineDigest": "c9fd69977ebc096f1a4d36655336e27fba6466e929f23f142314dbeec2956fae",
+      "occurrences": [
+        {
+          "column": 92,
+          "category": "CURRENT"
+        },
+        {
+          "column": 261,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcp.ts",
+      "line": 170,
+      "lineDigest": "07e75998798a80a09e08d8b9b3367c77b1eb987e5f8000352cd14962d667b1f4",
+      "occurrences": [
+        {
+          "column": 72,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcpAuth.ts",
+      "line": 9,
+      "lineDigest": "4835e4d89ee58677ad3cd6267de425e6666272a3e27ebfe81f706a561e98f5a5",
+      "occurrences": [
+        {
+          "column": 105,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcpAuth.ts",
+      "line": 30,
+      "lineDigest": "9321c939ee6f4128e9530992b73c0203c9e9b4ef7956ec6b9affe14477a8ec12",
+      "occurrences": [
+        {
+          "column": 312,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcpAuth.ts",
+      "line": 32,
+      "lineDigest": "27bf0bdde5a3c9fc3daa34878d9b1a4a024c634925002c6d65d0df44ed03dfcd",
+      "occurrences": [
+        {
+          "column": 148,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/mcpAuth.ts",
+      "line": 34,
+      "lineDigest": "efc5976f056653479ea0c990982cd963a10ace8b7e0f513e3b92038f576a9d9e",
+      "occurrences": [
+        {
+          "column": 97,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/sessionStore.ts",
+      "line": 5,
+      "lineDigest": "213872e60e3fad9cbcca3ebcac91e3f3a49bcbb61ebf81676e59968382270d02",
+      "occurrences": [
+        {
+          "column": 64,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/sessionStore.ts",
+      "line": 180,
+      "lineDigest": "82f9ac6638805a1089d185d79f13d3c4c940213e77267ab03f1b0ac66f342d46",
+      "occurrences": [
+        {
+          "column": 23,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites-worker/sessionStore.ts",
+      "line": 190,
+      "lineDigest": "5ff70ddea02ab16dc74a0782c71628946db1a0668a52aa1c8ec042cb357a6c87",
+      "occurrences": [
+        {
+          "column": 277,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites/index.html",
+      "line": 8,
+      "lineDigest": "de2f6d1bf95078ad3e031c52f065178ba0a1fb732226d46a3b2a834cb3c5dbcc",
+      "occurrences": [
+        {
+          "column": 39,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites/index.html",
+      "line": 10,
+      "lineDigest": "772b64e7ab1465d3549001a808de32046a09451777fc4487d21dd2c973a3b89d",
+      "occurrences": [
+        {
+          "column": 12,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "sites/index.html",
+      "line": 13,
+      "lineDigest": "c1a34fd7f5a9d28094215f00f9e8a63132454669e84d9f1f064081563172814f",
+      "occurrences": [
+        {
+          "column": 30,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 63,
+      "lineDigest": "c34270a0572b7618045359af18ff6ca473de33f3fd8c8d73c752317352594137",
+      "occurrences": [
+        {
+          "column": 33,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 490,
+      "lineDigest": "2de1265ec9e663dd387c2870d04fbaadb68adb829b806974df562e73b068700e",
+      "occurrences": [
+        {
+          "column": 26,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1361,
+      "lineDigest": "b9a2de1966fe4e5b9e3fb3989207fbc3e7953d1a9e95e4cd63855a5590774b53",
+      "occurrences": [
+        {
+          "column": 48,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1365,
+      "lineDigest": "abf5c324de0e2f538d5bae0c49b2e409834a42bf15b60d20893739b0bb53798b",
+      "occurrences": [
+        {
+          "column": 115,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1533,
+      "lineDigest": "19d1129269b261a8f2b4ea443030587f58ce81d229c5d56f5d80fa3cc7538d66",
+      "occurrences": [
+        {
+          "column": 46,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1582,
+      "lineDigest": "e8ccb2bb197e5214d3b1bd2f58404deb168856a9d9f51b7d88732c32a0d9114c",
+      "occurrences": [
+        {
+          "column": 34,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1925,
+      "lineDigest": "41cc4ade504b84cedab3a56139edf48cc47625a3e173937e77050cba6e8cdaf7",
+      "occurrences": [
+        {
+          "column": 244,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/editor/previewChannel.ts",
+      "line": 3,
+      "lineDigest": "81379f0681ac62e6ceccdb373d8f327f9fc2afc6fab9428690eef4d0a006a020",
+      "occurrences": [
+        {
+          "column": 33,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/editor/previewChannel.ts",
+      "line": 6,
+      "lineDigest": "b4c36df84bfc6a382786d896ea97cea276e60b7cb42205bf6527a409e3adaa53",
+      "occurrences": [
+        {
+          "column": 4,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/editor/projectStorage.ts",
+      "line": 5,
+      "lineDigest": "7b3b5739b3c1084944ab6899163d88785e538a1e574ae56f438fef487cb4bcee",
+      "occurrences": [
+        {
+          "column": 12,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/editor/projectStorage.ts",
+      "line": 22,
+      "lineDigest": "4ff052526492104cdbac557b7c09707277645ef09671cabbd436fa32d51f112f",
+      "occurrences": [
+        {
+          "column": 12,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/editor/projectStorage.ts",
+      "line": 29,
+      "lineDigest": "520be93bd820cc4cb673d7b7c7cc193c613382f750b8d61bafbe43c67bede793",
+      "occurrences": [
+        {
+          "column": 35,
+          "category": "CURRENT"
+        },
+        {
+          "column": 128,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/editor/projectStorage.ts",
+      "line": 41,
+      "lineDigest": "e835077da78079485469dca4996b364b8acca45602d76a828ecfd08cf2a4779c",
+      "occurrences": [
+        {
+          "column": 32,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/shared/benchmarkEvidence.ts",
+      "line": 4,
+      "lineDigest": "f1fad88686e3008ff529b2f67e1459ecabaa5f440eb0d49b1d9d55206cb35339",
+      "occurrences": [
+        {
+          "column": 44,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/shared/benchmarkEvidence.ts",
+      "line": 8,
+      "lineDigest": "0d58fe6a168ca7b12426db73b76e442691b1e6115a4e4cb7a7c62cda91eb0836",
+      "occurrences": [
+        {
+          "column": 35,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/shared/benchmarkEvidence.ts",
+      "line": 12,
+      "lineDigest": "01a1d3de6902d42521c57af6c69faacd337c8f6dda5f4d0b752a8585fee0835b",
+      "occurrences": [
+        {
+          "column": 33,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/shared/benchmarkEvidence.ts",
+      "line": 14,
+      "lineDigest": "7ee85c21b5226280e29f5eddd6a76fe7b71faffbc2ca4a2e887d4bb7a6d98a6b",
+      "occurrences": [
+        {
+          "column": 26,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/shared/benchmarkEvidence.ts",
+      "line": 20,
+      "lineDigest": "1dbf1426ac76be7924e9b317e39ef42e3c040fcb65b60d28925aef34ba0f5fef",
+      "occurrences": [
+        {
+          "column": 21,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/AgentRuns.tsx",
+      "line": 49,
+      "lineDigest": "2a7bed84ebf19e5fa292f879c1e99a4bb3626c2eb5f40cda353f2c8242257841",
+      "occurrences": [
+        {
+          "column": 195,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/Benchmarks.tsx",
+      "line": 23,
+      "lineDigest": "0ff84d2c886e6a5187f9a214b224f36f4829223c969e34819b60b0900895c44c",
+      "occurrences": [
+        {
+          "column": 49,
+          "category": "CURRENT"
+        },
+        {
+          "column": 105,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/Benchmarks.tsx",
+      "line": 49,
+      "lineDigest": "2f77f03304336da141a93a1213fd6216c4e9e6b66292d5df1ae03cef40382d38",
+      "occurrences": [
+        {
+          "column": 81,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 13,
+      "lineDigest": "9e202a01cb9c20d6a55b23432382afde085fec06af6882778be853ad40ad9599",
+      "occurrences": [
+        {
+          "column": 75,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 51,
+      "lineDigest": "e4156305ba2fe2e8a30b0531419921046ceca760b89524de3a64714713b0f045",
+      "occurrences": [
+        {
+          "column": 62,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 54,
+      "lineDigest": "ede883e4fdbbd3be28b6be1ca0c9765afb2afd7271c80d9a35b4bf33c13320ff",
+      "occurrences": [
+        {
+          "column": 37,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 58,
+      "lineDigest": "5409096dc02939981023088c346d93e64c6526013be4ed37ffce284bb4711eec",
+      "occurrences": [
+        {
+          "column": 35,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 144,
+      "lineDigest": "bbfaf1441b378e53d7501e4632aa7eab44ef048d22ca3c07d27272ea6fbb7fe7",
+      "occurrences": [
+        {
+          "column": 38,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 178,
+      "lineDigest": "44e286bb16b7ff133d893e56451e2c83940d6d5ea14695e8c27a543dcf430948",
+      "occurrences": [
+        {
+          "column": 37,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 202,
+      "lineDigest": "0e22aa418dce187f430e8391a8af54bafec26757249e52cde725bddff66b45cd",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 203,
+      "lineDigest": "a0ba6b6ff9b64fd8d26a28ffc6ad726cb862495211818e24f95e2d94d9598e3c",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 204,
+      "lineDigest": "7c5e096829d12aa5e760f994874b18cdea7a1a31ac87ce5ae0527726118f5f4f",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 205,
+      "lineDigest": "4d2db0ea929eddb68e18678e3772cb3e3baaa629621241a809f9313daa76f017",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 206,
+      "lineDigest": "3570b62f61230b8e779aa9db5bf695cf69586e69d0671a3a8a9d5e3558a93b6b",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 207,
+      "lineDigest": "df609eeeecd385750e5e84be5d6e30e8f93fcf634cb54569fc8ffd018495c51a",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 208,
+      "lineDigest": "e7b76f8fc4039ec3ebe7705bdcfd6ffe6459ee56b7754e5cf17c9b8766c8b08e",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 209,
+      "lineDigest": "a8bd0e47c4d6142414ec1d9ae030ce3ac8690b4728efaff1692bc1d21a8291e4",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        },
+        {
+          "column": 112,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 210,
+      "lineDigest": "0b4214a0e7e1af3e858943656a709ca6910fb16402348e85554835ebf30e4aa2",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/CompositionWorkspace.tsx",
+      "line": 239,
+      "lineDigest": "610783f53091ce3cf475b5507a369311df591b56870ddee6fc83e545ed8fc1c1",
+      "occurrences": [
+        {
+          "column": 284,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/ExportButton.tsx",
+      "line": 42,
+      "lineDigest": "bc054d5560977f02b8682d1e105fd0fd9e7f2039cb0a4975c825503686b135aa",
+      "occurrences": [
+        {
+          "column": 29,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 31,
+      "lineDigest": "9b6df20f2cd96eee959ceb7a6ee3ea05e29f7bc4b5c87dbd11199734833cd2b0",
+      "occurrences": [
+        {
+          "column": 54,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 36,
+      "lineDigest": "6c86a1f292c8bd82d26e62d30545afab87a40e27fbf98411d6e8caeb053d3856",
+      "occurrences": [
+        {
+          "column": 110,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 153,
+      "lineDigest": "1c4e08f245c4b6be4a4a77b0e68538a1ad65342213a26326eb99bd8839095ab5",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 154,
+      "lineDigest": "4e9c7064bf965cc3c3296588b6172653e18acb65022012732e5df67eec04e5de",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 155,
+      "lineDigest": "d972897e67eb2fa536e258423bc21a9dcb4bea8e5468ef99ae764770e31322bb",
+      "occurrences": [
+        {
+          "column": 14,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 255,
+      "lineDigest": "d1563f5ca72706217473070ef6aef824016a97c4e8cafac8f2b47b02d3a42a79",
+      "occurrences": [
+        {
+          "column": 209,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/SitesWorkspace.tsx",
+      "line": 258,
+      "lineDigest": "e2ef8bdddc742e98a1ada13bbdaee9239d991bed70d7058970b7cb843083e060",
+      "occurrences": [
+        {
+          "column": 47,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/benchmark-build.d.ts",
+      "line": 1,
+      "lineDigest": "3b5f1ba7128c8866eac564ff1ab013d969ce56d0b53b2f1bd6f0fd1db08deefe",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/executorClient.ts",
+      "line": 14,
+      "lineDigest": "b591c4a8a4ada34f6165d7171da9c1e0cd822400bb7e4cc2217efd5ba76a2e12",
+      "occurrences": [
+        {
+          "column": 23,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename current writers; explicitly read/migrate retained input without changing its provenance."
+    },
+    {
+      "file": "src/sites/main.tsx",
+      "line": 9,
+      "lineDigest": "3d514f928e7f770f9026394d8e70496b70de466a657c07dfe749b5caf79ff1c7",
+      "occurrences": [
+        {
+          "column": 67,
+          "category": "CURRENT"
+        },
+        {
+          "column": 105,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/main.tsx",
+      "line": 10,
+      "lineDigest": "72dcd3c6546f84bcbfceba84fe788f02cd239a9db0bd884bbddfa5b963b95787",
+      "occurrences": [
+        {
+          "column": 67,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/main.tsx",
+      "line": 12,
+      "lineDigest": "cf17312d216ad2acbf7946336d61f46b4beb49071fe1a35bba3d650f917c514a",
+      "occurrences": [
+        {
+          "column": 33,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/sessionClient.ts",
+      "line": 13,
+      "lineDigest": "c4b15fa97c14a2b484559850c308316998364fa1c4fc3f5d817082bfafaf06c4",
+      "occurrences": [
+        {
+          "column": 38,
+          "category": "CURRENT"
+        },
+        {
+          "column": 61,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "src/sites/sessionClient.ts",
+      "line": 14,
+      "lineDigest": "8ea18e57e2be0886dbc26a40be2f7e399fa7d4f6694d4db66069dc4b0dc04963",
+      "occurrences": [
+        {
+          "column": 134,
+          "category": "CURRENT"
+        },
+        {
+          "column": 349,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    },
+    {
+      "file": "vite.sites.config.ts",
+      "line": 14,
+      "lineDigest": "acab21bd65d989bacbf10e7422a5958cfc82fbaa3b66bb1686c4b570d82ef0b7",
+      "occurrences": [
+        {
+          "column": 17,
+          "category": "CURRENT"
+        }
+      ],
+      "action": "Rename CURRENT occurrences only; preserve classified evidence."
+    }
+  ]
+}

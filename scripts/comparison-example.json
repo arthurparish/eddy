@@ -1,0 +1,18 @@
+{
+  "definition": {
+    "name": "Brief pipeline pilot — reasoning levels",
+    "split": [3, 3, 3],
+    "shared": {
+      "brief": "Create a two-second editable kinetic typography animation announcing 'Ideas in motion'. Use a 640 × 360 frame at 30 fps, a dark background and one bright accent colour. Make the typography carry the motion. End with a readable hold. Use no external assets or audio.",
+      "context": "",
+      "references": [],
+      "model": "gpt-6.1-sol",
+      "thinking": "medium"
+    },
+    "groups": [
+      { "brief": "", "context": "", "references": [], "model": "", "thinking": "low", "briefMode": "inherit", "contextMode": "inherit", "referencesMode": "inherit" },
+      { "brief": "", "context": "", "references": [], "model": "", "thinking": "medium", "briefMode": "inherit", "contextMode": "inherit", "referencesMode": "inherit" },
+      { "brief": "", "context": "", "references": [], "model": "", "thinking": "high", "briefMode": "inherit", "contextMode": "inherit", "referencesMode": "inherit" }
+    ]
+  }
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "file": "docs/adr/0001-canonical-project-data-and-history.md",
+    "line": 15,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "6903b00438cfaa265a920f0191dadbb883bd10397352ff7a6b48fe8f260565e9"
+  },
+  {
+    "file": "docs/adr/0001-canonical-project-data-and-history.md",
+    "line": 106,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "bbb84ec3984b2fbef8f2b607e308e1a6eaf3f4df93b3610db4ab91f1edd99c68"
+  },
+  {
+    "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+    "line": 15,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "f1a5d785890d13c9f53011c209a4b9656b59f3e996e399ce37c934c6069fb08e"
+  },
+  {
+    "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+    "line": 126,
+    "count": 2,
+    "formerProductCount": 2,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "c8d3fa5bee9d5c57622436c20f1888d0870e0ebb53c1379f0b95f793033e93ad"
+  },
+  {
+    "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+    "line": 142,
+    "count": 8,
+    "formerProductCount": 8,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "e591c0ba4d10acf440fcc71ae539bf1cd5b5eb175ea7148cd1e69b290db5c338"
+  },
+  {
+    "file": "docs/adr/0002-supported-scale-and-resource-budgets.md",
+    "line": 163,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "a4d9112703bfc6cdc1350e07bcac2bd49ea4e6484032a0e5cd5abee30ef9f00a"
+  },
+  {
+    "file": "docs/adr/0003-deletion-recovery-and-reclamation.md",
+    "line": 17,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "4de88786a2a1105bb3d6fdd66427aad13d1479fa1b98c3262e0d61a793943956"
+  },
+  {
+    "file": "docs/mcp.md",
+    "line": 57,
+    "count": 5,
+    "formerProductCount": 5,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "91e590b1e93fcc783e50ab902ac40f3496a051f3680de1db72e27e5a5dd625f6"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 18,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "f83bf5766be7e945d11c24a09750dc3354968c00824bf37f8d148b90bea6f160"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 23,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "251063f431340e9cf6f395ef0af97e435d8c0dd8720e12713864c0cf0b79cd60"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 28,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "c0497095973962d7e8926f1f92ec54ceb44286ab8a7900e4be3a71caba93e7ad"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 33,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "80edc21891a680d6651aed12af84660861d2162045d1dfe1e48546584749b422"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 38,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "366bf8c6283bfad933ae22afaabb915545946f2c7ec8d5795bc9dfa6d5e00984"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 43,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "06ddf4a60c26975b1e24a0102c90ff15d8c242dd81d33870b537d1c001194818"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 48,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "1741d47fb73aabcd6291af5dcba4e486bf8fab7887c88b306860b4935a2e8c97"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 53,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "41a5cc6e59caa0e0444908b9c5014201aef16791e91027d47edc229c27105a0c"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 58,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "1c8ed03276e7ac4a9f83cffdb62f00d00345204c5b8140f96df8efaf0298f63a"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 63,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "9fc26aa5660a76e649fd27e2fe8aaad290c02b63cfe9905d9003bbb6f4efdbc5"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 74,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "4f1972e0259e83b06dd4024ebfe4904169241f62fd6deda792e6f341511a9bdb"
+  },
+  {
+    "file": "docs/namespace-deployment.json",
+    "line": 78,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "fb69b57350a007f8943ba238c3f1fd9868c40379ccc11b532b9d3babbd5b4910"
+  },
+  {
+    "file": "docs/ticket20-evidence.md",
+    "line": 3,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "HISTORICAL_EVIDENCE",
+    "sha256": "8a7bbc35a0c48bb65b3b369becc7e2bcba8dc6dfb207361868cc459d7d7a081a"
+  },
+  {
+    "file": "scripts/mcp-metadata-check.ts",
+    "line": 69,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "7e97e54946012a7bbc5f0ab8b867c88db750c03ce67300c6e1c7fb27e1aac820"
+  },
+  {
+    "file": "scripts/namespace-check.mjs",
+    "line": 13,
+    "count": 2,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "55607bdc350b471f2f8e6d485ac6dedce816445b75a3d8fd20b9ae0c6f1343d2"
+  },
+  {
+    "file": "scripts/namespace-check.mjs",
+    "line": 18,
+    "count": 2,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "f611b030cd33a62d576ecbb01a776097d08f23d7c98ea48c97a8e0cb6fdddbb4"
+  },
+  {
+    "file": "scripts/namespace-migration-check.ts",
+    "line": 11,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "c7cf7caff45cab053786d3cc445e48318b27d5322d5b917da211904cc749c88b"
+  },
+  {
+    "file": "scripts/namespace-migration-check.ts",
+    "line": 17,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "1be99e54cc239c1f100e67a3c8f14776424782a0f012f35d9b03de6f4f0dba1c"
+  },
+  {
+    "file": "scripts/namespace-migration-check.ts",
+    "line": 37,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "0fd6edbb4c0ba639817538d318f3482ab49a2f9b11717c672b2dbb5d7c9fba34"
+  },
+  {
+    "file": "scripts/namespace-migration-check.ts",
+    "line": 39,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "81f9afb786a2180a73dfbc0783d1ca0ed081430636af19175f87454d91275f00"
+  },
+  {
+    "file": "scripts/namespace-migration-check.ts",
+    "line": 43,
+    "count": 3,
+    "formerProductCount": 3,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "d9d854a951822c633197b31627a069459ae135a83bd01923602394680a57153e"
+  },
+  {
+    "file": "scripts/release-record-check.mjs",
+    "line": 14,
+    "count": 2,
+    "formerProductCount": 2,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "0eecc6fb982f0b609f2a4068a4fe8cbab38d5bc95e7a417641a9181178f4d973"
+  },
+  {
+    "file": "scripts/release-record-check.mjs",
+    "line": 16,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "87b77fa3990c2b6430ef6413b8baa648f974f6bb451591c0f974e897008d4732"
+  },
+  {
+    "file": "src/editor/projectStorage.ts",
+    "line": 30,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "1d5ff8c2745898ce5f70bdf8936395a81815b126c3ac27605211bdc1192563f9"
+  },
+  {
+    "file": "src/shared/benchmarkEvidence.ts",
+    "line": 4,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "c86df1097cffdbe7fe2de03ec7dd8061341024e00ba864e9a5919e6dc73f627b"
+  },
+  {
+    "file": "src/shared/benchmarkEvidence.ts",
+    "line": 15,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "407c84f6fdc49973b01ae9833249728c5b8842323ab273a32d6fb1bb80a0f356"
+  },
+  {
+    "file": "src/shared/namespaceMigration.ts",
+    "line": 5,
+    "count": 1,
+    "formerProductCount": 1,
+    "reason": "BOUNDED_NAMESPACE_MIGRATION",
+    "sha256": "71a9904f76c58d7f5209866eab48859e10c91e0004fc5fb25605f38546930c23"
+  }
+]

@@ -1,0 +1,2 @@
+CREATE INDEX `idx_operations_legacy_transport` ON `browser_operations` (`expires_at`) WHERE "browser_operations"."authority" is not null and json_extract("browser_operations"."payload", '$.transportVersion') is null;--> statement-breakpoint
+CREATE INDEX `idx_operations_transport_expiry` ON `browser_operations` (`cleaned`,`expires_at`) WHERE "browser_operations"."authority" is not null and json_extract("browser_operations"."payload", '$.transportVersion') = 1;

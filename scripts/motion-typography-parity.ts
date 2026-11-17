@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {motionTypographyFixtures} from './motion-typography-fixtures';
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/springs-typography/parity';
+await mkdir(output,{recursive:true});await mkdir('.cache',{recursive:true});
+const canonical=await readFile('scripts/compositor-parity.ts','utf8'), seam="await waitForMedia(document.getElementById('preview'));await document.fonts.ready;await paint();";
+assert.equal(canonical.split(seam).length,2);
+const wait=seam+"const deadline=performance.now()+30000;while([...document.querySelectorAll('#preview [data-text-ready]')].some(c=>c.dataset.textReady!=='true'||Number(c.dataset.textFrame)!==frame)||[...document.querySelectorAll('#preview canvas[data-projective-ready]')].some(c=>c.dataset.projectiveReady!=='true'||Number(c.dataset.projectiveFrame)!==frame)){if(performance.now()>deadline)throw new Error('Typography readiness '+frame);await paint();}";
+const runner='.cache/motion-typography-parity-runner.ts',documents=output+'/documents.json';
+await writeFile(documents,JSON.stringify(motionTypographyFixtures()));
+await writeFile(runner,canonical.replaceAll("from './","from '../scripts/").replaceAll("from '../scripts/src/","from './src/").replace(seam,wait).replace("if(frames.includes(n))", "if(true)").replace("assert.equal(render.callbacks,12,'All encoder frames visited');", "assert.equal(render.callbacks,12,'All encoder frames visited');for(const [frame,png] of Object.entries(render.inputs))await writeFile(path.join(directory,'input-'+frame+'.png'),Uint8Array.from(png as number[]));"));
+const child=spawn(process.execPath,['--import','tsx',runner,'--documents='+documents,'--output='+output,...process.argv.slice(2).filter(arg=>!arg.startsWith('--output='))],{stdio:'inherit',windowsHide:true});
+process.exitCode=await new Promise<number>(resolve=>child.once('exit',code=>resolve(code??1)));

@@ -1,0 +1,39 @@
+/* Agent actions follow the run state; secondary and destructive actions stay distinct. */
+.sites-editor .sites-agent-activity { padding: 16px 12px; background: transparent; }
+.sites-editor .agent-run-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sites-editor .agent-run-heading h2 { margin: 0; font-size: 15px; }
+.agent-run-badge { flex-shrink: 0; padding: 3px 7px; border: 1px solid #35524d; border-radius: 4px; color: #a5dcd0; background: #182b29; font-size: 11px; line-height: 1.4; font-weight: 600; }
+.sites-editor [data-run-state="cancelled"] .agent-run-badge { border-color: #414852; color: #b9c3cc; background: #20272e; }
+.agent-run-badge.needs-attention { border-color: #705d33; color: #edcd86; background: #302919; }
+.sites-editor .sites-agent-activity > p { margin: 0 0 12px; color: #b9c3cc; }
+.sites-editor :is(.sites-agent-activity,.sites-revision-form) .agent-panel-primary { display: block; width: 100%; min-height: 38px; padding: 9px 12px; border: 1px solid #63e6d7; border-radius: 5px; color: #092c28; background: #63e6d7; font: 600 13px/1.4 "Hanken Grotesk", system-ui, sans-serif; text-align: center; text-decoration: none; }
+.sites-editor :is(.sites-agent-activity,.sites-revision-form) .agent-panel-primary:hover:not(:disabled) { background: #8ceee3; border-color: #8ceee3; }
+.sites-editor :is(.sites-agent-activity,.sites-revision-form) .agent-panel-primary:disabled { opacity: 1; background: #243234; border-color: #39494c; color: #9aa9ac; }
+.sites-editor .sites-agent-activity .agent-panel-secondary { width: 100%; min-height: 34px; margin-bottom: 4px; background: #1b2027; border-color: #46515b; font-size: 13px; text-align: center; }
+.sites-editor .sites-agent-activity .agent-panel-secondary:hover:not(:disabled) { background: #29333c; border-color: #71828b; }
+.sites-editor .agent-run-detail { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.sites-editor .agent-run-detail > details { min-width: 0; flex: 1; margin: 0; padding: 5px 0; border: 0; background: transparent; }
+.sites-editor .agent-run-detail summary { color: #bdc7cf; font-size: 12px; }
+.sites-editor .sites-agent-activity .agent-panel-quiet { min-height: 28px; padding: 4px 5px; border: 0; background: transparent; color: #b0bcc5; font-size: 12px; font-weight: 400; }
+.sites-editor .sites-agent-activity .agent-panel-quiet:hover:not(:disabled) { background: #202a31; color: #e1e6eb; }
+.sites-editor .sites-agent-activity .agent-handoff { margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid #303940; border-radius: 0; background: transparent; }
+.agent-handoff h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #e1e6eb; }
+.sites-editor .agent-handoff-content { display: grid; gap: 10px; min-width: 0; }
+.sites-editor .agent-handoff-content label { margin: 0; gap: 6px; font-size: 12px; color: #bdc7cf; }
+.sites-editor .agent-handoff-content .select-control { width: 100%; }
+.sites-editor .agent-handoff-content .action-menu-trigger { width: 100%; min-height: 34px; padding: 7px 10px; font-size: 13px; }
+.sites-editor .agent-handoff-recovery > summary { font-size: 12px; color: #bdc7cf; }
+.sites-editor .agent-handoff-recovery[open] > summary { margin-bottom: 12px; }
+.sites-editor :is(.sites-agent-activity,.sites-revision-form) .agent-panel-hint { margin: 0; color: #a6b3be; font-size: 12px; line-height: 1.5; }
+.sites-editor .agent-run-controls { display: grid; gap: 7px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #303940; }
+.sites-editor .sites-agent-activity .agent-panel-danger { width: 100%; min-height: 32px; margin: 0; border-color: #69434a; background: transparent; color: #edb8c1; font-size: 12px; text-align: center; }
+.sites-editor .sites-agent-activity .agent-panel-danger:hover:not(:disabled) { background: #35232a; border-color: #ad6d7a; }
+.sites-editor .sites-agent-activity .sites-session-notice { margin: 0; padding: 9px 10px; border-color: #35524d; background: #182b29; color: #b9e1d7; }
+.sites-editor .agent-operation-status { display: block; margin-top: 10px; }
+.sites-editor .sites-revision-form { gap: 12px; padding: 16px 12px; border-top: 1px solid #303940; }
+.sites-editor .sites-revision-form header h2 { margin: 0 0 6px; font-size: 15px; }
+.sites-editor .sites-revision-form header p { margin: 0; color: #b9c3cc; font-size: 13px; line-height: 1.5; }
+.sites-editor .sites-revision-form textarea { min-height: 96px; line-height: 1.5; }
+.sites-editor .sites-revision-form textarea::placeholder { color: #81909c; }
+
+.sites-editor .sites-revision-form .select-control, .sites-editor .sites-revision-form .action-menu-trigger { width: 100%; }
