@@ -15,7 +15,7 @@ import { transcriptionDescription, transcriptionProperties } from '../src/shared
 import { speechProviders, speechProvider, generateSpeech, type SpeechEnv } from './speech';
 import { textLayoutDescription, textLayoutElements, textLayoutProperties, textLayoutResult } from '../src/shared/textLayout';
 
-type Env = {DB:D1Database;BUCKET:R2Bucket} & McpAuthEnv & SpeechEnv;
+type Env = {DB:D1Database;BUCKET:R2Bucket} & McpAuthEnv & SpeechEnv & { EDDY_LOCAL_OWNER?: string };
 const string={type:'string'},integer={type:'integer',minimum:0};
 const session={sessionId:string},writer={...session,claimToken:string,expectedVersion:{type:'integer',minimum:1}};
 const file={type:'object',properties:{download_url:string,file_id:string,mime_type:string,file_name:string},required:['download_url','file_id'],additionalProperties:false};
@@ -183,15 +183,16 @@ export async function callMcpTool(env:Env,owner:string,name:string,input:any, au
 
 export async function handleMcp(request:Request,env:Env,readBody:(request:Request)=>Promise<any>) {
   const url=new URL(request.url),origin=request.headers.get('origin');
-  if(origin&&![url.origin,'https://chatgpt.com'].includes(origin))return Response.json({error:'Invalid Origin.'},{status:403});
+  const localOwner=env.EDDY_LOCAL_OWNER;
+  if(origin&&!(localOwner?[url.origin]:[url.origin,'https://chatgpt.com']).includes(origin))return Response.json({error:'Invalid Origin.'},{status:403});
   const resourceMetadata=`${url.origin}/.well-known/oauth-protected-resource`;
   const bearerChallenge=`Bearer resource_metadata="${resourceMetadata}", scope="eddy"`;
   if(request.method!=='POST'){
-    try{await mcpOwner(request,env);}catch(error){const status=error instanceof StoreError?error.status:401;return Response.json({error:String(error)},{status,headers:{'WWW-Authenticate':bearerChallenge,'Cache-Control':'no-store'}});}
+    try{if(!localOwner)await mcpOwner(request,env);}catch(error){const status=error instanceof StoreError?error.status:401;return Response.json({error:String(error)},{status,headers:{'WWW-Authenticate':bearerChallenge,'Cache-Control':'no-store'}});}
     return new Response(null,{status:405,headers:{Allow:'POST'}});
   }
   let hasMcpHeader=false;request.headers.forEach((_,key)=>{if(key.startsWith('mcp-'))hasMcpHeader=true;});
-  if(!request.headers.has('authorization')&&!hasMcpHeader){
+  if(!localOwner&&!request.headers.has('authorization')&&!hasMcpHeader){
     const reader=request.clone().body?.getReader(),empty=!reader||(await reader.read()).done;
     reader?.releaseLock();
     if(empty)return Response.json({error:'A valid Eddy OAuth token is required.'},{status:401,headers:{'WWW-Authenticate':bearerChallenge,'Cache-Control':'no-store'}});
@@ -204,12 +205,12 @@ export async function handleMcp(request:Request,env:Env,readBody:(request:Reques
   if(rpc.id===undefined)return new Response(null,{status:202});
   const editorOrigin=new URL(env.MCP_AUTH_AUDIENCE||request.url).origin;
   const editorInstructions=`${instructions} The authoritative Eddy editor origin is ${editorOrigin}/. Use the absolute projectUrl returned by tools; never invent another domain. Discover existing projects with eddy_list_projects and eddy_get_project; do not ask the user to copy workspace links into chat. Before the first build, send the returned projectUrl to the user and ask them to open it while signed in and keep that tab open for builds and previews. Retain the project/run IDs and continue through MCP; the user need not paste the URL back. Saved source is not a completed composition: only report completion after eddy_complete succeeds. Builds and rendered inspection currently require the matching project open in an authenticated Eddy editor tab; report waiting for browser honestly if it is unavailable. MP4 export is currently available in the editor, not as an MCP export tool.`;
-  if(rpc.method==='initialize')return reply({result:{protocolVersion:versions.includes(rpc.params?.protocolVersion)?rpc.params.protocolVersion:versions[0],serverInfo:{name:'Eddy',version:'1.0.0'},capabilities:{tools:{}},instructions:editorInstructions}});
+  if(rpc.method==='initialize')return reply({result:{protocolVersion:versions.includes(rpc.params?.protocolVersion)?rpc.params.protocolVersion:versions[0],serverInfo:{name:'Eddy',version:'1.0.0'},capabilities:{tools:{}},instructions:localOwner?editorInstructions.replace('while signed in and keep','and keep').replace('an authenticated Eddy','the local Eddy'):editorInstructions}});
   if(rpc.method==='ping')return reply({result:{}});
-  if(rpc.method==='tools/list')return reply({result:{tools:mcpTools}});
+  if(rpc.method==='tools/list')return reply({result:{tools:localOwner?mcpTools.map(({securitySchemes,_meta,...tool})=>({...tool,description:tool.description.replace('authenticated editor tab','local editor tab')})):mcpTools}});
   if(rpc.method!=='tools/call')return reply({error:{code:-32601,message:'Method not found.'}});
   let owner:string, authorize: () => void;
-  try{({owner,authorize}=await mcpAuthorization(request,env));}catch(error){
+  try{({owner,authorize}=localOwner?{owner:localOwner,authorize:()=>{}}:await mcpAuthorization(request,env));}catch(error){
     const status=error instanceof StoreError?error.status:401;
     if(status===401)return reply({result:{isError:true,content:[{type:'text',text:'A valid Eddy OAuth token is required.'}],_meta:{'mcp/www_authenticate':[`Bearer resource_metadata="${resourceMetadata}", error="invalid_token", error_description="A valid Eddy OAuth token is required."`]}}});
     return Response.json({error:String(error)},{status,headers:{'Cache-Control':'no-store'}});
@@ -226,7 +227,7 @@ export async function handleMcp(request:Request,env:Env,readBody:(request:Reques
   const generation=await env.DB.prepare('SELECT generation, (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) ready, (SELECT restore_evidence FROM store_maintenance WHERE id = 1) evidence FROM store_generation').first<{generation:number;ready:number;evidence:string|null}>().catch(()=>null);
   if(generation?.generation!==1)return Response.json({error:'A current Eddy store is required.'},{status:503});
   if(generation.ready!==1)return Response.json({error:'Storage is offline for verified recovery.'},{status:503});
-  if(!await restoredConfiguration(generation.evidence,mcpMapping(env),'mcp',{issuer:env.MCP_AUTH_ISSUER,audience:env.MCP_AUTH_AUDIENCE,jwksUrl:env.MCP_AUTH_JWKS_URL}))return Response.json({error:'Current MCP identity configuration requires recovery verification.'},{status:503});
+  if(!localOwner&&!await restoredConfiguration(generation.evidence,mcpMapping(env),'mcp',{issuer:env.MCP_AUTH_ISSUER,audience:env.MCP_AUTH_AUDIENCE,jwksUrl:env.MCP_AUTH_JWKS_URL}))return Response.json({error:'Current MCP identity configuration requires recovery verification.'},{status:503});
   try{
     const result=await callMcpTool(env,owner,tool.name,args,authorize,editorOrigin);
     authorize();

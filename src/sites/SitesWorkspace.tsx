@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { readMigratedStorage } from '../shared/namespaceMigration';
 import { App, type EditorPreviewHandle, type ServerWorkspace } from '../App';
 import { flushSync } from 'react-dom';
-import { MenuSelect } from '../editor/MenuSelect';
 import { ActionMenu } from '../editor/ActionMenu';
 import type { CompositionDocument } from '../editor/document';
 import { createProjectSnapshot, isCompositionDocument } from '../editor/projectStorage';
@@ -50,12 +49,10 @@ export function SitesWorkspace() {
   const workspaceRef = useRef(workspace); workspaceRef.current = workspace;
   const [runId, setRunId] = useState<string | null>(null);
   const [revisionBrief, setRevisionBrief] = useState('');
-  const [agentApp, setAgentApp] = useState<'codex' | 'chatgpt'>('codex');
-  const [requestCopy, setRequestCopy] = useState<{ id: string; copied: boolean; app: 'codex' | 'chatgpt' } | null>(null);
-  const changeAgentApp = (app: 'codex' | 'chatgpt') => { setAgentApp(app); setRequestCopy(null); };
+  const [requestCopy, setRequestCopy] = useState<{ id: string; copied: boolean } | null>(null);
   const copyRequest = async (session: SessionView) => {
-    try { await navigator.clipboard.writeText(handoff(session, agentApp)); setRequestCopy({ id: session.id, copied: true, app: agentApp }); }
-    catch { setRequestCopy({ id: session.id, copied: false, app: agentApp }); }
+    try { await navigator.clipboard.writeText(handoff(session)); setRequestCopy({ id: session.id, copied: true }); }
+    catch { setRequestCopy({ id: session.id, copied: false }); }
   };
   const revisionRequest = useRef({ id: crypto.randomUUID(), text: '' });
   const [visible, setVisible] = useState<VisibleState | null>(null);
@@ -266,7 +263,7 @@ export function SitesWorkspace() {
   const selectedRevision = visible && (visible.kind === 'working' ? visible.value.workingRevision : visible.value.workspaceRevision);
 
   return <>
-    {error && <div className="sites-error" role="alert"><span>{error}</span><button onClick={() => setError('')}>Dismiss</button>{!userId && <a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in</a>}</div>}
+    {error && <div className="sites-error" role="alert"><span>{error}</span><button onClick={() => setError('')}>Dismiss</button></div>}
     <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={(event) => {
       const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
       void run(async () => { assertPortableSize(file.size); const data = JSON.parse(await file.text()); const document = data.document ?? data; if (!isCompositionDocument(document)) throw new Error('Choose an Eddy document or snapshot.'); await create(document, data.assets ?? []); });
@@ -306,12 +303,12 @@ export function SitesWorkspace() {
       </main>
     </div>}
     {workspace && visible && <App key={workspace.document.id} viewKey={visible.key} previewHandle={previewHandle} workspaceId={workspace.document.id} activity={<>
-      {runId && <CompositionWorkspace key={runId} id={runId} handoffTarget={agentApp} onHandoffTargetChange={changeAgentApp} copyResult={requestCopy?.id === runId && requestCopy.app === agentApp ? requestCopy.copied ? 'copied' : 'blocked' : undefined} onDirtyChange={setSourceDirty} onInspectBuild={inspectBuild} onBuildChange={build => followBuild(runId, build)} onSessionChange={session => reconcileRef.current(session)} />}
+      {runId && <CompositionWorkspace key={runId} id={runId} copyResult={requestCopy?.id === runId ? requestCopy.copied ? 'copied' : 'blocked' : undefined} onDirtyChange={setSourceDirty} onInspectBuild={inspectBuild} onBuildChange={build => followBuild(runId, build)} onSessionChange={session => reconcileRef.current(session)} />}
       {!workspace.currentRunId && <form className="sites-revision-form" onSubmit={event => {
         event.preventDefault(); if (busy || !mayChangeView || !viewingCurrentWorking || !revisionBrief.trim()) return;
         if (revisionRequest.current.text !== revisionBrief) revisionRequest.current = {id:crypto.randomUUID(),text:revisionBrief};
         void run(async () => { const created = await createRun({projectId:workspace.document.id,expectedRevision:workspace.workspaceRevision,expectedCommittedRevision:workspace.committedRevision,request:revisionBrief,requestId:revisionRequest.current.id,workingState:'commit'}); await copyRequest(created.session); revisionRequest.current = {id:crypto.randomUUID(),text:''}; setRevisionBrief(''); });
-      }} aria-label="Ask agent to make changes"><header><h2>Ask your agent</h2><p>Describe what should change, then copy the request into your agent conversation.</p></header><label>What should change?<textarea aria-label="Changes for agent" placeholder="What should the agent change?" value={revisionBrief} onChange={event => setRevisionBrief(event.target.value)} rows={4} maxLength={30_000} required /></label><p className="agent-panel-hint">{!viewingCurrentWorking ? 'Load the latest composition to request changes.' : !mayChangeView ? 'Save or resolve your changes first.' : 'Changes will appear on this canvas. Keep the project open.'}</p><label>Agent app<MenuSelect aria-label="Handoff destination" disabled={busy} value={agentApp} onChange={event => changeAgentApp(event.target.value as 'codex' | 'chatgpt')}><option value="codex">Codex / Work</option><option value="chatgpt">ChatGPT</option></MenuSelect></label><button type="submit" className="sites-primary agent-panel-primary" disabled={busy || !mayChangeView || !viewingCurrentWorking || !revisionBrief.trim()}>Copy request for agent</button></form>}
+      }} aria-label="Ask agent to make changes"><header><h2>Ask your agent</h2><p>Describe what should change, then copy the request into your agent conversation.</p></header><label>What should change?<textarea aria-label="Changes for agent" placeholder="What should the agent change?" value={revisionBrief} onChange={event => setRevisionBrief(event.target.value)} rows={4} maxLength={30_000} required /></label><p className="agent-panel-hint">{!viewingCurrentWorking ? 'Load the latest composition to request changes.' : !mayChangeView ? 'Save or resolve your changes first.' : 'Changes will appear on this canvas. Keep the project open.'}</p><button type="submit" className="sites-primary agent-panel-primary" disabled={busy || !mayChangeView || !viewingCurrentWorking || !revisionBrief.trim()}>Copy request for agent</button></form>}
     </>} server={{
       userId, initialWorkspace: { ...visible.value, workspaceRevision: workspace.workspaceRevision, currentRunId: workspace.currentRunId }, onSaveStateChange: setSaved, uploadImage,
       readOnly: workspaceReadOnly,

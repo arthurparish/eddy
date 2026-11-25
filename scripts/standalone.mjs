@@ -1,0 +1,67 @@
+import http from 'node:http';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { Readable } from 'node:stream';
+import { sitesRuntime } from './sites-runtime.mjs';
+
+const origin = 'http://127.0.0.1:4174';
+const host = new URL(origin).host;
+const dataDirectory = path.resolve(process.env.EDDY_DATA_DIRECTORY || 'runtime-data');
+const bindings = { EDDY_LOCAL_OWNER: 'local-owner' };
+for (const key of ['ELEVENLABS_API_KEY', 'ELEVENLABS_MODEL_ID', 'ELEVENLABS_VOICES']) {
+  if (process.env[key]) bindings[key] = process.env[key];
+}
+
+const runtime = await sitesRuntime(dataDirectory, 'drizzle', bindings);
+const server = http.createServer(async (incoming, outgoing) => {
+  const requestPath = incoming.url ?? '';
+  const requestOrigin = incoming.headers.origin;
+  const fetchSite = incoming.headers['sec-fetch-site'];
+  const isMcp = requestPath.split('?')[0] === '/api/mcp';
+  if (incoming.headers.host !== host || !requestPath.startsWith('/') ||
+      requestPath.startsWith('//') || requestPath.includes('\\') ||
+      (requestOrigin && requestOrigin !== origin) || fetchSite === 'cross-site' ||
+      (isMcp && (requestOrigin || fetchSite))) {
+    outgoing.writeHead(403).end();
+    return;
+  }
+
+  try {
+    const headers = new Headers(incoming.headers);
+    headers.delete('oai-authenticated-user-email');
+    headers.delete('authorization');
+    const method = incoming.method ?? 'GET';
+    const options = { method, headers };
+    if (method !== 'GET' && method !== 'HEAD') {
+      options.body = Readable.toWeb(incoming);
+      options.duplex = 'half';
+    }
+    const response = await runtime.dispatchFetch(origin + requestPath, options);
+    outgoing.writeHead(response.status, Object.fromEntries(response.headers));
+    if (response.body) await pipeline(Readable.fromWeb(response.body), outgoing);
+    else outgoing.end();
+  } catch (error) {
+    console.error(error);
+    if (outgoing.headersSent) outgoing.destroy();
+    else outgoing.writeHead(503).end('Eddy unavailable.');
+  }
+});
+
+function close() {
+  server.close(async () => {
+    await runtime.dispose();
+    process.exit();
+  });
+  server.closeAllConnections();
+}
+process.once('SIGINT', close);
+process.once('SIGTERM', close);
+server.once('error', async error => {
+  console.error(error.message);
+  await runtime.dispose();
+  process.exitCode = 1;
+});
+server.listen(4174, '127.0.0.1', () => {
+  console.log('Eddy editor: ' + origin + '/');
+  console.log('Eddy data: ' + dataDirectory);
+});

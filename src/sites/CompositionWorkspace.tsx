@@ -1,6 +1,5 @@
 import './agentPanel.css';
 import { capabilityQueryDescription, assetDiscoveryDescription } from '../shared/compositionCapabilities';
-import { MenuSelect } from '../editor/MenuSelect';
 import { useEffect, useRef, useState } from 'react';
 import { readMigratedStorage } from '../shared/namespaceMigration';
 import { DocumentRenderer } from '../editor/DocumentRenderer';
@@ -23,8 +22,8 @@ import { measureTextLayout } from '../editor/textLayout';
 const framePaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 const savedClaim = (id: string) => { try { return readMigratedStorage(sessionStorage, `eddy.claim.${id}`) ?? ''; } catch { return ''; } };
 const newClaimRequest = () => [...crypto.getRandomValues(new Uint8Array(32))].map(byte => byte.toString(16).padStart(2, '0')).join('');
-export function CompositionWorkspace({ id, handoffTarget, onHandoffTargetChange, copyResult, onDirtyChange, onInspectBuild, onBuildChange, onSessionChange }: {
-  id: string; handoffTarget: 'codex' | 'chatgpt'; onHandoffTargetChange: (app: 'codex' | 'chatgpt') => void; copyResult?: 'copied' | 'blocked'; onDirtyChange: (dirty: boolean) => void;
+export function CompositionWorkspace({ id, copyResult, onDirtyChange, onInspectBuild, onBuildChange, onSessionChange }: {
+  id: string; copyResult?: 'copied' | 'blocked'; onDirtyChange: (dirty: boolean) => void;
   onInspectBuild: (build: BuildView) => Promise<EditorPreviewHandle>; onBuildChange: (build: BuildView) => void; onSessionChange: (session: SessionView) => void;
 }) {
   const [session, setSession] = useState<SessionView | null>(null);
@@ -285,19 +284,17 @@ export function CompositionWorkspace({ id, handoffTarget, onHandoffTargetChange,
     'build/render failure': 'Build or render failed. Review the failure details, correct the source and retry.',
   };
   const handoffControls = <div className="agent-handoff-content">
-    <label>Agent app<MenuSelect aria-label="Handoff destination" disabled={!session || busy} value={handoffTarget} onChange={e => { onHandoffTargetChange(e.target.value as 'codex' | 'chatgpt'); setNotice(''); }}><option value="codex">Codex / Work</option><option value="chatgpt">ChatGPT</option></MenuSelect></label>
     <button className={copied ? "agent-panel-secondary" : "sites-primary agent-panel-primary"} disabled={!session || busy} onClick={() => click(async () => {
-      await navigator.clipboard.writeText(handoff(session!, handoffTarget));
+      await navigator.clipboard.writeText(handoff(session!));
       setNotice('Instructions copied.');
     })}>{copied ? 'Copy again' : 'Copy request'}</button>
-    <p className="agent-panel-hint">Paste into {handoffTarget === 'chatgpt' ? 'ChatGPT with @Eddy selected' : 'your Codex / Work conversation'}. Keep this project open while the agent works.</p>
+    <p className="agent-panel-hint">Paste into your Codex conversation. Keep this project open while the agent works.</p>
     {copyResult === 'blocked' && !copied && <p className="sites-session-notice" role="status">Automatic copy was blocked. Your request is saved; use Copy request to continue.</p>}
   </div>;
   return <section className="sites-composition sites-agent-activity sites-session-panel" aria-label="Agent activity" hidden={terminal} data-run-state={terminal ? session?.status : pending ? 'pending' : 'active'}>
     <header className="agent-run-heading"><h2>{pending ? 'Continue in your agent' : 'Agent changes'}</h2><span className={`agent-run-badge${attention ? ' needs-attention' : ''}`}>{attention ? 'Needs attention' : session?.status === 'completed' ? 'Complete' : session?.status === 'cancelled' ? 'Cancelled' : pending ? 'Waiting' : session ? 'In progress' : 'Loading'}</span></header>
     <p role="status" aria-label="Executor state">{activityStatus ?? messages[executorState]}</p>
     {error && <div className="sites-session-error" role="alert"><p>Request failed. Saved work is preserved.</p><details><summary>Failure details</summary><pre>{error}</pre></details><button className="agent-panel-secondary" onClick={() => setError('')}>Dismiss</button></div>}
-    {executorState === 'authentication required' && session && <a className="agent-panel-primary" href={`/signin-with-chatgpt?return_to=${encodeURIComponent(projectLink(session.projectId))}`} target="_top">Authorize project</a>}
     {build && <button className="agent-panel-secondary" disabled={busy} onClick={() => click(async () => { preview.current = await onInspectBuild(build); })}>Show agent changes</button>}
     {session?.buildId && session.builtSourceRevision !== session.sourceRevision && <p className="agent-panel-hint" role="status">The preview is from an earlier draft. The next build will update it.</p>}
     <div className="agent-run-detail"><details><summary>Request</summary><p className="sites-preserve">{session?.request}</p></details><button className="agent-panel-quiet" title="Check for updates. Progress also updates automatically." disabled={!session || busy} onClick={() => click(refresh)}>Refresh</button></div>

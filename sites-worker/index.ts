@@ -17,9 +17,10 @@ import { speechProviders, speechProvider, generateSpeech, type SpeechEnv } from 
 import { ownerMapping, siteMapping, type SiteMappingEnv } from './ownerMapping';
 import { ComparisonStore, comparisonRunnerRoute } from './comparisonStore';
 
-type Env = { DB: D1Database; BUCKET: R2Bucket; ASSETS: Fetcher } & SiteMappingEnv & McpAuthEnv & SpeechEnv;
+type Env = { DB: D1Database; BUCKET: R2Bucket; ASSETS: Fetcher } & SiteMappingEnv & McpAuthEnv & SpeechEnv & { EDDY_LOCAL_OWNER?: string };
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
 function siteOwner(request: Request, env: Env) {
+  if (env.EDDY_LOCAL_OWNER) return env.EDDY_LOCAL_OWNER;
   const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
   if (!email) throw new StoreError(401, 'Sign in to access Eddy.');
   if (!env.SITE_USER_MAP) throw new StoreError(503, 'Site users are not configured.');
@@ -65,7 +66,7 @@ export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
     let operationalOwner:string|null=null;
-    if (url.pathname === '/.well-known/oauth-protected-resource') {
+    if (url.pathname === '/.well-known/oauth-protected-resource' && !env.EDDY_LOCAL_OWNER) {
       try { return json(protectedResource(env)); }
       catch (error) { if (error instanceof StoreError) return json({ error: error.message }, error.status); throw error; }
     }
@@ -114,7 +115,7 @@ export default {
       const comparisons = new ComparisonStore(env.DB, env.BUCKET, userId, authorize);
       if (url.pathname === '/api/comparisons') {
         if (request.method === 'GET') return json(await comparisons.list());
-        if (request.method === 'POST') { const data = await input(request); return json(await comparisons.create(data.requestId, data.name, request.headers.get('oai-authenticated-user-email')!.trim().toLowerCase()), 201); }
+        if (request.method === 'POST') { const data = await input(request); return json(await comparisons.create(data.requestId, data.name, (env.EDDY_LOCAL_OWNER ?? request.headers.get('oai-authenticated-user-email')!.trim().toLowerCase())), 201); }
       }
       const comparison = /^\/api\/comparisons\/([a-zA-Z0-9-]+)(?:\/(prepare|assets|runner|cancel))?$/.exec(url.pathname);
       if (comparison) {
@@ -129,7 +130,7 @@ export default {
       if (comparisonOutput?.[2] === 'output' && request.method === 'GET') return json(await comparisons.output(comparisonOutput[1]));
       if (comparisonOutput?.[2] === 'favourite' && request.method === 'POST') return json(await comparisons.favourite(comparisonOutput[1], (await input(request)).favourite));
       const benchmarks = new BenchmarkStore(env.DB, env.BUCKET, userId, {
-        identity: request.headers.get('oai-authenticated-user-email')!.trim().toLowerCase(), userAgent: request.headers.get('user-agent'),
+        identity: (env.EDDY_LOCAL_OWNER ?? request.headers.get('oai-authenticated-user-email')!.trim().toLowerCase()), userAgent: request.headers.get('user-agent'),
       }, authorize);
       const frameUpload = /^\/api\/composition\/sessions\/([a-zA-Z0-9-]+)\/operation\/([a-zA-Z0-9-]+)\/frames\/(\d+)$/.exec(url.pathname);
       if (frameUpload && request.method === 'PUT') {

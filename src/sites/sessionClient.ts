@@ -9,9 +9,8 @@ export async function sessionApi<T>(path: string, data?: unknown, token?: string
   return value as T;
 }
 export function projectLink(id: string) { return `${location.origin}/?project=${encodeURIComponent(id)}`; }
-export function handoff(session: SessionView, target: 'codex' | 'chatgpt' = 'codex') {
-  if (target === 'chatgpt') return `@Eddy\n\nContinue Eddy project ${session.projectId} at ${projectLink(session.projectId)}. Resolve its current working state and authoring run before editing. Current request run: ${session.id}. Read its saved request, project context and source, inspect rendered work as appropriate, and complete the run when finished. Follow-up revisions stay in this project.`;
-  return `Open ${projectLink(session.projectId)} in the browser. Resolve the project's current run (request run: ${session.id}). Use eddy_read_context for the request, project context, current source and composition contract. Edit the saved source with the Site tools and inspect rendered work as appropriate. Query capabilities when needed. eddy_complete builds the latest saved source and publishes it. Follow-up revisions stay in this project.\n\nRequest: ${session.request}`;
+export function handoff(session: SessionView) {
+  return `Open ${projectLink(session.projectId)} in the browser. Resolve the project's current run (request run: ${session.id}). Use eddy_read_context for the request, project context, current source and composition contract. Edit the saved source with the local Eddy MCP tools and inspect rendered work as appropriate. Query capabilities when needed. eddy_complete builds the latest saved source and publishes it. Follow-up revisions stay in this project.\n\nRequest: ${session.request}`;
 }
 type SiteTool = { name: string; description: string; inputSchema: Record<string, unknown>; annotations?: { readOnlyHint: boolean }; execute: (input: any) => Promise<unknown> };
 export function registerSessionTools(tools: SiteTool[]) {
