@@ -204,14 +204,21 @@ export class BrowserOperations {
     let result: any, status = 'done', build: { document: string; hash: string; authority: Authority } | undefined;
     if (typeof value.error === 'string') { result = { error: value.error.slice(0, 1000) }; status = 'failed'; }
     else if (row.kind === 'build') {
-      if (!value.document || typeof value.document !== 'object') throw new StoreError(400, 'Browser build returned no document.');
-      validateDocument(value.document);
-      if (value.document.id !== (JSON.parse(row.authority!) as Authority).projectId) throw new StoreError(409, 'Built document identity changed.');
+      // The authored source produced this document. Rejecting it is a build failure the author must see and fix;
+      // answering with an HTTP error made executors retry the submit until their lease lapsed, hiding the reason.
       const authority = JSON.parse(row.authority!) as Authority;
-      const document = JSON.stringify({ ...value.document, sourceRevision: authority.sourceRevision });
-      if (new TextEncoder().encode(document).length > 1_400_000) throw new StoreError(413, 'Built document exceeds 1.4 MB.');
-      build = { document, hash: await hash(document), authority };
-      result = { buildId: id, documentHash: build.hash };
+      const document = value.document && typeof value.document === 'object' ? JSON.stringify({ ...value.document, sourceRevision: authority.sourceRevision }) : '';
+      const rejection = !document ? 'The source produced no document.' : (() => {
+        try { validateDocument(value.document); } catch (error) { return `Built document is invalid: ${String(error instanceof Error ? error.message : error).replace(/^Error: /, '')}`; }
+        if (value.document.id !== authority.projectId) return `Built document id must be the project id "${authority.projectId}", but the source set "${String(value.document.id).slice(0, 80)}".`;
+        if (new TextEncoder().encode(document).length > 1_400_000) return 'Built document exceeds 1.4 MB.';
+        return null;
+      })();
+      if (rejection) { result = { error: rejection.slice(0, 1000) }; status = 'failed'; }
+      else {
+        build = { document, hash: await hash(document), authority };
+        result = { buildId: id, documentHash: build.hash };
+      }
     } else if (row.kind === 'analyze') {
       const payload = JSON.parse(row.payload), authority = JSON.parse(row.authority!);
       const asset = await this.bucket.head(`${authority.projectId}/${payload.asset.id}`);
@@ -221,7 +228,7 @@ export class BrowserOperations {
       result = { analysis, releaseAfter: row.expires_at + transportTiming.retentionMs };
     } else if (row.kind === 'inspect' && JSON.parse(row.payload).task === 'text-layout') {
       try { result = { measurements: validateTextMeasurements(value.measurements, JSON.parse(row.payload).elementIds), releaseAfter: row.expires_at + transportTiming.retentionMs }; }
-      catch (error) { throw new StoreError(400, String(error)); }
+      catch (error) { result = { error: `Text layout measurement was invalid: ${String(error instanceof Error ? error.message : error).slice(0, 900)}` }; status = 'failed'; }
     } else {
       const frames = JSON.parse(row.payload).frames as number[], images = value.images as Image[];
       if (!Array.isArray(images) || images.length !== frames.length || images.some((image, index) => image?.frame !== frames[index] || image.mimeType !== 'image/png' || typeof image.key !== 'string' || !image.key.startsWith(`browser-operations/${id}/${row.attempt}/`) || !image.key.endsWith(`/${index}`) || typeof image.hash !== 'string')) throw new StoreError(400, 'Browser inspection returned invalid PNG frame references.');
@@ -278,7 +285,14 @@ export class BrowserOperations {
     // Reconcile once even if the successful D1 write lost its R2 notification.
     const current = await this.reconcile(sessionId, id);
     if (current.status === 'done') return this.result(sessionId, id);
-    throw new StoreError(current.status === 'failed' ? 422 : 503, current.status === 'failed' ? current.result?.error : `Open this composition session in the authenticated Eddy Site. Operation ${id}: ${current.status}. Retry the same request to reconcile it.`);
+    if (current.status === 'failed') throw new StoreError(422, current.result?.error);
+    const progress: Record<string, string> = {
+      'waiting for browser': 'is queued and no browser executor has picked it up yet. Eddy runs a headless executor while it is started with npm start; an open project tab also works',
+      'working': 'is still running in a browser executor',
+      'connection lost': 'lost its browser executor before finishing; another executor can take it over',
+      'interrupted': 'was interrupted after repeated executor losses; calling the tool again starts a fresh attempt',
+    };
+    throw new StoreError(503, `Browser operation ${id} ${progress[current.status] ?? `is ${current.status}`}. Call the same tool again with the same arguments to keep waiting for this result; the saved source is unchanged, so do not rewrite it because of this message.`);
   }
 
   async inspectionResponse(sessionId: string, id: string, rpcId: string | number, metadata: unknown) {

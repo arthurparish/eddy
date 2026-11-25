@@ -55,6 +55,20 @@ try {
   await ops.wait(normal.id, normal.s.id);
   console.log('full active store lifecycle / create + claim + renew + submit + wait', JSON.stringify(metrics));
 
+  // A compiled document the server rejects is a failed build the author can fix, never a submit error that
+  // executors retry until their lease lapses (which hid the reason and stalled real comparison runs).
+  for (const [label, mutate, reason] of [
+    ['invalid document', (d: any) => { d.elements[0].textAnimation = { enabled: true, mode: 'stagger', unit: 'character', start: 0, duration: 12, stagger: 1.5, fromX: 0, fromY: 0, fromScale: 1, fromRotation: 0, fromOpacity: 0, curve: [0, 0, 1, 1], counter: { from: 0, to: 100, decimals: 0, prefix: '', suffix: '' } }; }, /Built document is invalid: .*stagger requires bounded whole frames/],
+    ['foreign document id', (d: any) => { d.id = 'another-project'; }, /must be the project id/],
+  ] as const) {
+    const bad = await fixture(); mutate(bad.document);
+    const assignment = await ops.claim(bad.s.id, bad.id, first);
+    assert.deepEqual(await submit(bad, assignment), { recorded: true, status: 'failed' }, label);
+    assert.equal((await db.prepare('SELECT status FROM browser_operations WHERE id = ?').bind(bad.id).first()).status, 'failed', label);
+    await assert.rejects(ops.wait(bad.id, bad.s.id), reason);
+  }
+  console.log('rejected build documents become failed builds with their reason');
+
   const http = await fixture();
   const traffic = { requests: 0, requestBytes: 0, responseBytes: 0, elapsedMs: 0 };
   const httpCall = async (data: unknown) => {
@@ -171,7 +185,6 @@ try {
   await assert.rejects(ops.claim(readiness.s.id, readiness.id, { ...first, available: false }), /responsive/);
   assert.equal((await ops.claim(readiness.s.id, readiness.id, { ...first, capabilities: ['inspect'] })).status, 'waiting for browser');
   const readyAssignment = await ops.claim(readiness.s.id, readiness.id, first);
-  await assert.rejects(ops.submit(readiness.s.id, readiness.id, { executorId: first.executorId, attempt: readyAssignment.attempt, document: { ...readiness.document, id: 'wrong-document' } }), /identity/);
   assert.equal((await ops.observe(readiness.s.id)).operations.length, 0, 'Busy work does not cause other observers to query D1.');
   await submit(readiness, readyAssignment);
 
@@ -203,7 +216,7 @@ try {
   for (let i = 0; i < 6; i++) { const response = await ops.observe(idle.s.id); metrics.payloadBytes += Buffer.byteLength(JSON.stringify(response)); }
   assert.equal(metrics.sql, 0); console.log('idle minute / 6 requests', JSON.stringify(metrics));
   reset();
-  await assert.rejects(ops.wait(idle.id, idle.s.id), /Open this composition session/);
+  await assert.rejects(ops.wait(idle.id, idle.s.id), /is queued and no browser executor has picked it up yet.*Call the same tool again/);
   assert.equal(metrics.sql, 2, 'One bounded reconciliation, no database polling while waiting.');
   assert.equal(metrics.r2, executorTiming.waitObservations);
   assert.equal((await db.prepare('SELECT status FROM browser_operations WHERE id = ?').bind(idle.id).first()).status, 'pending');

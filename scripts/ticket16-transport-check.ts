@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes, createHash } from 'node:crypto';
 import { deflateSync, crc32 } from 'node:zlib';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
@@ -249,7 +249,7 @@ try {
   assert.throws(() => portableBlob(boundaryEnvelope), /150 MB/);
   measurements.push({ scenario: 'portable boundary', admittedMp4Bytes: rawMax, oneMp4Base64Bytes: oneEncoded, twoMp4Base64Bytes: oneEncoded * 2, acceptedPackageBytes: exact.size, importedMediaBytes: importedBytes, rejectedPackageBytes: exact.size + 1 });
 
-  await writeFile('../output/ticket16-after.json', JSON.stringify(measurements, null, 2));
+  await mkdir('../output', { recursive: true }); await writeFile('../output/ticket16-after.json', JSON.stringify(measurements, null, 2));
   await db.prepare('UPDATE browser_operations SET expires_at = 1 WHERE id = ?').bind(freshInspection).run();
   const scheduledResidue = `browser-operations/${freshInspection}/unaccepted/0`;
   await bucket.put(scheduledResidue, png);
