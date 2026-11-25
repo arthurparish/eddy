@@ -18,6 +18,7 @@ Open <http://127.0.0.1:4174/>. Eddy listens only on loopback and uses one fixed 
 | --- | --- | --- |
 | `EDDY_PORT` | `4174` | Loopback port. The agent URL in `.mcp.json` must match. |
 | `EDDY_DATA_DIRECTORY` | `runtime-data` | Database and media. Stop Eddy before copying it for a backup; keep both folders together. |
+| `EDDY_HEADLESS_EXECUTOR` | on | `off` disables the headless agent executor. |
 | `ELEVENLABS_API_KEY` | unset | Optional speech generation (billed by ElevenLabs). `ELEVENLABS_MODEL_ID` and `ELEVENLABS_VOICES` are optional. |
 
 ## Use
@@ -30,6 +31,6 @@ Create or open a project from the library. **More → Import project JSON…** a
 
 `/api/mcp` is a standard Streamable HTTP MCP endpoint exposing the `eddy_*` tools. `.mcp.json` registers it for Claude Code and other MCP clients that read that file. Requests from a browser origin other than the editor are rejected.
 
-An agent run follows: `eddy_create_session` → `eddy_claim_session` → `eddy_write_source` → `eddy_build` → `eddy_preview_frame` / `eddy_preview_contact_sheet` → `eddy_complete`. Builds and rendered previews execute in the project's open editor tab, so keep that project open in a **visible** browser tab while an agent works. A hidden or minimised tab can build but cannot paint preview frames.
+An agent run follows: `eddy_create_session` → `eddy_claim_session` → `eddy_write_source` → `eddy_build` → `eddy_preview_frame` / `eddy_preview_contact_sheet` → `eddy_complete`. Builds and rendered previews execute in an editor tab. `npm start` provides one automatically: a headless executor opens a hidden tab for any project with an active agent run, so agents can build and inspect frames with no browser open. Your own visible tab works too. Set `EDDY_HEADLESS_EXECUTOR=off` to disable the headless executor; then keep the project open in a **visible** tab, since a hidden or minimised tab cannot paint preview frames.
 
 See [MCP](docs/mcp.md), [Sites](docs/sites.md), [exporting](docs/exporting.md), [checks](docs/checks.md) and [authoring](docs/editor-authoring.md).

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { sitesRuntime } from './sites-runtime.mjs';
+import { startHeadlessExecutor } from './headless-executor.mjs';
 
 const port = Number(process.env.EDDY_PORT || 4174);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('EDDY_PORT must be a TCP port number.');
@@ -49,8 +50,10 @@ const server = http.createServer(async (incoming, outgoing) => {
   }
 });
 
+let stopExecutor;
 function close() {
   server.close(async () => {
+    await stopExecutor?.();
     await runtime.dispose();
     process.exit();
   });
@@ -66,4 +69,7 @@ server.once('error', async error => {
 server.listen(port, '127.0.0.1', () => {
   console.log('Eddy editor: ' + origin + '/');
   console.log('Eddy data: ' + dataDirectory);
+  if (process.env.EDDY_HEADLESS_EXECUTOR === 'off') return;
+  stopExecutor = startHeadlessExecutor({ origin });
+  console.log('Headless executor: on (opens a hidden editor tab for projects with an active agent run)');
 });

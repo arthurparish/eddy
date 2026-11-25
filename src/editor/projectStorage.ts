@@ -26,8 +26,6 @@ export const createProjectSnapshot = (input: Pick<ProjectSnapshot, 'projectId' |
 
 export const parseProjectSnapshot = (raw: string, expectedProjectId: string): ProjectSnapshot => {
   const value = JSON.parse(raw);
-  // Immutable downloaded snapshots are converted in memory; the original file stays unchanged.
-  if (value?.format === 'kinemotion-project-snapshot') value.format = 'eddy-project-snapshot';
   if (!value || value.format !== 'eddy-project-snapshot' || value.formatVersion !== 1) throw new Error('Choose a current Eddy project snapshot.');
   if (value.projectId !== expectedProjectId) throw new Error('This snapshot belongs to a different project. Import it from the project library.');
   if (typeof value.snapshotId !== 'string' || !value.snapshotId || typeof value.exportedAt !== 'string' || !Number.isFinite(Date.parse(value.exportedAt))
