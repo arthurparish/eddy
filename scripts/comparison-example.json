@@ -6,7 +6,7 @@
       "brief": "Create a two-second editable kinetic typography animation announcing 'Ideas in motion'. Use a 640 × 360 frame at 30 fps, a dark background and one bright accent colour. Make the typography carry the motion. End with a readable hold. Use no external assets or audio.",
       "context": "",
       "references": [],
-      "model": "gpt-6.1-sol",
+      "model": "",
       "thinking": "medium"
     },
     "groups": [

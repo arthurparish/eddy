@@ -25,7 +25,7 @@ Open <http://127.0.0.1:4174/>. Eddy listens only on loopback and uses one fixed 
 
 Create or open a project from the library. **More → Import project JSON…** accepts a portable Eddy package or any JSON file with a `document` field. The Media panel handles image/video/audio upload, preview, insertion, replacement and usage. Insert → SVG… imports supported editable geometry. Autosave is normal persistence; File → Create History Checkpoint records a restore point. Export MP4 renders the selected saved revision in the browser and downloads it.
 
-**Comparisons** (`/?comparisons`) prepares nine independent agent runs from one brief and shows the results in a read-only grid. Its runner currently requires the Codex CLI; see [comparisons](docs/comparisons.md).
+**Comparisons** (`/?comparisons`) prepares nine independent agent runs from one brief and shows the results in a read-only grid. `node scripts/comparison-runner.mjs --batch <id>` runs each assignment as an isolated agent (Claude Code by default, or any adapter) behind its own MCP bridge; see [comparisons](docs/comparisons.md).
 
 ## Agents (MCP)
 

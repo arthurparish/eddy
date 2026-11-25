@@ -49,7 +49,7 @@ async function wait(page, expression, signal, timeout = 30_000) {
   }
 }
 
-export async function headlessComparison({ definition, assets = {}, baseDirectory = process.cwd(), output, dist = 'dist', home, provider, signal, log = console.log }) {
+export async function headlessComparison({ definition, assets = {}, baseDirectory = process.cwd(), output, dist = 'dist', home, adapter, signal, log = console.log }) {
   if (!output) throw new Error('Choose a new output directory to retain this batch.');
   output = path.resolve(output); dist = path.resolve(dist);
   const relativeOutput = path.relative(dist, output);
@@ -97,7 +97,7 @@ export async function headlessComparison({ definition, assets = {}, baseDirector
     // Use the runner bundled with the retained application, rather than mutable checkout code.
     const { runComparison } = await import(pathToFileURL(path.join(output, 'app/client/comparison-runner.mjs')).href);
     log(`Headless batch ${batch.id}; evidence: ${output}`);
-    outcome = await runComparison({ url: `${site.origin}/api/comparison-runner/${batch.id}`, token: ticket.token }, { home, provider, signal, log });
+    outcome = await runComparison({ url: `${site.origin}/api/comparison-runner/${batch.id}`, token: ticket.token }, { home, adapter, signal, log });
     batch = await request(site.origin, `/api/comparisons/${batch.id}`);
     for (const run of batch.runs) {
       const exported = await request(site.origin, `/api/composition/sessions/${run.session_id}/export`);

@@ -7,7 +7,7 @@ import { syntheticDocument } from '../tests/synthetic';
 // @ts-expect-error Shared disposable runtime.
 import { sitesRuntime } from './sites-runtime.mjs';
 // @ts-expect-error Standalone Node runner implementation.
-import { executable, catalogueSnapshot, qualify } from './comparison-runtime.mjs';
+import { claudeCode } from './comparison-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-comparison-check-'));
 const runtime = await sitesRuntime(path.join(root, 'site'));
@@ -68,10 +68,12 @@ try {
   }
   console.log('PASS: nine independent inputs/assets, ownership, scoped tools, duplicate preparation/launch and immutable settings.');
   if (!process.argv.includes('--skip-runtime')) {
-    const codex = await executable(), profile = path.join(root, 'profile'), cwd = path.join(root, 'empty'); await mkdir(profile); await mkdir(cwd);
-    const catalogue = path.join(root, 'models.json'); await catalogueSnapshot(codex, profile, cwd, catalogue);
-    const proof = await qualify({ codex, home: profile, catalogue, model: 'gpt-6.1-sol', thinking: 'high', tools: manifest.tools }); assert.match(proof, /^[a-f0-9]{64}$/);
-    console.log('PASS: real Codex loopback qualification; inherited instructions absent, native execution disabled, assigned PNG reaches model input. No inference performed.');
+    const described = await claudeCode.describe().catch(() => null);
+    if (!described) console.log('SKIP: Claude Code not found; set EDDY_COMPARISON_CLAUDE to qualify the default adapter.');
+    else {
+      const proof = await claudeCode.qualify({ tools: manifest.tools, model: 'claude-opus-5-5', thinking: 'high' }); assert.match(proof, /^[a-f0-9]{64}$/);
+      console.log(`PASS: real ${described.runtime} loopback qualification: only assigned tools, no inherited CLAUDE.md/AGENTS.md or host context, applied model/effort, assigned PNG reaches model input. No inference performed.`);
+    }
   }
   const db = await runtime.getD1Database('DB');
   assert.equal((await db.prepare('SELECT count(*) n FROM projects').first()).n, 11, 'No duplicate asset containers or run projects.');
