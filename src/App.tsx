@@ -1,5 +1,4 @@
 import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MutableRefObject, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
-import { readMigratedStorage } from './shared/namespaceMigration';
 import { Player } from '@remotion/player';
 import type { PlayerRef } from '@remotion/player';
 import { AnimationBar, AnimationSpeedEditor, EasingPreset, TimelineMagnifier, animationLabel, type AnimationHandlers, type AnimationSpeedHandle, type TimelineMagnifierHandle } from './editor/TimelineAnimation';
@@ -106,7 +105,7 @@ const detachedPreviewRuntime: { popup: Window | null; sessionId: string | null }
 
 const readPreviewPlaybackRate = (): PreviewPlaybackRate => {
   try {
-    const stored = readMigratedStorage(localStorage, playbackRateStorageKey);
+    const stored = localStorage.getItem(playbackRateStorageKey);
     const value = Number(stored);
     if (stored && PREVIEW_PLAYBACK_RATES.includes(value as PreviewPlaybackRate)) return value as PreviewPlaybackRate;
   } catch { /* Browser preferences are optional. */ }

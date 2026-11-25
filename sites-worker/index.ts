@@ -4,30 +4,27 @@ import { validateDocument } from './validation';
 import { CompositionSessionStore } from './sessionStore';
 import { BrowserOperations, transportTiming } from './browserOperations';
 import { handleMcp } from './mcp';
-import { protectedResource, type McpAuthEnv } from './mcpAuth';
-import { BenchmarkStore } from './benchmarkStore';
 import { documentAssets } from '../src/shared/documentAssets';
 import { cleanupProjects } from './projectLifecycle';
-import { executorAvailability, restoredConfiguration } from './storeAvailability';
 import { requestFailure, type Operation } from './operational';
 import { analyzeSessionMedia } from './mediaAnalysis';
 import { extractSessionAudio } from './audioExtraction';
 import { transcribeSessionMedia } from './speechTranscription';
 import { speechProviders, speechProvider, generateSpeech, type SpeechEnv } from './speech';
-import { ownerMapping, siteMapping, type SiteMappingEnv } from './ownerMapping';
 import { ComparisonStore, comparisonRunnerRoute } from './comparisonStore';
 
-type Env = { DB: D1Database; BUCKET: R2Bucket; ASSETS: Fetcher } & SiteMappingEnv & McpAuthEnv & SpeechEnv & { EDDY_LOCAL_OWNER?: string };
+type Env = { DB: D1Database; BUCKET: R2Bucket; ASSETS: Fetcher } & SpeechEnv & { EDDY_LOCAL_OWNER?: string; EDDY_TEST_OWNER_HEADER?: string; MCP_FILE_HOSTS?: string };
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
+// Eddy runs for one configured owner; reach it only through loopback or a trusted private gateway.
 function siteOwner(request: Request, env: Env) {
-  if (env.EDDY_LOCAL_OWNER) return env.EDDY_LOCAL_OWNER;
-  const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
-  if (!email) throw new StoreError(401, 'Sign in to access Eddy.');
-  if (!env.SITE_USER_MAP) throw new StoreError(503, 'Site users are not configured.');
-  const owners = ownerMapping(siteMapping(env), true);
-  const owner = owners[email];
-  if (!Object.hasOwn(owners, email) || typeof owner !== 'string' || !owner) throw new StoreError(403, 'This identity has no Eddy workspace access.');
-  return owner;
+  // Disposable test runtimes name per-request owners to exercise owner isolation; npm start never sets this.
+  if (env.EDDY_TEST_OWNER_HEADER) {
+    const identity = request.headers.get(env.EDDY_TEST_OWNER_HEADER)?.trim().toLowerCase();
+    if (!identity) throw new StoreError(401, 'An owner is required.');
+    return identity.split('@')[0];
+  }
+  if (!env.EDDY_LOCAL_OWNER) throw new StoreError(503, 'EDDY_LOCAL_OWNER is not configured.');
+  return env.EDDY_LOCAL_OWNER;
 }
 async function body(request: Request, limit: number, signal?: AbortSignal) {
   if (Number(request.headers.get('content-length') ?? 0) > limit) throw new StoreError(413, 'File is too large.');
@@ -66,22 +63,11 @@ export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
     let operationalOwner:string|null=null;
-    if (url.pathname === '/.well-known/oauth-protected-resource' && !env.EDDY_LOCAL_OWNER) {
-      try { return json(protectedResource(env)); }
-      catch (error) { if (error instanceof StoreError) return json({ error: error.message }, error.status); throw error; }
-    }
     if (url.pathname === '/api/mcp') return handleMcp(request,env,parseInput);
     if (/^\/api\/comparison-(runner|run)\//.test(url.pathname)) return await comparisonRunnerRoute(request, env, parseInput) ?? json({ error: 'Comparison operation not found.' }, 404);
     if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
     try {
-      let userId: string;
-      try { userId = siteOwner(request, env); }
-      catch (error) {
-        if (error instanceof StoreError && error.status === 401 && ['/', '/index.html'].includes(url.pathname) && ['GET', 'HEAD'].includes(request.method)) {
-          return new Response(request.method === 'HEAD' ? null : '<!doctype html><html lang="en"><meta name="robots" content="noindex,nofollow,noarchive"><title>Eddy</title><main><h1>Eddy</h1><p>Sign in to access your workspace.</p><a href="/signin-with-chatgpt">Sign in with ChatGPT</a></main></html>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
-        }
-        throw error;
-      }
+      const userId = siteOwner(request, env);
       operationalOwner=userId;
       const authorize = () => { if (siteOwner(request, env) !== userId) throw new StoreError(403, 'Owner authorization changed.'); };
       const json = (value: unknown, status = 200) => { authorize(); return Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } }); };
@@ -93,13 +79,11 @@ export default {
       // Authenticated compact wake channel: no D1 work while idle. Hints never grant project access or assignment.
       const executorRoute = /^\/api\/composition\/sessions\/([a-zA-Z0-9-]+)\/executor$/.exec(url.pathname);
       if ((executorRoute || url.pathname === '/api/me') && request.method === 'GET') {
-        await executorAvailability(env.DB,env.BUCKET,siteMapping(env));
         return json(executorRoute ? await new BrowserOperations(env.DB,env.BUCKET,userId,undefined,undefined,undefined,authorize).observe(executorRoute[1]) : {id:userId});
       }
       const generation=await env.DB.prepare('SELECT generation, (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) ready, (SELECT restore_evidence FROM store_maintenance WHERE id = 1) evidence FROM store_generation').first<{generation:number;ready:number;evidence:string|null}>().catch(()=>null);
       if(generation?.generation!==1)throw new StoreError(503,'Legacy or uninitialized Sites store: provision a fresh D1 database with the autonomous schema.');
       if(generation.ready!==1)throw new StoreError(503,'Storage is offline for verified recovery. Retry after recovery completes.');
-      if(!await restoredConfiguration(generation.evidence,siteMapping(env),'site'))throw new StoreError(503,'Current workspace identity configuration requires recovery verification.');
       const store = new ProjectStore(env.DB, env.BUCKET, userId, authorize);
       if(url.pathname==='/api/speech/providers' && request.method==='GET')return json(await speechProviders(env));
       const speechRoute=/^\/api\/projects\/([a-zA-Z0-9-]+)\/speech$/.exec(url.pathname);
@@ -115,7 +99,7 @@ export default {
       const comparisons = new ComparisonStore(env.DB, env.BUCKET, userId, authorize);
       if (url.pathname === '/api/comparisons') {
         if (request.method === 'GET') return json(await comparisons.list());
-        if (request.method === 'POST') { const data = await input(request); return json(await comparisons.create(data.requestId, data.name, (env.EDDY_LOCAL_OWNER ?? request.headers.get('oai-authenticated-user-email')!.trim().toLowerCase())), 201); }
+        if (request.method === 'POST') { const data = await input(request); return json(await comparisons.create(data.requestId, data.name, userId), 201); }
       }
       const comparison = /^\/api\/comparisons\/([a-zA-Z0-9-]+)(?:\/(prepare|assets|runner|cancel))?$/.exec(url.pathname);
       if (comparison) {
@@ -129,30 +113,10 @@ export default {
       const comparisonOutput = /^\/api\/comparisons\/runs\/([a-zA-Z0-9-]+)\/(output|favourite)$/.exec(url.pathname);
       if (comparisonOutput?.[2] === 'output' && request.method === 'GET') return json(await comparisons.output(comparisonOutput[1]));
       if (comparisonOutput?.[2] === 'favourite' && request.method === 'POST') return json(await comparisons.favourite(comparisonOutput[1], (await input(request)).favourite));
-      const benchmarks = new BenchmarkStore(env.DB, env.BUCKET, userId, {
-        identity: (env.EDDY_LOCAL_OWNER ?? request.headers.get('oai-authenticated-user-email')!.trim().toLowerCase()), userAgent: request.headers.get('user-agent'),
-      }, authorize);
       const frameUpload = /^\/api\/composition\/sessions\/([a-zA-Z0-9-]+)\/operation\/([a-zA-Z0-9-]+)\/frames\/(\d+)$/.exec(url.pathname);
       if (frameUpload && request.method === 'PUT') {
         if (request.headers.get('content-type') !== 'image/png') throw new StoreError(415, 'Expected a binary PNG.');
         return json(await new BrowserOperations(env.DB, env.BUCKET, userId, undefined, undefined, undefined, authorize).upload(frameUpload[1], frameUpload[2], Number(frameUpload[3]), request.headers.get('x-executor-id') ?? '', request.headers.get('x-executor-attempt') ?? '', signal => body(request, transportTiming.frameBytes, signal)));
-      }
-      if (url.pathname === '/api/benchmarks/definitions' && request.method === 'GET') return json(benchmarks.definitions());
-      if (url.pathname === '/api/benchmarks/campaigns') {
-        if (request.method === 'GET') return json(await benchmarks.campaigns(url.searchParams.get('cursor')));
-        if (request.method === 'POST') return json(await benchmarks.create(await input(request)), 201);
-      }
-      const campaignRoute = /^\/api\/benchmarks\/campaigns\/([a-zA-Z0-9-]+)(?:\/(results|export))?$/.exec(url.pathname);
-      if (campaignRoute) {
-        if (request.method === 'GET') return json(campaignRoute[2] === 'export' ? await benchmarks.exportPage(campaignRoute[1], url.searchParams.get('cursor')) : campaignRoute[2] === 'results' ? await benchmarks.results(campaignRoute[1]) : await benchmarks.detail(campaignRoute[1], url.searchParams.get('cursor')));
-        if (request.method === 'DELETE' && !campaignRoute[2]) return json(await benchmarks.deleteCampaign(campaignRoute[1]));
-      }
-      const runRoute = /^\/api\/benchmarks\/runs\/([a-zA-Z0-9-]+)(?:\/(export|evaluate))?$/.exec(url.pathname);
-      if (runRoute) {
-        if (request.method === 'GET' && runRoute[2] === 'export') return json(await benchmarks.exportRun(runRoute[1]));
-        if (request.method === 'GET' && runRoute[2] === 'evaluate') return json(await benchmarks.packet(runRoute[1]));
-        if (request.method === 'POST' && runRoute[2] === 'evaluate') return json(await benchmarks.evaluate(runRoute[1], await input(request)));
-        if (request.method === 'DELETE' && !runRoute[2]) return json(await benchmarks.deleteRun(runRoute[1]));
       }
       if (url.pathname === '/api/composition/sessions') {
         if (request.method === 'GET') return json(await sessions.list(url.searchParams.get('projectId') ?? undefined, url.searchParams.get('cursor')));

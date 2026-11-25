@@ -4,11 +4,8 @@ import { contract, documentTypes } from 'eddy:agent-resources';
 import { ProjectStore, StoreError } from './projectStore';
 import { CompositionSessionStore, hash } from './sessionStore';
 import { storageDb } from './storageDb';
-import { ownerMapping, siteMapping, type SiteMappingEnv } from './ownerMapping';
-import { restoredConfiguration } from './storeAvailability';
 import { callMcpTool, mcpTools } from './mcp';
 import { BrowserOperations } from './browserOperations';
-import type { McpAuthEnv } from './mcpAuth';
 
 type Batch = { id: string; owner_id: string; creator_email: string; request_id: string; name: string; state: string; definition: string; input_hash: string | null; assets_project_id: string; application: string; runner_hash: string | null; runner_until: number; created_at: string; preparation: string | null; preparing_until: number };
 type Run = { id: string; batch_id: string; slot: number; group_index: number; repeat: number; session_id: string; project_id: string; inputs: string; input_hash: string; asset_manifest: string; run_hash: string | null; execution: string | null; error: string | null; favourite: number };
@@ -160,7 +157,7 @@ export class ComparisonStore {
   }
 }
 
-type RunnerEnv = { DB: D1Database; BUCKET: R2Bucket } & SiteMappingEnv & McpAuthEnv;
+type RunnerEnv = { DB: D1Database; BUCKET: R2Bucket; EDDY_LOCAL_OWNER?: string; MCP_FILE_HOSTS?: string };
 export async function comparisonRunnerRoute(request: Request, env: RunnerEnv, readInput: (r: Request) => Promise<any>) {
   const path = new URL(request.url).pathname;
   const route = /^\/api\/comparison-(runner|run)\/([a-zA-Z0-9-]+)(?:\/(manifest|start|error|tool|alive))?$/.exec(path);
@@ -172,12 +169,12 @@ export async function comparisonRunnerRoute(request: Request, env: RunnerEnv, re
     const batch = await db.prepare('SELECT * FROM comparison_batches WHERE id = ?').bind(run?.batch_id ?? route[2]).first<Batch>();
     if (!batch || route[1] === 'run' && !run || await hash(token) !== (run ? run.run_hash : batch.runner_hash)) throw new StoreError(401, 'Invalid comparison grant.');
     const authorize = () => {
-      if (batch.runner_until <= Date.now() || batch.state !== 'ready' || !env.SITE_USER_MAP || ownerMapping(siteMapping(env), true)[batch.creator_email] !== batch.owner_id) throw new StoreError(403, 'Comparison authority expired or changed.');
+      if (batch.runner_until <= Date.now() || batch.state !== 'ready') throw new StoreError(403, 'Comparison authority expired or changed.');
       if (JSON.parse(batch.application).build?.clientBuildId !== application?.clientBuildId) throw new StoreError(409, 'The application changed. Start a new batch.');
     };
     authorize();
     const gate = await db.prepare('SELECT generation, (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) ready, (SELECT restore_evidence FROM store_maintenance WHERE id = 1) evidence FROM store_generation').first<{ generation: number; ready: number; evidence: string | null }>();
-    if (gate?.generation !== 1 || gate.ready !== 1 || !await restoredConfiguration(gate.evidence, siteMapping(env), 'site')) throw new StoreError(503, 'Comparison storage is unavailable.');
+    if (gate?.generation !== 1 || gate.ready !== 1) throw new StoreError(503, 'Comparison storage is unavailable.');
     const sessions = new CompositionSessionStore(db, env.BUCKET, batch.owner_id, authorize);
     if (!run && route[3] === 'alive' && request.method === 'GET') return response({ active: true });
     if (!run && route[3] === 'manifest' && request.method === 'GET') {

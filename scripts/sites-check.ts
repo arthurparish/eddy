@@ -16,5 +16,5 @@ assert.ok(savePreviewState(preview,document.id,'preview-session'));
 assert.deepEqual(readPreviewState(document.id,'preview-session'),preview);
 assert.equal(readPreviewState(document.id,'different-session'),null);
 assert.equal(readPreviewState('different-project','preview-session'),null);
-const entry=await readFile('src/sites/authenticatedMain.tsx','utf8');assert.ok(entry.indexOf('detached ?')<entry.indexOf('evaluation ?'));assert.ok(entry.includes('<SitesWorkspace />'));assert.ok(!entry.includes('<CompositionWorkspace')&&!entry.includes('<AgentRuns'));
+const entry=await readFile('src/sites/authenticatedMain.tsx','utf8');assert.ok(entry.indexOf('detached ?')<entry.indexOf('comparisons ?'));assert.ok(entry.includes('<SitesWorkspace />'));assert.ok(!entry.includes('<CompositionWorkspace')&&!entry.includes('<AgentRuns'));
 console.log('Sites checks passed: current snapshot round trip, admission limits, scoped unsaved preview and detached route precedence.');

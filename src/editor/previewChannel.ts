@@ -1,5 +1,4 @@
 import { DOCUMENT_VERSION, type CompositionDocument } from './document';
-import { readMigratedStorage } from '../shared/namespaceMigration';
 
 export const PREVIEW_CHANNEL = 'eddy.preview.v1';
 
@@ -35,7 +34,7 @@ export const previewChannelName = (sessionId: string) => `${PREVIEW_CHANNEL}:${s
 
 export const readPreviewState = (projectId: string, sessionId: string): PreviewState | null => {
   try {
-    const raw = readMigratedStorage(localStorage, previewStorageKey(projectId, sessionId));
+    const raw = localStorage.getItem(previewStorageKey(projectId, sessionId));
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<PreviewState>;
     // This is a scoped editor draft, not a publication. Unsaved edits may exceed save limits.

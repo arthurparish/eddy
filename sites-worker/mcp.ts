@@ -2,10 +2,7 @@ import { capabilityQueryDescription, assetDiscoveryDescription } from '../src/sh
 import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
 import { ProjectStore, StoreError } from './projectStore';
 import { CompositionSessionStore, hash } from './sessionStore';
-import { mcpOwner, mcpAuthorization, type McpAuthEnv } from './mcpAuth';
 import { BrowserOperations } from './browserOperations';
-import { restoredConfiguration } from './storeAvailability';
-import { mcpMapping } from './ownerMapping';
 import { requestFailure } from './operational';
 import { mediaAnalysisDescription, mediaAnalysisProperties, mapMediaCue } from '../src/shared/mediaCues';
 import { analyzeSessionMedia } from './mediaAnalysis';
@@ -15,14 +12,14 @@ import { transcriptionDescription, transcriptionProperties } from '../src/shared
 import { speechProviders, speechProvider, generateSpeech, type SpeechEnv } from './speech';
 import { textLayoutDescription, textLayoutElements, textLayoutProperties, textLayoutResult } from '../src/shared/textLayout';
 
-type Env = {DB:D1Database;BUCKET:R2Bucket} & McpAuthEnv & SpeechEnv & { EDDY_LOCAL_OWNER?: string };
+type Env = {DB:D1Database;BUCKET:R2Bucket} & SpeechEnv & { EDDY_LOCAL_OWNER?: string; MCP_FILE_HOSTS?: string };
 const string={type:'string'},integer={type:'integer',minimum:0};
 const session={sessionId:string},writer={...session,claimToken:string,expectedVersion:{type:'integer',minimum:1}};
 const file={type:'object',properties:{download_url:string,file_id:string,mime_type:string,file_name:string},required:['download_url','file_id'],additionalProperties:false};
 const definitions = [
   ['list_projects','List one page of your Eddy projects. Pass nextCursor as cursor for the next page.',{cursor:string},[],true],
   ['get_project','Resolve a durable project: committedRevision (C), workingRevision and workingDirty (W), currentRunId (R), and workspaceRevision for concurrency. An explicit revision reads immutable history.',{projectId:string,revision:integer},['projectId'],true],
-  ['create_session','Start an internal run attached to the same project URL. Return its authoritative projectUrl to the user and ask them to keep that authenticated editor tab open for builds and previews; no link needs to be pasted back. Reconcile the project first. For dirty W explicitly choose commit/use it, preserve it while operating from C, or discard it. Reuse requestId and the exact inputs on retry.',{title:string,request:string,projectId:string,expectedRevision:integer,expectedCommittedRevision:{type:['integer','null']},workingState:{type:'string',enum:['commit','preserve','discard']},requestId:string},['request'],false],
+  ['create_session','Start an internal run attached to the same project URL. Return its authoritative projectUrl to the user and ask them to keep that editor tab open for builds and previews; no link needs to be pasted back. Reconcile the project first. For dirty W explicitly choose commit/use it, preserve it while operating from C, or discard it. Reuse requestId and the exact inputs on retry.',{title:string,request:string,projectId:string,expectedRevision:integer,expectedCommittedRevision:{type:['integer','null']},workingState:{type:'string',enum:['commit','preserve','discard']},requestId:string},['request'],false],
   ['session_status','Read session status and current compare-and-set version.',session,['sessionId'],true],
   ['read_context','Read the saved request, project constraints, composition contract, current source and compact capability-family index. Detailed semantics are available on demand.',session,['sessionId'],true],
   ['read_source','Read the current authored project-relative TypeScript/JSON snapshot and source revision/hash; ./sdk/document is provided by Eddy.',session,['sessionId'],true],
@@ -44,8 +41,8 @@ const definitions = [
   ['complete','Build latest source if needed, then atomically publish through the normal revision path and release the writer. Preserve unrelated work.',writer,Object.keys(writer),false],
   ['cancel','Cancel this session without changing its completed revision; retain the recoverable draft.',{...session,expectedVersion:integer},['sessionId','expectedVersion'],false],
 ] as const;
-export const mcpTools=definitions.map(([name,description,properties,required,readOnlyHint])=>({name:'eddy_'+name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},annotations:{readOnlyHint,destructiveHint:false,openWorldHint:false},securitySchemes:[{type:'oauth2',scopes:['eddy']}],...(name==='import_asset'?{_meta:{'openai/fileParams':['file']}}:{})}));
-const instructions='Use the existing Eddy Site as the visual/editor interface. Read session context before authoring; query capabilities on demand. Claim the existing session and use the latest version and claimToken for writes. Import actual assets; interpret mockups multimodally and manufacture editable primitives. Inspect rendered imagery after material edits, choosing useful frames yourself. Complete only with valid latest source/build. Preserve unrelated work during revisions. Do not invent a separate project or workflow.';
+export const mcpTools=definitions.map(([name,description,properties,required,readOnlyHint])=>({name:'eddy_'+name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},annotations:{readOnlyHint,destructiveHint:false,openWorldHint:false}}));
+const instructions='Use the existing Eddy editor as the visual interface. Read session context before authoring; query capabilities on demand. Claim the existing session and use the latest version and claimToken for writes. Import actual assets; interpret mockups multimodally and manufacture editable primitives. Inspect rendered imagery after material edits, choosing useful frames yourself. Complete only with valid latest source/build. Preserve unrelated work during revisions. Do not invent a separate project or workflow.';
 
 async function attachment(input:any,env:Env) {
   if(!input||typeof input.download_url!=='string'||!input.download_url.trim()||typeof input.file_id!=='string'||!input.file_id.trim()
@@ -183,38 +180,24 @@ export async function callMcpTool(env:Env,owner:string,name:string,input:any, au
 
 export async function handleMcp(request:Request,env:Env,readBody:(request:Request)=>Promise<any>) {
   const url=new URL(request.url),origin=request.headers.get('origin');
-  const localOwner=env.EDDY_LOCAL_OWNER;
-  if(origin&&!(localOwner?[url.origin]:[url.origin,'https://chatgpt.com']).includes(origin))return Response.json({error:'Invalid Origin.'},{status:403});
-  const resourceMetadata=`${url.origin}/.well-known/oauth-protected-resource`;
-  const bearerChallenge=`Bearer resource_metadata="${resourceMetadata}", scope="eddy"`;
-  if(request.method!=='POST'){
-    try{if(!localOwner)await mcpOwner(request,env);}catch(error){const status=error instanceof StoreError?error.status:401;return Response.json({error:String(error)},{status,headers:{'WWW-Authenticate':bearerChallenge,'Cache-Control':'no-store'}});}
-    return new Response(null,{status:405,headers:{Allow:'POST'}});
-  }
-  let hasMcpHeader=false;request.headers.forEach((_,key)=>{if(key.startsWith('mcp-'))hasMcpHeader=true;});
-  if(!localOwner&&!request.headers.has('authorization')&&!hasMcpHeader){
-    const reader=request.clone().body?.getReader(),empty=!reader||(await reader.read()).done;
-    reader?.releaseLock();
-    if(empty)return Response.json({error:'A valid Eddy OAuth token is required.'},{status:401,headers:{'WWW-Authenticate':bearerChallenge,'Cache-Control':'no-store'}});
-  }
+  // Browsers may only call from the editor's own origin; local agents send no Origin header.
+  if(origin&&origin!==url.origin)return Response.json({error:'Invalid Origin.'},{status:403});
+  const owner=env.EDDY_LOCAL_OWNER;
+  if(!owner)return Response.json({error:'EDDY_LOCAL_OWNER is not configured.'},{status:503});
+  const authorize=()=>{};
+  if(request.method!=='POST')return new Response(null,{status:405,headers:{Allow:'POST'}});
   const versions=['2025-11-25','2025-06-18','2025-03-26'],version=request.headers.get('mcp-protocol-version');
   if(version&&!versions.includes(version))return Response.json({error:'Unsupported MCP protocol version.'},{status:400});
   let rpc:any;try{rpc=await readBody(request);}catch{return Response.json({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Invalid JSON.'}},{status:400});}
   const reply=(value:unknown)=>Response.json({jsonrpc:'2.0',id:rpc.id,...value as object},{headers:{'Cache-Control':'no-store'}});
   if(rpc.jsonrpc!=='2.0'||typeof rpc.method!=='string'||rpc.id!==undefined&&typeof rpc.id!=='number'&&typeof rpc.id!=='string')return Response.json({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request.'}},{status:400});
   if(rpc.id===undefined)return new Response(null,{status:202});
-  const editorOrigin=new URL(env.MCP_AUTH_AUDIENCE||request.url).origin;
-  const editorInstructions=`${instructions} The authoritative Eddy editor origin is ${editorOrigin}/. Use the absolute projectUrl returned by tools; never invent another domain. Discover existing projects with eddy_list_projects and eddy_get_project; do not ask the user to copy workspace links into chat. Before the first build, send the returned projectUrl to the user and ask them to open it while signed in and keep that tab open for builds and previews. Retain the project/run IDs and continue through MCP; the user need not paste the URL back. Saved source is not a completed composition: only report completion after eddy_complete succeeds. Builds and rendered inspection currently require the matching project open in an authenticated Eddy editor tab; report waiting for browser honestly if it is unavailable. MP4 export is currently available in the editor, not as an MCP export tool.`;
-  if(rpc.method==='initialize')return reply({result:{protocolVersion:versions.includes(rpc.params?.protocolVersion)?rpc.params.protocolVersion:versions[0],serverInfo:{name:'Eddy',version:'1.0.0'},capabilities:{tools:{}},instructions:localOwner?editorInstructions.replace('while signed in and keep','and keep').replace('an authenticated Eddy','the local Eddy'):editorInstructions}});
+  const editorOrigin=url.origin;
+  const editorInstructions=`${instructions} The authoritative Eddy editor origin is ${editorOrigin}/. Use the absolute projectUrl returned by tools; never invent another domain. Discover existing projects with eddy_list_projects and eddy_get_project; do not ask the user to copy workspace links into chat. Before the first build, send the returned projectUrl to the user and ask them to open it and keep that tab open for builds and previews. Retain the project/run IDs and continue through MCP; the user need not paste the URL back. Saved source is not a completed composition: only report completion after eddy_complete succeeds. Builds and rendered inspection currently require the matching project open in an Eddy editor tab; report waiting for browser honestly if it is unavailable. MP4 export is currently available in the editor, not as an MCP export tool.`;
+  if(rpc.method==='initialize')return reply({result:{protocolVersion:versions.includes(rpc.params?.protocolVersion)?rpc.params.protocolVersion:versions[0],serverInfo:{name:'Eddy',version:'1.0.0'},capabilities:{tools:{}},instructions:editorInstructions}});
   if(rpc.method==='ping')return reply({result:{}});
-  if(rpc.method==='tools/list')return reply({result:{tools:localOwner?mcpTools.map(({securitySchemes,_meta,...tool})=>({...tool,description:tool.description.replace('authenticated editor tab','local editor tab')})):mcpTools}});
+  if(rpc.method==='tools/list')return reply({result:{tools:mcpTools}});
   if(rpc.method!=='tools/call')return reply({error:{code:-32601,message:'Method not found.'}});
-  let owner:string, authorize: () => void;
-  try{({owner,authorize}=localOwner?{owner:localOwner,authorize:()=>{}}:await mcpAuthorization(request,env));}catch(error){
-    const status=error instanceof StoreError?error.status:401;
-    if(status===401)return reply({result:{isError:true,content:[{type:'text',text:'A valid Eddy OAuth token is required.'}],_meta:{'mcp/www_authenticate':[`Bearer resource_metadata="${resourceMetadata}", error="invalid_token", error_description="A valid Eddy OAuth token is required."`]}}});
-    return Response.json({error:String(error)},{status,headers:{'Cache-Control':'no-store'}});
-  }
   const tool=mcpTools.find(tool=>tool.name===rpc.params?.name);
   if(!tool)return reply({error:{code:-32602,message:'Unknown tool.'}});
   const args=rpc.params.arguments??{};
@@ -227,7 +210,6 @@ export async function handleMcp(request:Request,env:Env,readBody:(request:Reques
   const generation=await env.DB.prepare('SELECT generation, (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) ready, (SELECT restore_evidence FROM store_maintenance WHERE id = 1) evidence FROM store_generation').first<{generation:number;ready:number;evidence:string|null}>().catch(()=>null);
   if(generation?.generation!==1)return Response.json({error:'A current Eddy store is required.'},{status:503});
   if(generation.ready!==1)return Response.json({error:'Storage is offline for verified recovery.'},{status:503});
-  if(!localOwner&&!await restoredConfiguration(generation.evidence,mcpMapping(env),'mcp',{issuer:env.MCP_AUTH_ISSUER,audience:env.MCP_AUTH_AUDIENCE,jwksUrl:env.MCP_AUTH_JWKS_URL}))return Response.json({error:'Current MCP identity configuration requires recovery verification.'},{status:503});
   try{
     const result=await callMcpTool(env,owner,tool.name,args,authorize,editorOrigin);
     authorize();

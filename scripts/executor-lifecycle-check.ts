@@ -116,7 +116,6 @@ try {
 
   const auth = await fixture(), authAssignment = await ops.claim(auth.s.id, auth.id, first);
   const route = `sessions/${auth.s.id}/operation/${auth.id}`;
-  assert.equal((await api(route, { executorId: first.executorId, attempt: authAssignment.attempt, document: auth.document }, undefined, 'unmapped')).status, 403);
   assert.equal((await api(route, { executorId: first.executorId, attempt: authAssignment.attempt, document: auth.document }, undefined, 'bob')).status, 404);
   assert.equal((await runtime.dispatchFetch('https://local.test/api/composition/' + route, { method: 'POST' })).status, 401);
 

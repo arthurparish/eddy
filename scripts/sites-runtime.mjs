@@ -8,13 +8,13 @@ export async function sitesRuntime(persist, migrationDirectory = process.env.EDD
   const runtime = new Miniflare({
     name: 'eddy', modules: true, scriptPath: path.resolve(output, 'server/index.js'), compatibilityDate: '2026-05-15',
     d1Databases: { DB: 'eddy-local-projects' }, r2Buckets: { BUCKET: 'eddy-local-assets' },
-    bindings: { SITE_USER_MAP: JSON.stringify(Object.fromEntries(['alice', 'bob', 'browser-check', 'autosave-check', 'video-check', 'local-preview-owner', 'mcp-owner', 'other-owner'].map(owner => [`${owner}@example.test`, owner]))), ...bindings },
+    // Callers that name EDDY_LOCAL_OWNER (npm start) get single-owner identity; disposable test runtimes read a per-request owner header.
+    bindings: { EDDY_LOCAL_OWNER: 'local-owner', ...(bindings.EDDY_LOCAL_OWNER ? {} : { EDDY_TEST_OWNER_HEADER: 'oai-authenticated-user-email' }), ...bindings },
     d1Persist: path.join(persist, 'd1'), r2Persist: path.join(persist, 'r2'),
     assets: { directory: client, binding: 'ASSETS', routerConfig: { has_user_worker: true, invoke_user_worker_ahead_of_assets: true } },
     ...runtimeOptions,
   });
   const db = await runtime.getD1Database('DB');
-  // Preview only. Production migrations are applied by Sites before Worker upload.
   await db.prepare('CREATE TABLE IF NOT EXISTS local_migrations (name TEXT PRIMARY KEY)').run();
   const journal = JSON.parse(await readFile(path.join(migrationDirectory,'meta/_journal.json'), 'utf8'));
   for (const entry of journal.entries) {

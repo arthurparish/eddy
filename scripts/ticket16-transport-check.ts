@@ -17,7 +17,6 @@ import { videoDocument } from './video-fixture';
 // @ts-expect-error Local disposable stores.
 import { sitesRuntime } from './sites-runtime.mjs';
 // @ts-expect-error Deployment preflight module.
-import { checkCleanupSchedule } from './cleanup-preflight.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-transport-'));
 assert.ok(path.resolve(root).startsWith(path.resolve(os.tmpdir()) + path.sep));
@@ -250,13 +249,6 @@ try {
   assert.throws(() => portableBlob(boundaryEnvelope), /150 MB/);
   measurements.push({ scenario: 'portable boundary', admittedMp4Bytes: rawMax, oneMp4Base64Bytes: oneEncoded, twoMp4Base64Bytes: oneEncoded * 2, acceptedPackageBytes: exact.size, importedMediaBytes: importedBytes, rejectedPackageBytes: exact.size + 1 });
 
-  const projectId = JSON.parse(await readFile('.openai/hosting.json', 'utf8')).project_id;
-  assert.equal(checkCleanupSchedule(null, projectId).status, 'SKIPPED');
-  const provisioned = { projectId, workerScript: 'disposable-eddy', capturedAt: new Date().toISOString(), schedules: { success: true, result: { schedules: [{ cron: '*/15 * * * *' }] } } };
-  assert.equal(checkCleanupSchedule(provisioned, projectId).status, 'PASS');
-  assert.equal(checkCleanupSchedule({ ...provisioned, schedules: { success: true, result: { schedules: [] } } }, projectId).status, 'SKIPPED');
-  assert.equal(checkCleanupSchedule({ ...provisioned, projectId: 'another-site' }, projectId).status, 'SKIPPED');
-  assert.equal(checkCleanupSchedule({ ...provisioned, capturedAt: '2020-01-01T00:00:00Z' }, projectId).status, 'SKIPPED');
   await writeFile('../output/ticket16-after.json', JSON.stringify(measurements, null, 2));
   await db.prepare('UPDATE browser_operations SET expires_at = 1 WHERE id = ?').bind(freshInspection).run();
   const scheduledResidue = `browser-operations/${freshInspection}/unaccepted/0`;

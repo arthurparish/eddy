@@ -4,11 +4,13 @@ import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { sitesRuntime } from './sites-runtime.mjs';
 
-const origin = 'http://127.0.0.1:4174';
+const port = Number(process.env.EDDY_PORT || 4174);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('EDDY_PORT must be a TCP port number.');
+const origin = `http://127.0.0.1:${port}`;
 const host = new URL(origin).host;
 const dataDirectory = path.resolve(process.env.EDDY_DATA_DIRECTORY || 'runtime-data');
 const bindings = { EDDY_LOCAL_OWNER: 'local-owner' };
-for (const key of ['ELEVENLABS_API_KEY', 'ELEVENLABS_MODEL_ID', 'ELEVENLABS_VOICES']) {
+for (const key of ['ELEVENLABS_API_KEY', 'ELEVENLABS_MODEL_ID', 'ELEVENLABS_VOICES', 'MCP_FILE_HOSTS']) {
   if (process.env[key]) bindings[key] = process.env[key];
 }
 
@@ -61,7 +63,7 @@ server.once('error', async error => {
   await runtime.dispose();
   process.exitCode = 1;
 });
-server.listen(4174, '127.0.0.1', () => {
+server.listen(port, '127.0.0.1', () => {
   console.log('Eddy editor: ' + origin + '/');
   console.log('Eddy data: ' + dataDirectory);
 });

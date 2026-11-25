@@ -1,5 +1,4 @@
 import { sessionApi } from './sessionClient';
-import { readMigratedStorage } from '../shared/namespaceMigration';
 
 export type ExecutorState = 'waiting for browser' | 'ready' | 'working' | 'connection lost' | 'authentication required' | 'writer conflict' | 'build/render failure';
 type Assignment = { id: string; attempt: string; executorId: string; leaseUntil: number; deadlineAt: number; kind: 'build' | 'inspect' | 'analyze'; payload: any };
@@ -15,7 +14,7 @@ export function startExecutor(sessionId: string, options: {
 }) {
   const storageKey = `eddy.executor.${sessionId}`;
   let saved: { executorId: string; id?: string; attempt?: string };
-  try { saved = JSON.parse(readMigratedStorage(sessionStorage, storageKey) ?? 'null') ?? { executorId: crypto.randomUUID() }; }
+  try { saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') ?? { executorId: crypto.randomUUID() }; }
   catch { saved = { executorId: crypto.randomUUID() }; }
   const remember = () => { try { sessionStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* Reload can safely reassign after expiry. */ } };
   remember();

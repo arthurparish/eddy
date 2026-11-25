@@ -102,7 +102,7 @@ export function Comparisons() {
   const groupName = (run: Run) => blind ? `Result ${String(run.slot + 1).padStart(2, '0')}` : `${letters[run.group_index]} · attempt ${run.repeat}`;
   const viewer = (id: string, controls = false) => { const document = outputs[id]?.document; return document && <Player key={`${id}:${controls}`} ref={controls ? undefined : ref => { if (ref) players.current.set(id, ref); else players.current.delete(id); }} component={DocumentRenderer} inputProps={{ composition: document }} durationInFrames={document.duration} compositionWidth={document.width} compositionHeight={document.height} fps={document.fps} initiallyMuted controls={controls} loop style={controls ? { width: '100%', aspectRatio: `${document.width}/${document.height}` } : { width: '100%', height: '100%' }} errorFallback={({ error }) => <p role="alert">Preview failed: {error.message}</p>} />; };
   const frozen = batch && batch.state !== 'draft';
-  return <div className="comparison-page"><header className="comparison-header"><a href="/">Eddy</a><span>/ Comparisons</span><a href="/?benchmarks">Benchmarks</a></header>
+  return <div className="comparison-page"><header className="comparison-header"><a href="/">Eddy</a><span>/ Comparisons</span></header>
     {error && <p className="comparison-error" role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <div className="comparison-layout"><aside>
       <h1>One brief. Nine results.</h1>

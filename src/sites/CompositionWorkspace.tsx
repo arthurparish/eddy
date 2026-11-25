@@ -1,7 +1,6 @@
 import './agentPanel.css';
 import { capabilityQueryDescription, assetDiscoveryDescription } from '../shared/compositionCapabilities';
 import { useEffect, useRef, useState } from 'react';
-import { readMigratedStorage } from '../shared/namespaceMigration';
 import { DocumentRenderer } from '../editor/DocumentRenderer';
 import type { EditorPreviewHandle } from '../App';
 import { waitForMedia } from '../editor/Video';
@@ -20,7 +19,7 @@ import { textLayoutDescription, textLayoutProperties, textLayoutResult } from '.
 import { measureTextLayout } from '../editor/textLayout';
 
 const framePaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-const savedClaim = (id: string) => { try { return readMigratedStorage(sessionStorage, `eddy.claim.${id}`) ?? ''; } catch { return ''; } };
+const savedClaim = (id: string) => { try { return sessionStorage.getItem(`eddy.claim.${id}`) ?? ''; } catch { return ''; } };
 const newClaimRequest = () => [...crypto.getRandomValues(new Uint8Array(32))].map(byte => byte.toString(16).padStart(2, '0')).join('');
 export function CompositionWorkspace({ id, copyResult, onDirtyChange, onInspectBuild, onBuildChange, onSessionChange }: {
   id: string; copyResult?: 'copied' | 'blocked'; onDirtyChange: (dirty: boolean) => void;
@@ -59,7 +58,7 @@ export function CompositionWorkspace({ id, copyResult, onDirtyChange, onInspectB
     if (!token.current) {
       if (current.current && current.current.leaseUntil > 0 && current.current.leaseUntil <= Date.now()) claimRequest.current = newClaimRequest();
       if (!claimRequest.current) {
-        try { claimRequest.current = readMigratedStorage(sessionStorage, `eddy.claimRequest.${id}`) ?? ''; } catch { /* Keep the live request in memory. */ }
+        try { claimRequest.current = sessionStorage.getItem(`eddy.claimRequest.${id}`) ?? ''; } catch { /* Keep the live request in memory. */ }
         claimRequest.current ||= newClaimRequest();
       }
       try { sessionStorage.setItem(`eddy.claimRequest.${id}`, claimRequest.current); } catch { /* In-memory retries still recover the same claim. */ }
@@ -288,7 +287,7 @@ export function CompositionWorkspace({ id, copyResult, onDirtyChange, onInspectB
       await navigator.clipboard.writeText(handoff(session!));
       setNotice('Instructions copied.');
     })}>{copied ? 'Copy again' : 'Copy request'}</button>
-    <p className="agent-panel-hint">Paste into your Codex conversation. Keep this project open while the agent works.</p>
+    <p className="agent-panel-hint">Paste into your agent conversation. Keep this project open while the agent works.</p>
     {copyResult === 'blocked' && !copied && <p className="sites-session-notice" role="status">Automatic copy was blocked. Your request is saved; use Copy request to continue.</p>}
   </div>;
   return <section className="sites-composition sites-agent-activity sites-session-panel" aria-label="Agent activity" hidden={terminal} data-run-state={terminal ? session?.status : pending ? 'pending' : 'active'}>

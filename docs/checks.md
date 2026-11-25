@@ -14,10 +14,8 @@
 
 Run Site checks against disposable local D1/R2 resources. Build first for browser/Worker checks.
 
-`npm run video:cut-check` samples actual canvas alpha during full-resolution MP4 playback across touching clips, including a timed parent with an opacity entrance. Incoming footage must decode while hidden and remain opaque at the cut. The fixture is synthetic; `--single` and `--distinct` on `scripts/video-cut-playback-check.ts` isolate continuous playback and separate source URLs.
 
 ~~~text
-npm run namespace:check
 npm run typecheck
 npm run stability:check
 npm run authoring:check
@@ -34,12 +32,7 @@ node --import tsx scripts/reclamation-ack-check.ts
 npm run sites:media-panel-check
 npm run sites:executor-check
 npm run sites:transport-check
-npm run sites:benchmark-check
-npm run sites:partial-failure-check
-npm run sites:bounded-reads-check
-npm run sites:inventory-check
 npm run sites:check
-npm run sites:auth-check
 npm run consolidation:check
 npm run consolidation:browser-check
 npm run editor:check
@@ -85,23 +78,17 @@ git diff --check
 - `media-qualification.ts --rapid-seeks` additionally dispatches forward, reverse, nearby/far and repeated-region seek bursts one display frame apart, then checks the latest source markers. `--playback-seek-cycles=3` checks paused readiness after continuous playback.
 - After generating those fixtures and running `sites:build`, `npx tsx scripts/editor-media-profile.ts --record` exercises the actual editor with disposable local D1/R2, four separate uploaded video assets, four stills and 36 animated shapes. It checks exact media frames and separates editor commit from media readiness for 1/2/4 layers, with CPU profiles and range/request evidence. Removing `--record` enforces p95 ≤100 ms. Neither command requires production credentials or deployment; run browser measurements alone.
 - `sites:session-check` covers source/build provenance, CAS, recovery, writer conflicts, constraints and atomic publish. Historical oversized-source restore/start must reject before advancing a revision or opening a session, while retaining the original snapshot.
-- `sites:benchmark-check` covers independent benchmark sessions, fixed revision baselines, blind context/evaluation, exports, ownership, and scoped cleanup.
-- `sites:partial-failure-check` injects D1/R2 failures and lost acknowledgements into disposable benchmark removal and authoring claims. Existing benchmark evidence is protected; only campaigns explicitly created with `disposable: true` opt into test-data reclamation. This is not ordinary project Delete.
 - `video:check` uploads a real H.264 MP4, checks three complete browser playback runs, paused forward/reverse inspection, offsets, end hold, reload and detached preview.
 - `export:site-smoke` drives Site upload, video primitive autosave, reload, another edit and browser MP4 export for primitives, still images, video and 1920×1080 at 30 fps. It also packages mixed image/video media into a second project's real D1/R2 storage, blocks the original assets, reopens and exports, then checks decoded pixels for image fills, nested layering, gradient masks and video frames.
 - `export:menu-check` starts export of N from the Project Export panel, saves N+1 while the revision request is pending, and checks that the H.264 download still belongs to N. One Export MP4 action must render and start the browser save. Export must not create a revision.
-- `sites:auth-check` checks public OAuth metadata, early anonymous/unapproved rejection, the explicit Site email mapping, signed-out response and crawler controls.
-- `node --import tsx scripts/onboarding-acceptance-check.ts` checks strict Site/MCP mapping containers and duplicate principals, issuer-pinned grants, token expiry/trust changes, two synthetic owners, copied IDs, revocation during upload/build/publication and restart with retained data. It uses disposable local D1/R2 and mocked providers; real two-person/provider acceptance remains separate in [onboarding acceptance](../scripts/onboarding-acceptance.md).
-- Also run `node --import tsx scripts/onboarding-acceptance-check.ts --additional-grants` after authorization changes. It repeats the lifecycle with the first owner's grants in separate runtime maps, preserving base users and checking removal of additional grants at late acceptance and after restart. Both modes reject malformed additional maps, overlapping principals and missing/mismatched additional issuer pins.
-- `mcp:check` includes configured/missing/invalid issuer checks, anonymous initialize/ping/tool discovery, the first-call OAuth challenge without storage access, then exercises signed OAuth, browser build, actual PNG frame/contact-sheet output, auto-build completion, ownership and no-browser timeout with no companion process.
+- `mcp:check` runs the attachment check, then exercises local-owner MCP discovery, browser build, actual PNG frame/contact-sheet output, auto-build completion and the no-browser timeout. Both need ffmpeg on PATH for fixture media.
 - Set `EDDY_TEST_BROWSER` to a modern full Chrome/Edge executable and run `node --import tsx scripts/executor-background-check.ts` to qualify build, nonblank PNG inspection, publication and follow-up discovery while the actual editor tab stays behind a chat tab. It uses ordinary scheduling with no background-throttling overrides and disposable local storage.
 - `mcp:attachment-check` (also included in `mcp:check`) covers exact attachment-host configuration, safe redirects, file parsing, PNG/JPEG/WebP/MP4 storage, content/size rejection and unchanged owner/lease/version checks with disposable D1/R2 and mocked downloads. It requires no browser or production attachment token.
 
-Do not run a creative benchmark campaign for routine Site changes. Browser media checks require ffmpeg on PATH (or `EDDY_TEST_FFMPEG`) to generate/inspect synthetic media.
+Browser media checks require ffmpeg on PATH (or `EDDY_TEST_FFMPEG`) to generate/inspect synthetic media.
 
 - `sites:executor-check` exercises real disposable D1/R2 with deterministic liveness deadlines, assignment races, authority changes, lost acknowledgements, terminal inspection and scheduled cleanup; it reports SQL/row/R2/HTTP payload measurements. Its client check verifies outcome-first reconnect, stale promises, authentication loss, hidden/idle traffic and stopped readiness probes. See [executor lifecycle](executor-lifecycle.md).
 - `sites:transport-check` qualifies binary high-entropy 1080p inspection at 1/12 frames and two concurrent browser workflows, streamed MCP images, cancellation, partial/missing objects, stale results, reconnect, cleanup retry, protected evidence, maximum source/build transport, retained-receipt lookup cost and the portable size boundary. See [Ticket 16 transport](ticket16-transport.md).
-- Managed Sites does not expose native scheduler state through the supported workflow. `npm run sites:deployment-preflight` returns **SKIPPED — managed Sites scheduler state not exposed** when evidence is unavailable, stale, mismatched or does not establish the native schedule. Fresh matching evidence of the 15-minute trigger returns PASS. Unavailable evidence alone does not block ordinary development or release checks. Local scheduled-handler cleanup tests remain required where relevant. Escalate only with concrete evidence that cleanup is failing and causing a functional or storage problem.
 
 - The approved D shell keeps Project/Media/Agent/History on the collapsible left and Inspector and Layers tabs in one collapsible right panel header. `sites:workspace-check` also covers independent width recovery, mounted panels, stable Inspector field widths, hidden polygon focus/local edits/nudges/reorder/undo and custom selectors. It checks Layer level edits and undo, renderer stack order, keyboard tab selection, collapse focus return, and a taller timeline with one toolbar row at desktop and laptop widths. `export:menu-check` exercises the Project Export panel, immutable revision/build pinning and real 0.5×/1×/1.5×/2× video/shape pixel timing. `export-timing-check.ts` covers fractional source sampling, output rounding/clamping and invalid timescales.
 - `timeline-browser-check.ts` checks presence independent of opacity, inherited lifespans and Hide/Show, one matching visibility fill per object family, true one-frame bar widths, aligned touching animation rows, hidden labels on short bars, white Flash icons and group collapse. It checks label space beyond the final frame, the compact seconds ruler and no handle tooltips. It also checks the shared Inspector and magnifier graph, presets, frame labels and current-frame result. Magnify must hide the overview and its scrollbars. Resize, curve and preset edits must support undo. The ruler stays fixed during a resize. Check magnifier fit and one-row toolbars at 1366 × 768, 1440 × 900 and 1920 × 1080. Set `EDDY_TIMELINE_OUTPUT` to an existing output folder to save screenshots.

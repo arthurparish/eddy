@@ -3,7 +3,6 @@ import { cp, mkdir, readFile, realpath, readdir, rm, stat, writeFile } from 'nod
 import path from 'node:path';
 import { extractDocumentDeclarations } from '../src/shared/compositionDeclarations.mjs';
 import { digest, sourceIdentity } from './source-identity.mjs';
-import { packageDeploymentMigrations } from './sites-deployment-migrations.mjs';
 if (process.argv.includes('--prepare')) {
   const root = await realpath('.');
   const target = path.resolve('dist');
@@ -28,17 +27,8 @@ const result = await build({ entryPoints: ['sites-worker/index.ts'], outfile: 'd
   });
 } }] });
 if (Object.keys(result.metafile.inputs).some((file) => /^(server|src\/projects)\//.test(file))) throw new Error('Node or project source leaked into the Sites Worker.');
-await mkdir('dist/.openai', { recursive: true });
-await cp('.openai/hosting.json', 'dist/.openai/hosting.json');
-// Headless batches need this build's canonical migrations, before deployment projection.
+// Headless batches need this build's canonical migrations.
 await cp('drizzle', 'dist/comparison-migrations', { recursive: true });
-const hosting = JSON.parse(await readFile('.openai/hosting.json', 'utf8'));
-if (hosting.static || hosting.d1 !== 'DB' || hosting.r2 !== 'BUCKET') throw new Error('Sites storage bindings are missing.');
-const schemaArgument = process.argv.indexOf('--migration-schema');
-const schema = schemaArgument < 0 ? undefined : JSON.parse(await readFile(process.argv[schemaArgument + 1], 'utf8'));
-if (schema && schema.project_id !== hosting.project_id) throw new Error('Migration schema belongs to another Site.');
-const migrationProjection = await packageDeploymentMigrations('drizzle', 'dist/.openai/drizzle', schema);
-await writeFile('dist/migration-package.json', JSON.stringify({ project_id: hosting.project_id, schema, changes: migrationProjection }, null, 2) + '\n');
 if (JSON.stringify(clientSource) !== JSON.stringify(sourceIdentity())) throw new Error('Source changed during the Worker build. Rebuild before recording provenance.');
 await writeFile('dist/build-provenance.json', JSON.stringify({ ...identity, workerArtifactDigest: digest(await readFile('dist/server/index.js')), recordedAt: new Date().toISOString() }, null, 2) + '\n');
 console.log('Sites Worker/client and migration history built in dist.');

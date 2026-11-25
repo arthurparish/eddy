@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { readMigratedStorage } from '../shared/namespaceMigration';
 import { App, type EditorPreviewHandle, type ServerWorkspace } from '../App';
 import { flushSync } from 'react-dom';
 import { ActionMenu } from '../editor/ActionMenu';
@@ -176,7 +175,7 @@ export function SitesWorkspace() {
   const loadWithRecovery = (value: ServerWorkspace, owner: string, replaceVisible = true) => {
     const id = value.document.id;
     let local: Recovery | undefined;
-    try { local = JSON.parse(readMigratedStorage(localStorage, recoveryKey(owner, id)) ?? 'null'); }
+    try { local = JSON.parse(localStorage.getItem(recoveryKey(owner, id)) ?? 'null'); }
     catch { throw new Error('Browser recovery could not be read. Project opening stopped to protect any unsaved copy. Export it from the original tab, or restore browser storage access before retrying.'); }
     // Unsent drafts may fail save validation. Keep them downloadable; restore validates at the API.
     if (local && !local.resolved && local.unsentDocument?.id !== id) throw new Error('The browser recovery copy belongs to a different project. Project opening stopped to preserve it.');
@@ -272,7 +271,6 @@ export function SitesWorkspace() {
       <header className="sites-home-brand"><b>Eddy<span aria-hidden="true">.</span></b></header>
       <main className="sites-library">
         <header className="sites-library-heading"><h1>Projects</h1><div className="sites-library-actions">
-          <a className="sites-nav-link" href="/?benchmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-5" /></svg>Benchmarks</a>
           <a className="sites-nav-link" href="/?comparisons">Comparisons</a>
           <button className="sites-primary" disabled={busy || !userId} onClick={showNew}><span aria-hidden="true">＋</span> New project</button>
           <ActionMenu label="More" disabled={busy || !userId} items={[
