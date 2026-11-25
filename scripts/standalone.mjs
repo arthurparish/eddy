@@ -31,8 +31,8 @@ const server = http.createServer(async (incoming, outgoing) => {
 
   try {
     const headers = new Headers(incoming.headers);
+    // Authorization is kept: comparison runners present their scoped batch/run grants as Bearer tokens.
     headers.delete('oai-authenticated-user-email');
-    headers.delete('authorization');
     const method = incoming.method ?? 'GET';
     const options = { method, headers };
     if (method !== 'GET' && method !== 'HEAD') {
