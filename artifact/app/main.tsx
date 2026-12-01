@@ -14,6 +14,7 @@ import { Persistence, type SaveState } from './persistence';
 import { ask, installHost, nav, offerFile, onNavigate, toast } from './host';
 import { authorComposition, runComparisonHere, sessionCaller, type ToolResult } from './agent';
 import { startBridge } from './bridge';
+import { installBackground, steadyInterval } from './background';
 import { SitesWorkspace } from '../../src/sites/SitesWorkspace';
 import { Comparisons } from '../../src/sites/Comparisons';
 import { ComparisonExecutor } from '../../src/sites/ComparisonExecutor';
@@ -91,7 +92,7 @@ function BackgroundExecutors() {
       const next = page.items.filter((p: any) => p.active_session_id && p.id !== open).map((p: any) => p.active_session_id);
       setSessions(previous => previous.join() === next.join() ? previous : next);
     };
-    void look(); const timer = setInterval(() => void look(), 2500); return () => clearInterval(timer);
+    void look(); return steadyInterval(() => void look(), 2500);
   }, []);
   return <>{sessions.map(id => <ComparisonExecutor key={id} sessionId={id} changed={() => {}} state={() => {}} />)}</>;
 }
@@ -122,6 +123,7 @@ async function boot() {
   migrate(store, migrations);
   // Runs cannot outlive the page that was executing them, so a reload starts with no borrowed uploads.
   const env = { DB: store, BUCKET: bucket, ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) }, EDDY_LOCAL_OWNER: 'local-owner' };
+  installBackground();
   installHost({
     downloads, media: key => { const object = bucket.objects.get(key); return object ? new Blob([object.bytes as BlobPart], { type: object.httpMetadata.contentType }) : null; },
     api: async (url, init) => {

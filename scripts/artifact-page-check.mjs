@@ -8,7 +8,7 @@ const projectFile = process.argv[2], extra = projectFile ? { 'projects/kept.eddy
 const viewer = await artifactViewer({ extra }), browser = await openEddyBrowser(), logs = [];
 const newPage = async () => {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: log => logs.push(`${log.type}: ${log.text}`.slice(0, 300)), onLog: () => {} });
-  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 }); await page.goto({ url: viewer.origin + '/', timeout: 30_000 }); return page;
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 }); await page.evaluateOnNewDocument(`const raf = requestAnimationFrame.bind(window); const held = []; window.requestAnimationFrame = f => raf(t => document.visibilityState === 'hidden' ? held.push(f) : f(t)); const si = setInterval.bind(window); window.setInterval = (f, ms, ...a) => { let last = 0; return si(() => { if (ms === 300 || document.visibilityState !== 'hidden' || Date.now() - last >= 60000) { last = Date.now(); f(...a); } }, ms); };`); await page.goto({ url: viewer.origin + '/', timeout: 30_000 }); return page;
 };
 const wait = async (page, expression, label, ms = 45_000) => { const end = Date.now() + ms; for (;;) { if (await page.evaluate(expression)) return; if (Date.now() > end) throw new Error(`Timed out: ${label}\n${await page.evaluate('document.body.innerText.slice(0, 600)')}\n${logs.slice(-12).join('\n')}`); await new Promise(r => setTimeout(r, 200)); } };
 const shot = async (page, name) => { await mkdir('.cache/artifact', { recursive: true }); const c = await page._client().send('Page.captureScreenshot', { format: 'png' }); await writeFile(`.cache/artifact/${name}.png`, Buffer.from(c.value.data, 'base64')); };
@@ -31,6 +31,8 @@ try {
     const created = parse(await tool('create_session', { title: 'Page check', request: 'Check', requestId: crypto.randomUUID() })); projectId = created.projectId;
     await tool('cancel', { sessionId: created.id, expectedVersion: created.version });
   }
+  // From here to the MP4 the page is hidden: no animation frames, slow timers (except the stand-in database's 300 ms poll).
+  await page.evaluate(`Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__shown ? 'visible' : 'hidden' }); document.dispatchEvent(new Event('visibilitychange'))`);
   const state = parse(await tool('get_project', { projectId }));
   const session = parse(await tool('create_session', { projectId, request: 'Page check', expectedRevision: state.workspaceRevision, expectedCommittedRevision: state.committedRevision, requestId: crypto.randomUUID(), ...(state.workingDirty ? { workingState: 'commit' } : {}) }));
   const claim = parse(await tool('claim_session', { sessionId: session.id, claimRequestId: 'ab'.repeat(32) })), claimToken = claim.claimToken;
@@ -42,6 +44,7 @@ try {
   const png = viewer.blobs.get(frame.find(x => x.type === 'image').asset).body; assert.equal(png.readUInt32BE(0), 0x89504e47); await mkdir('.cache/artifact', { recursive: true }); await writeFile('.cache/artifact/frame.png', png); step(`renders a frame (${png.length} bytes)`);
   await tool('complete', { sessionId: session.id, claimToken, expectedVersion: await version() }); step('publishes a revision');
   const mp4 = await bridge('export_mp4', { arguments: { projectId } }, 400_000); await writeFile('.cache/artifact/export.mp4', viewer.blobs.get(mp4.asset).body); step(`exports MP4 ${JSON.stringify(mp4)}`);
+  await page.evaluate(`window.__shown = true; document.dispatchEvent(new Event('visibilitychange'))`);
   await bridge('open', { arguments: { projectId } }); await wait(page, 'document.body.innerText.includes("Export MP4")', 'editor'); await shot(page, 'editor'); step('opens the editor');
   // Media through the real upload route, then through an element.
   const media = await page.evaluate(`(async () => { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0,0,8,8); const b = await new Promise(r => c.toBlob(r)); const r = await fetch('/api/projects/${projectId}/assets', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Filename': 'x.png' }, body: b }); const a = await r.json(); const i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = a.url; }); return JSON.stringify({ status: r.status, url: a.url, width: i.naturalWidth, src: i.src.slice(0, 5) }); })()`);

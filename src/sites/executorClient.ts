@@ -24,7 +24,7 @@ export function startExecutor(sessionId: string, options: {
   let capabilities: ('build' | 'inspect' | 'analyze')[] | undefined;
   const ignored = new Set<string>();
   const state = (value: ExecutorState) => { if (!stopped) options.state(value); };
-  const mayObserve = () => document.visibilityState === 'visible' || options.backgroundAvailable?.() === true;
+  const mayObserve = () => document.visibilityState === 'visible' || (globalThis as any).__eddyBackground === true || options.backgroundAvailable?.() === true;
   const request = <T,>(id: string, data: unknown) => sessionApi<T>(`sessions/${sessionId}/operation/${id}`, data);
   const forget = () => { controller?.abort(); assignment = undefined; completed = undefined; saved = { executorId: saved.executorId }; remember(); };
   const fault = (error: unknown) => {
@@ -110,7 +110,7 @@ export function startExecutor(sessionId: string, options: {
   const wake = () => { failures = 0; if (mayObserve()) void tick(); else if (!saved.id) state('connection lost'); };
   const offline = () => { lost = true; state('connection lost'); };
   const timer = setInterval(() => { if (assignment && assignment.leaseUntil <= Date.now()) { lost = true; controller?.abort(); state('connection lost'); } void tick(); }, interval);
-  document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake); window.addEventListener('offline', offline);
+  document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake); window.addEventListener('eddy-wake', wake); window.addEventListener('offline', offline);
   void tick();
-  return () => { stopped = true; controller?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); window.removeEventListener('offline', offline); };
+  return () => { stopped = true; controller?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); window.removeEventListener('eddy-wake', wake); window.removeEventListener('offline', offline); };
 }

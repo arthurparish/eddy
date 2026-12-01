@@ -2,6 +2,7 @@
 // {op, name?, arguments?, status:'pending'}; the page executes it and writes the result back to the same document.
 // Documents are owner/editor-only (declared access rules) and one page at a time answers.
 import type { ToolResult } from './agent';
+import { steadyInterval } from './background';
 
 type Handlers = { tool(name: string, args: Record<string, unknown>): Promise<ToolResult>; tools(): Promise<unknown>; exportMp4(input: any): Promise<{ blob: Blob; detail: object }>; exportProject(input: any): Promise<object>; importProject(input: any): Promise<object>; open(input: any): Promise<object>; changed(): void };
 // Answers keep the request's op and name only: the arguments may hold claim tokens and whole source trees.
@@ -16,6 +17,8 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
   };
   const execute = async (id: string, request: any) => {
     running.add(id);
+    // Nudge the build runner: its own timer is slow while the page is hidden.
+    const stop = steadyInterval(() => window.dispatchEvent(new Event('eddy-wake')), 2000);
     try {
       await db.doc(`bridge/${id}`).set({ ...brief(request), status: 'running', startedAt: new Date().toISOString() });
       let args = request.arguments ?? {};
@@ -44,7 +47,7 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
       else if (request.op === 'open') await reply(id, request, { result: await handlers.open(args) });
       else throw new Error(`Unknown op ${request.op}. Use tools, tool, open, export_mp4, export_project or import_project.`);
     } catch (error: any) { await reply(id, request, { isError: true, result: [{ type: 'text', text: String(error?.message ?? error) }] }).catch(() => {}); }
-    finally { running.delete(id); }
+    finally { stop(); running.delete(id); }
   };
   return db.collection('bridge').where('status', '==', 'pending').limit(20).onSnapshot((snapshot: any) => {
     if (!writable()) return;
