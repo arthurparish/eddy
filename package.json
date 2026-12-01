@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/standalone.mjs",
+    "eddy": "tsx scripts/eddy.mts",
     "dev": "npm run sites:dev",
     "build": "npm run typecheck && npm run sites:build",
     "sites:build": "node scripts/build-sites-worker.mjs --prepare && vite build --config vite.sites.config.ts && node scripts/build-sites-worker.mjs",

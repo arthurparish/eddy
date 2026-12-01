@@ -1,4 +1,4 @@
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 
 // Keeps a headless editor tab open for every project with an active agent run (and every comparison batch
 // with a run in progress), so MCP builds, frame previews and text-layout reads work without a visible tab.
@@ -30,7 +30,7 @@ export function startHeadlessExecutor({ origin, pollMs = 3_000, lingerMs = 10 * 
     return active;
   };
 
-  const ensureBrowser = () => browser ? Promise.resolve(browser) : launching ??= openBrowser('chrome', { logLevel: 'error', chromiumOptions: { headless: true } })
+  const ensureBrowser = () => browser ? Promise.resolve(browser) : launching ??= openEddyBrowser()
     .then(value => { browser = value; launching = undefined; return value; }, error => { launching = undefined; throw error; });
 
   const open = async target => {

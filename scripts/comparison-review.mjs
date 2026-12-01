@@ -2,7 +2,7 @@ import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { digest } from './comparison-runtime.mjs';
 import { reviewPlan } from './comparison-review-plan.mjs';
 
@@ -34,7 +34,7 @@ export async function comparisonReview({ campaign, output, origin, slots, window
     const api = async route => { const response = await fetch(origin + route); if (!response.ok) throw new Error(`Retained review request failed (${response.status}).`); return response.json(); };
     const identity = await api('/benchmark-build.json');
     if (identity.clientBuildId !== batch.application.build.clientBuildId) throw new Error('Review server does not match this campaign’s application build.');
-    browser = await openBrowser('chrome', { logLevel: 'error', chromiumOptions: { headless: true } });
+    browser = await openEddyBrowser();
     const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
     await page.evaluateOnNewDocument('window.siteTools={};document.modelContext={registerTool:t=>window.siteTools[t.name]=t,unregisterTool:n=>delete window.siteTools[n]};');
     manifest.browser = (await page._client().send('Browser.getVersion')).value;

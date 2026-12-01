@@ -1,0 +1,2 @@
+# Linux cloud sessions run these; CRLF breaks bash.
+*.sh text eol=lf

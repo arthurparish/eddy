@@ -5,7 +5,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { sitesRuntime } from './sites-runtime.mjs';
 import { digest } from './comparison-runtime.mjs';
 
@@ -85,7 +85,7 @@ export async function headlessComparison({ definition, assets = {}, baseDirector
     const resolved = { ...definition, shared: resolveReferences(definition.shared), groups: definition.groups.map(resolveReferences) };
     batch = await request(site.origin, `/api/comparisons/${batch.id}/prepare`, resolved);
     await json(path.join(output, 'batch.json'), batch);
-    browser = await openBrowser('chrome', { logLevel: 'error', chromiumOptions: { headless: true } });
+    browser = await openEddyBrowser();
     const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
     await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
     await page.goto({ url: `${site.origin}/?comparisons=${batch.id}`, timeout: 30_000 });
