@@ -29,7 +29,7 @@ export function ComparisonExecutor({ sessionId, changed, state }: { sessionId: s
       const { renderStillOnWeb } = await import('@remotion/web-renderer');
       const still = await renderStillOnWeb({ composition: { id: 'comparison-probe', component: () => null, width: 2, height: 2, fps: 30, durationInFrames: 1, defaultProps: {} }, inputProps: {}, frame: 0, licenseKey: remotionLicenseKey });
       await still.blob({ format: 'png' }); return ['build', 'inspect'] as ('build' | 'inspect')[];
-    })().catch(error => { probe = undefined; throw error; }),
+    })().catch(error => { probe = undefined; console.error('Executor probe failed', error); throw error; }),
     execute: (operation, signal) => withCapacity(signal, async () => {
       if (operation.kind === 'build') return { document: await buildSource({ ...operation.payload.files, 'sdk/document.ts': operation.payload.sdk }) };
       if (operation.kind !== 'inspect') throw new Error('This comparison executor supports builds and visual inspection.');

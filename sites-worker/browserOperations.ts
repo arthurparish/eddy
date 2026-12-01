@@ -85,6 +85,14 @@ export class BrowserOperations {
         id = await hash(JSON.stringify([id, 'speech-retry']));
       }
     }
+    // An operation that expired or used up its executors is over; asking again starts a fresh one.
+    for (;;) {
+      const previous = await this.db.prepare('SELECT status, expires_at, attempts, lease_until FROM browser_operations WHERE id = ?').bind(id).first<{ status: string; expires_at: number; attempts: number; lease_until: number | null }>();
+      if (!previous || ['done', 'failed'].includes(previous.status)) break;
+      const spent = previous.attempts >= executorTiming.attempts && (previous.lease_until ?? 0) <= this.now();
+      if (previous.status !== 'interrupted' && previous.expires_at > this.now() && !spent) break;
+      id = await hash(JSON.stringify([id, 'retry']));
+    }
     this.authorize();
     await tracked('browser-operation',this.owner,current.project_id,()=>this.db.prepare(`INSERT OR IGNORE INTO browser_operations (id, session_id, owner_id, kind, payload, status, expires_at, authority)
       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`).bind(id, sessionId, this.owner, kind, JSON.stringify({ transportVersion: 1, inputHash, createdAt: this.now(), ...descriptor }), this.now() + executorTiming.deadlineMs, JSON.stringify(authority)).run());

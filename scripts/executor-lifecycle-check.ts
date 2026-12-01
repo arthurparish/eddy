@@ -180,6 +180,10 @@ try {
   for (let i = 0; i < executorTiming.attempts; i++) { assert.ok((await ops.claim(exhausted.s.id, exhausted.id, first)).payload); time += executorTiming.leaseMs + 1; }
   assert.equal((await ops.claim(exhausted.s.id, exhausted.id, second)).status, 'interrupted');
   assert.equal((await ops.observe(exhausted.s.id)).operations.length, 0);
+  const again = await ops.create(exhausted.s.id, 'build', exhausted.payload);
+  assert.notEqual(again, exhausted.id, 'Asking again after exhaustion starts a fresh operation.');
+  assert.equal(await ops.create(exhausted.s.id, 'build', exhausted.payload), again, 'A live retry is reused.');
+  const retried = await ops.claim(exhausted.s.id, again, second); assert.ok(retried.payload); await submit({ ...exhausted, id: again }, retried, second);
 
   const readiness = await fixture();
   await assert.rejects(ops.claim(readiness.s.id, readiness.id, { ...first, available: false }), /responsive/);

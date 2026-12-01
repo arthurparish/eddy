@@ -2,7 +2,7 @@
 
 Live page (private to its owner): https://claude.ai/artifact/FnVUE5DqepdkZnQ1TYHvFG
 
-The page runs Eddy's real Worker (`worker/`), unmodified, in the browser: SQLite (sql.js) replaces D1 and an in-memory
+The page runs Eddy's real Worker (`sites-worker/`), unmodified, in the browser: SQLite (sql.js) replaces D1 and an in-memory
 store replaces R2. Data is saved to the artifact's `db` (`eddy/state`, `objects`) and `assets`, so it follows the owner's
 account between devices and survives republishing. One page edits at a time; other views open read only.
 
@@ -19,6 +19,7 @@ account can use it, including cloud sessions, with the `ArtifactData` tool on th
 | --- | --- |
 | `tools` | Lists every `eddy_*` tool with its schema |
 | `tool` | Calls one (`name`, `arguments`). Images come back as asset ids |
+| `status` | Visibility, executor states, save state and recent errors of the open page |
 | `open` | Shows a project: `{projectId}`, or `{}` for the library |
 | `export_mp4` | `{projectId}`; returns an asset id. 20 MB limit |
 | `export_project`, `import_project` | A whole project as JSON; import takes `asset` or a published `projects/` path |

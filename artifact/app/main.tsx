@@ -14,6 +14,7 @@ import { Persistence, type SaveState } from './persistence';
 import { ask, installHost, nav, offerFile, onNavigate, toast } from './host';
 import { authorComposition, runComparisonHere, sessionCaller, type ToolResult } from './agent';
 import { startBridge } from './bridge';
+import { diagnostics, executorState, watchPage } from './diagnostics';
 import { installBackground, steadyInterval } from './background';
 import { SitesWorkspace } from '../../src/sites/SitesWorkspace';
 import { Comparisons } from '../../src/sites/Comparisons';
@@ -94,7 +95,7 @@ function BackgroundExecutors() {
     };
     void look(); return steadyInterval(() => void look(), 2500);
   }, []);
-  return <>{sessions.map(id => <ComparisonExecutor key={id} sessionId={id} changed={() => {}} state={() => {}} />)}</>;
+  return <>{sessions.map(id => <ComparisonExecutor key={id} sessionId={id} changed={() => {}} state={value => executorState(id, value)} />)}</>;
 }
 function StatusBar({ canClaude, takeOver }: { canClaude: boolean; takeOver: (() => void) | null }) {
   const [, tick] = useState(0);
@@ -123,7 +124,7 @@ async function boot() {
   migrate(store, migrations);
   // Runs cannot outlive the page that was executing them, so a reload starts with no borrowed uploads.
   const env = { DB: store, BUCKET: bucket, ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) }, EDDY_LOCAL_OWNER: 'local-owner' };
-  installBackground();
+  watchPage(); installBackground();
   installHost({
     downloads, media: key => { const object = bucket.objects.get(key); return object ? new Blob([object.bytes as BlobPart], { type: object.httpMetadata.contentType }) : null; },
     api: async (url, init) => {
@@ -154,6 +155,7 @@ async function boot() {
     (globalThis as any).__eddyComparisons = async (id: string) => { try { await runComparisonHere(sample, id, setAgent); toast('Comparison finished.'); } finally { setAgent(''); } };
   }
   if (db && assets) startBridge(db, assets, {
+    status: async () => ({ ...diagnostics(), save: saveState, view: nav.search, agent: agentLine }),
     tool, tools: async () => (await rpc('tools/list')).tools, exportMp4, exportProject, importProject,
     open: async ({ projectId }) => { nav.go(projectId ? `/?project=${projectId}` : '/'); return { opened: projectId ?? 'library' }; },
     // The library lists projects once when it mounts.
