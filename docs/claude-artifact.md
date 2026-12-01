@@ -45,3 +45,9 @@ update in place; omit `capabilities` to keep the stored ones.
 Speech transcription and ElevenLabs speech (external hosts are blocked), external image URLs, and MP4s over 20 MB through
 the bridge (the editor's own export has no such limit). Comparison runs record the model and effort requested; the page cannot prove which
 model answered. Effort is low, medium or high.
+
+## Getting the source in a cloud conversation
+
+The artifact carries a copy of this repository's files (no Git history) at `source/eddy-source.tar.gz.b64.txt`. Read that
+path with the `Artifact` tool, then `base64 -d <saved file> | tar xz`. Run `npm ci`, then the commands above. It is a
+snapshot: republish it after changing the source.
