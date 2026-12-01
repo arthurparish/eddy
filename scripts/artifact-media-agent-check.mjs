@@ -11,7 +11,7 @@ const scripted = `window.__samples = []; const originalUse = window.claude.use; 
   window.__samples.push({ images: options.images?.length ?? 0, model: options.model, effort: options.effort, leaked: /Bearer|claimToken/.test(input) });
   const review = /rendered frames/.test(input); if (review) return { text: 'READY', truncated: false, modelApplied: options.model };
   const write = options.tools.find(t => t.name === 'write_and_build');
-  const bad = await write.execute({ files: { 'project.ts': 'export const projectDefinition = { createDocument: () => { throw new Error("deliberate"); } };' } }, {}).then(() => 'built', e => e.message); console.error('FIRST BUILD SAID ' + bad.slice(0, 600)); if (!/deliberate/.test(bad)) throw new Error('build error did not reach Claude: ' + bad);
+  const bad = await write.execute({ files: { 'project.ts': 'export const projectDefinition = { createDocument: () => { throw new Error("deliberate"); } };' } }, {}).then(() => 'built', e => e.message); if (!/deliberate/.test(bad)) throw new Error('build error did not reach Claude: ' + bad);
   await write.execute({ keep: ['baseline.json'], files: { 'project.ts': "import baseline from './baseline.json'; export const projectDefinition = { createDocument: () => ({ ...baseline, width: 160, height: 90, duration: 30, background: '#204060' }) };" } }, {}).catch(e => { console.error('SECOND BUILD SAID ' + e.message.slice(0, 600)); throw e; });
   return { text: 'Done.', truncated: false, modelApplied: options.model };
 }, { limits: async () => ({ tools: { maxCount: 16 }, images: { maxCount: 8 } }) });`;

@@ -26,7 +26,7 @@ try {
   step('opens to the library with no server');
   assert.equal((await bridge('tools')).length, 23); step('conversation bridge lists 23 tools');
   let projectId;
-  if (projectFile) { projectId = (await bridge('import_project', { arguments: { path: 'projects/kept.eddy.json' } })).projectId; step('imports a real project'); }
+  if (projectFile) { projectId = (await bridge('import_project', { arguments: { path: 'projects/kept.eddy.json' } })).projectId; await wait(page, 'document.body.innerText.includes("kept") || document.querySelectorAll("[class*=project]").length > 0', 'library refresh'); step('imports a real project'); }
   else {
     const created = parse(await tool('create_session', { title: 'Page check', request: 'Check', requestId: crypto.randomUUID() })); projectId = created.projectId;
     await tool('cancel', { sessionId: created.id, expectedVersion: created.version });
@@ -36,7 +36,7 @@ try {
   const claim = parse(await tool('claim_session', { sessionId: session.id, claimRequestId: 'ab'.repeat(32) })), claimToken = claim.claimToken;
   const version = async () => parse(await tool('session_status', { sessionId: session.id })).version;
   const source = parse(await tool('read_source', { sessionId: session.id }));
-  await tool('write_source', { sessionId: session.id, claimToken, expectedVersion: await version(), files: source.files });
+  await tool('write_source', { sessionId: session.id, claimToken, expectedVersion: await version(), files: {}, keep: Object.keys(source.files) });
   await tool('build', { sessionId: session.id, claimToken, expectedVersion: await version() }); step('builds source in the sandboxed compiler, project closed');
   const frame = await tool('preview_frame', { sessionId: session.id, claimToken, expectedVersion: await version(), frame: 20 });
   const png = viewer.blobs.get(frame.find(x => x.type === 'image').asset).body; assert.equal(png.readUInt32BE(0), 0x89504e47); await mkdir('.cache/artifact', { recursive: true }); await writeFile('.cache/artifact/frame.png', png); step(`renders a frame (${png.length} bytes)`);

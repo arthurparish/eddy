@@ -1,10 +1,12 @@
 // Local stand-in for the Claude artifact viewer: serves dist-artifact with in-memory db/assets/downloads and no
-// /api/ routes. It approximates the platform; it does not reproduce its sandbox or content-security policy.
+// /api/ routes. It enforces the
+// content-security policy recorded from a live artifact (external hosts removed) and a sandbox without popups, modals or downloads.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png' };
+const policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; form-action 'self'; frame-src 'self' blob: data:; object-src 'none'; webrtc 'block'; base-uri 'self'; sandbox allow-scripts allow-same-origin allow-forms";
 const shim = `<script>(() => {
   const call = (op, body) => fetch('/mock/' + op, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
   const snap = d => ({ id: d.id, exists: d.data !== null, data: () => d.data === null ? undefined : d.data, metadata: {} });
@@ -21,8 +23,11 @@ const shim = `<script>(() => {
 export async function artifactViewer({ port = 0, root = 'dist-artifact', extra = {} } = {}) {
   const docs = new Map(), blobs = new Map(), leases = new Map(), apiHits = [], viewer = { useScript: '' };
   const server = http.createServer(async (request, response) => {
-    const url = new URL(request.url, 'http://x'), send = (value, type = 'application/json') => { response.writeHead(200, { 'Content-Type': type }); response.end(Buffer.isBuffer(value) || type !== 'application/json' ? value : JSON.stringify(value)); };
+    const url = new URL(request.url, 'http://x'), send = (value, type = 'application/json') => { response.writeHead(200, { 'Content-Type': type, ...(type === 'text/html' ? { 'Content-Security-Policy': policy } : {}) }); response.end(Buffer.isBuffer(value) || type !== 'application/json' ? value : JSON.stringify(value)); };
     const chunks = []; for await (const chunk of request) chunks.push(chunk); const body = Buffer.concat(chunks);
+    // Live pages are served under /_f/<version>/; only /_blob/ is at the root.
+    if (url.pathname === '/') { response.writeHead(302, { Location: '/_f/1/' }).end(); return; }
+    if (url.pathname.startsWith('/_f/1/')) url.pathname = url.pathname.slice(5);
     if (url.pathname.startsWith('/api/') || url.pathname === '/source-compiler.js') { apiHits.push(url.pathname); response.writeHead(404).end(); return; }
     if (url.pathname.startsWith('/_blob/')) { const blob = blobs.get(url.pathname.slice(7)); if (!blob) { response.writeHead(404).end(); return; } response.writeHead(200, { 'Content-Type': blob.type }); response.end(blob.body); return; }
     if (url.pathname === '/mock/upload') { const id = crypto.randomUUID().replaceAll('-', ''); blobs.set(id, { type: request.headers['x-type'], body }); return send({ id, url: '/_blob/' + id }); }

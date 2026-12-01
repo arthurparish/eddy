@@ -154,6 +154,8 @@ async function boot() {
   if (db && assets) startBridge(db, assets, {
     tool, tools: async () => (await rpc('tools/list')).tools, exportMp4, exportProject, importProject,
     open: async ({ projectId }) => { nav.go(projectId ? `/?project=${projectId}` : '/'); return { opened: projectId ?? 'library' }; },
+    // The library lists projects once when it mounts.
+    changed: () => { const at = new URLSearchParams(nav.search); if (!at.has('project') && !at.has('comparisons')) render(); },
   }, () => persistence.writable);
 
   const root = createRoot(host); let mount = 0;
