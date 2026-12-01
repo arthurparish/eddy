@@ -41,7 +41,7 @@ const asset = /^(?:https?:\/\/[^/]+)?\/api\/projects\/([^/]+)\/assets\/([^/?#]+)
 export function installHost(options: { downloads: Downloads | null; media: (key: string) => Blob | null; api: (url: string, init: RequestInit) => Promise<Response> }) {
   setConfirmAction(async message => await ask(message, ['Cancel', 'Continue']) === 'Continue');
 
-  const nativeFetch = globalThis.fetch.bind(globalThis), compiler = new URL('source-compiler.js', document.baseURI).href;
+  const nativeFetch = globalThis.fetch.bind(globalThis), compiler = new URL('source-compiler.txt', document.baseURI).href;
   globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const request = input instanceof Request ? input : null, url = new URL(request?.url ?? String(input), location.origin);
     if (url.origin === location.origin && url.pathname.startsWith('/api/')) {

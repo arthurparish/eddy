@@ -1,0 +1,63 @@
+// Drives the built artifact page in headless Chrome against the local viewer stand-in.
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { openEddyBrowser } from './eddy-browser.mjs';
+import { artifactViewer } from './artifact-local.mjs';
+
+const projectFile = process.argv[2], extra = projectFile ? { 'projects/kept.eddy.json': projectFile } : {};
+const viewer = await artifactViewer({ extra }), browser = await openEddyBrowser(), logs = [];
+const newPage = async () => {
+  const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: log => logs.push(`${log.type}: ${log.text}`.slice(0, 300)), onLog: () => {} });
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 }); await page.goto({ url: viewer.origin + '/', timeout: 30_000 }); return page;
+};
+const wait = async (page, expression, label, ms = 45_000) => { const end = Date.now() + ms; for (;;) { if (await page.evaluate(expression)) return; if (Date.now() > end) throw new Error(`Timed out: ${label}\n${await page.evaluate('document.body.innerText.slice(0, 600)')}\n${logs.slice(-12).join('\n')}`); await new Promise(r => setTimeout(r, 200)); } };
+const shot = async (page, name) => { await mkdir('.cache/artifact', { recursive: true }); const c = await page._client().send('Page.captureScreenshot', { format: 'png' }); await writeFile(`.cache/artifact/${name}.png`, Buffer.from(c.value.data, 'base64')); };
+let serial = 0;
+const bridge = async (op, rest = {}, ms = 120_000) => {
+  const id = `t${++serial}`, end = Date.now() + ms; viewer.docs.set('bridge/' + id, { op, ...rest, status: 'pending' });
+  for (;;) { const doc = viewer.docs.get('bridge/' + id); if (doc.status === 'done') { if (doc.resultAsset) Object.assign(doc, JSON.parse(viewer.blobs.get(doc.resultAsset).body)); if (doc.isError) throw new Error(`${op} ${rest.name ?? ''}: ${doc.result[0].text}`); return doc.result; } if (Date.now() > end) throw new Error(`bridge ${op} ${rest.name ?? ''} timed out\n${logs.slice(-12).join('\n')}`); await new Promise(r => setTimeout(r, 200)); }
+};
+const tool = async (name, args) => { for (let i = 0; ; i++) { try { return await bridge('tool', { name, arguments: args }); } catch (e) { if (i > 3 || !/keep waiting/.test(e.message)) throw e; } } };
+const parse = result => JSON.parse(result.find(x => x.type === 'text').text);
+const step = message => console.log('PASS', message);
+try {
+  let page = await newPage();
+  await wait(page, 'document.body.innerText.includes("New project")', 'library');
+  step('opens to the library with no server');
+  assert.equal((await bridge('tools')).length, 23); step('conversation bridge lists 23 tools');
+  let projectId;
+  if (projectFile) { projectId = (await bridge('import_project', { arguments: { path: 'projects/kept.eddy.json' } })).projectId; step('imports a real project'); }
+  else {
+    const created = parse(await tool('create_session', { title: 'Page check', request: 'Check', requestId: crypto.randomUUID() })); projectId = created.projectId;
+    await tool('cancel', { sessionId: created.id, expectedVersion: created.version });
+  }
+  const state = parse(await tool('get_project', { projectId }));
+  const session = parse(await tool('create_session', { projectId, request: 'Page check', expectedRevision: state.workspaceRevision, expectedCommittedRevision: state.committedRevision, requestId: crypto.randomUUID(), ...(state.workingDirty ? { workingState: 'commit' } : {}) }));
+  const claim = parse(await tool('claim_session', { sessionId: session.id, claimRequestId: 'ab'.repeat(32) })), claimToken = claim.claimToken;
+  const version = async () => parse(await tool('session_status', { sessionId: session.id })).version;
+  const source = parse(await tool('read_source', { sessionId: session.id }));
+  await tool('write_source', { sessionId: session.id, claimToken, expectedVersion: await version(), files: source.files });
+  await tool('build', { sessionId: session.id, claimToken, expectedVersion: await version() }); step('builds source in the sandboxed compiler, project closed');
+  const frame = await tool('preview_frame', { sessionId: session.id, claimToken, expectedVersion: await version(), frame: 20 });
+  const png = viewer.blobs.get(frame.find(x => x.type === 'image').asset).body; assert.equal(png.readUInt32BE(0), 0x89504e47); await mkdir('.cache/artifact', { recursive: true }); await writeFile('.cache/artifact/frame.png', png); step(`renders a frame (${png.length} bytes)`);
+  await tool('complete', { sessionId: session.id, claimToken, expectedVersion: await version() }); step('publishes a revision');
+  const mp4 = await bridge('export_mp4', { arguments: { projectId } }, 400_000); await writeFile('.cache/artifact/export.mp4', viewer.blobs.get(mp4.asset).body); step(`exports MP4 ${JSON.stringify(mp4)}`);
+  await bridge('open', { arguments: { projectId } }); await wait(page, 'document.body.innerText.includes("Export MP4")', 'editor'); await shot(page, 'editor'); step('opens the editor');
+  // Media through the real upload route, then through an element.
+  const media = await page.evaluate(`(async () => { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0,0,8,8); const b = await new Promise(r => c.toBlob(r)); const r = await fetch('/api/projects/${projectId}/assets', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Filename': 'x.png' }, body: b }); const a = await r.json(); const i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = a.url; }); return JSON.stringify({ status: r.status, url: a.url, width: i.naturalWidth, src: i.src.slice(0, 5) }); })()`);
+  assert.deepEqual({ ...JSON.parse(media), url: 0 }, { status: 201, url: 0, width: 8, src: 'blob:' }); step('uploads and displays media');
+  await page.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Export MP4').click()`);
+  await wait(page, 'window.__saved.length > 0', 'editor MP4 download', 400_000); step('editor Export MP4 reaches the download prompt: ' + await page.evaluate('JSON.stringify(window.__saved.map(s => [s.filename, s.size]))'));
+  await wait(page, '[...document.querySelectorAll(".eddy-status")].some(e => e.dataset.state === "saved")', 'cloud save', 60_000); assert.ok(viewer.docs.get('eddy/state').generation > 0); step('saves to the artifact store');
+  const before = parse(await tool('get_project', { projectId }));
+  await page.close(); viewer.leases.clear();
+  // A second device: same artifact store, empty browser storage.
+  page = await newPage(); await page.evaluate(`new Promise(r => { const q = indexedDB.deleteDatabase('eddy'); q.onsuccess = q.onerror = q.onblocked = r; })`); await page.goto({ url: viewer.origin + '/', timeout: 30_000 });
+  viewer.leases.clear(); await page.goto({ url: viewer.origin + '/', timeout: 30_000 });
+  await wait(page, 'document.body.innerText.includes("New project")', 'second device');
+  const after = parse(await tool('get_project', { projectId })); assert.equal(after.committedRevision, before.committedRevision); assert.deepEqual(after.document, before.document);
+  const image = JSON.parse(media).url; assert.equal(await page.evaluate(`fetch(${JSON.stringify(image)}).then(r => r.status)`), 200); step('another device opens the same project and media');
+  const second = await newPage(); await wait(second, 'document.body.innerText.includes("Read only")', 'second view read-only'); await shot(second, 'readonly'); await second.close(); step('a second open view is read only');
+  await page.evaluate(`[...document.querySelectorAll('a')].find(a => a.textContent === 'Comparisons').click()`); await wait(page, 'document.body.innerText.includes("Nine result slots")', 'comparisons'); await shot(page, 'comparisons'); step('opens Comparisons');
+  assert.deepEqual(viewer.apiHits, [], 'No request escaped to a server.'); step('made no server requests');
+} finally { const bad = logs.filter(l => /^error|exception/i.test(l)); if (bad.length) console.log('page errors:', [...new Set(bad)].slice(0, 8).join('\n')); await browser.close({ silent: true }); await viewer.close(); }

@@ -16,6 +16,7 @@ export async function authorComposition(sample: Sample, call: Caller, references
   if (!limits.tools) throw new Error('This view cannot give Claude tools. Open Eddy on claude.ai.');
   const context = text(await call('eddy_read_context', {}));
   let sourceText = text(await call('eddy_read_source', {}));
+  const known: Record<string, string> = { ...JSON.parse(sourceText).files };
   let built = false, wrote = false, applied: string | undefined, document = { duration: 60, fps: 30 }, lastBuild = '';
   const build = async () => {
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -36,12 +37,13 @@ export async function authorComposition(sample: Sample, call: Caller, references
     { name: 'read_source', description: 'Return the currently saved source files.', execute: async () => clip(text(await call('eddy_read_source', {}))) },
     { name: 'write_and_build', description: 'Replace ALL source files and build them. files maps path to full text and must include project.ts; keep baseline.json by listing it in keep. Returns the build result or the exact error to fix.', inputSchema: { type: 'object', properties: { files: { type: 'object', additionalProperties: { type: 'string' } }, keep: { type: 'array', items: { type: 'string' } } }, required: ['files'] },
       execute: async (input: any) => {
-        const files: Record<string, string> = {}, current = JSON.parse(text(await call('eddy_read_source', {}))).files;
-        for (const name of input.keep ?? []) if (current[name] !== undefined) files[name] = current[name];
+        // Files dropped by an earlier attempt can still be kept.
+        const files: Record<string, string> = {};
+        for (const name of input.keep ?? []) if (known[name] !== undefined) files[name] = known[name];
         for (const [name, value] of Object.entries(input.files ?? {})) files[name] = String(value);
         log('Writing source'); built = false;
         const saved = await call('eddy_write_source', { files }); if (saved.isError) throw new Error(clip(text(saved), 4000));
-        wrote = true; log('Building'); return build();
+        wrote = true; Object.assign(known, files); log('Building'); return build();
       } },
   ].slice(0, limits.tools.maxCount);
   const options = (extra: object = {}) => ({ tools, cache: undefined, signal: settings.signal, ...(settings.model ? { model: settings.model, modelTier: 'complex', effort: settings.effort } : { modelTier: 'complex' }), ...extra });

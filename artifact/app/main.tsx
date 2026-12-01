@@ -125,13 +125,14 @@ async function boot() {
   installHost({
     downloads, media: key => { const object = bucket.objects.get(key); return object ? new Blob([object.bytes as BlobPart], { type: object.httpMetadata.contentType }) : null; },
     api: async (url, init) => {
-      if (!persistence.writable && !['GET', 'HEAD'].includes(init.method ?? 'GET') && !/\/api\/mcp$/.test(url)) return Response.json({ error: 'This view is read only. Choose “Edit here instead” or reload.' }, { status: 423 });
+      if (!persistence.writable && !['GET', 'HEAD'].includes(init.method ?? 'GET') && !(/\/api\/mcp$/.test(url) && /"tools\/list"/.test(String(init.body)))) return Response.json({ error: 'This view is read only. Choose “Edit here instead” or reload.' }, { status: 423 });
       return worker.fetch(workerRequest(url, init as any), env);
     },
   });
   persistence.onState = value => { saveState = value; saveListeners.forEach(f => f()); };
   persistence.start();
-  if (!await persistence.claim()) { persistence.writable = false; saveState = { status: 'readonly', detail: 'Eddy is open for editing somewhere else.' }; }
+  const claimed = await persistence.claim();
+  if (!claimed) { persistence.writable = false; saveState = { status: 'readonly', detail: 'Eddy is open for editing somewhere else.' }; }
   setInterval(() => void worker.scheduled({}, env).catch(() => {}), 15 * 60_000);
 
   if (sample) {
@@ -166,7 +167,7 @@ async function boot() {
   };
   const render = () => {
     const comparisons = new URLSearchParams(nav.search).has('comparisons'); mount++;
-    const takeOver = saveState.status === 'readonly' && saveState.detail?.includes('somewhere else') ? () => { persistence.writable = true; saveState = { status: 'saved' }; saveListeners.forEach(f => f()); render(); } : null;
+    const takeOver = claimed ? null : () => { void persistence.takeOver(); };
     root.render(<><Screen key={mount}>{comparisons ? <Comparisons /> : <SitesWorkspace />}</Screen><BackgroundExecutors /><StatusBar canClaude={Boolean(sample)} takeOver={takeOver} /></>);
   };
   onNavigate(render); render();

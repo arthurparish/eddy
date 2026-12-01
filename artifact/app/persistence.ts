@@ -37,7 +37,7 @@ export class Persistence {
   private timerLocal?: ReturnType<typeof setTimeout>; private timerCloud?: ReturnType<typeof setTimeout>;
   private pendingObjects = new Set<string>(); private deletedObjects = new Set<string>();
   private generation = 0; private dirty = false; private saving: Promise<void> | null = null; private localWorks = true; private failures = 0;
-  readonly holder = crypto.randomUUID();
+  readonly holder = tabHolder();
   writable = true;
   onState: (state: SaveState) => void = () => {};
   constructor(private db: SqlD1, private bucket: MemoryR2, private caps: Caps) {}
@@ -160,14 +160,48 @@ export class Persistence {
       this.timerCloud ??= setTimeout(() => { this.timerCloud = undefined; void this.flush(); }, Math.min(120_000, 10_000 * 2 ** this.failures));
     }
   }
-  /** One page edits at a time; a second view opens read-only until it takes over. */
-  async claim() {
+  /**
+   * One page edits at a time. The holder id lives in the tab, so reloading keeps the claim. A page that cannot claim
+   * opens read only and can ask the current editor to hand over.
+   */
+  async claim(): Promise<boolean> {
     const ref = this.caps.db?.doc('eddy/editor');
     if (!ref?.acquire) return true;
+    const acquire = () => ref.acquire!({ holder: this.holder, ttlMs: 45_000 });
     try {
-      if (!(await ref.acquire({ holder: this.holder, ttlMs: 45_000 })).acquired) return false;
-      setInterval(() => { if (this.writable) void ref.acquire!({ holder: this.holder, ttlMs: 45_000 }).catch(() => {}); }, 20_000);
+      const handed = takeFlag('eddy.takeover');
+      if (!(await acquire()).acquired && !handed) { this.watchForRelease(acquire); return false; }
+      setInterval(() => { if (this.writable) void acquire().catch(() => {}); }, 20_000);
+      const opened = Date.now();
+      this.caps.db!.collection('handover').onSnapshot((snapshot: any) => {
+        const request = snapshot.docs.find((d: any) => d.id === 'request')?.data();
+        if (this.writable && request && request.holder !== this.holder && request.at > opened) void this.handOver(request.at);
+      }, () => {});
     } catch { /* A store without leases falls back to the generation check. */ }
     return true;
   }
+  private watchForRelease(acquire: () => Promise<{ acquired: boolean }>) {
+    const timer = setInterval(() => void acquire().then(result => { if (result.acquired) { clearInterval(timer); location.reload(); } }).catch(() => {}), 10_000);
+  }
+  private async handOver(at: number) {
+    await this.flush().catch(() => {});
+    if (this.dirty) return; // Never give up editing while work is unsaved.
+    this.writable = false;
+    try { sessionStorage.removeItem('eddy.holder'); } catch { /* A fresh id is used on reload. */ }
+    this.onState({ status: 'readonly', detail: 'Editing moved to another window.' });
+    await this.caps.db!.doc('handover/granted').set({ at });
+  }
+  async takeOver() {
+    const at = Date.now();
+    await this.caps.db!.doc('handover/request').set({ holder: this.holder, at });
+    for (let i = 0; i < 40; i++) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const granted = await this.caps.db!.doc('handover/granted').get();
+      if (granted.exists && granted.data().at === at) break;
+    }
+    try { sessionStorage.setItem('eddy.takeover', '1'); } catch { /* The lease expires shortly instead. */ }
+    location.reload();
+  }
 }
+function takeFlag(key: string) { try { const value = sessionStorage.getItem(key); sessionStorage.removeItem(key); return value === '1'; } catch { return false; } }
+function tabHolder() { try { const id = sessionStorage.getItem('eddy.holder') ?? crypto.randomUUID(); sessionStorage.setItem('eddy.holder', id); return id; } catch { return crypto.randomUUID(); } }
