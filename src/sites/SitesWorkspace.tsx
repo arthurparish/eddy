@@ -1,3 +1,4 @@
+import { confirmAction } from '../shared/confirmAction';
 import { useEffect, useRef, useState } from 'react';
 import { App, type EditorPreviewHandle, type ServerWorkspace } from '../App';
 import { flushSync } from 'react-dom';
@@ -183,9 +184,9 @@ export function SitesWorkspace() {
       setWorkspace(null); setRecovery({ workspace: value, local });
     } else load(value, replaceVisible);
   };
-  const mayLeave = () => mayChangeView || window.confirm('Leave with unsaved changes? Check that browser recovery is available, or export local JSON before leaving.');
-  const open = (id: string) => {
-    if (!mayLeave()) return;
+  const mayLeave = async () => mayChangeView || await confirmAction('Leave with unsaved changes? Check that browser recovery is available, or export local JSON before leaving.');
+  const open = async (id: string) => {
+    if (!await mayLeave()) return;
     void run(async () => {
       const value = await api<ServerWorkspace>(`/api/projects/${id}/workspace`);
       loadWithRecovery(value, userId);
@@ -209,13 +210,13 @@ export function SitesWorkspace() {
     }
     load(value); await refresh();
   };
-  const showNew = () => { if (!mayLeave()) return; requestId.current = crypto.randomUUID(); setTitle(''); setBrief(''); setDialog('new'); };
-  const chooseImport = () => { if (mayLeave()) importRef.current?.click(); };
+  const showNew = async () => { if (!await mayLeave()) return; requestId.current = crypto.randomUUID(); setTitle(''); setBrief(''); setDialog('new'); };
+  const chooseImport = async () => { if (await mayLeave()) importRef.current?.click(); };
   const showHistory = () => {
     if (!workspace || busy || !mayChangeView) return;
     void run(async () => { const items = await api<Revision[]>(`/api/projects/${workspace.document.id}/revisions`); setHistory(items); setHasOlder(items.length === 50); });
   };
-  const exit = () => { if (mayLeave()) void run(async () => { await refresh(); window.history.replaceState(null, '', '/'); setWorkspace(null); setRunId(null); setHistory(null); }); };
+  const exit = async () => { if (await mayLeave()) void run(async () => { await refresh(); window.history.replaceState(null, '', '/'); setWorkspace(null); setRunId(null); setHistory(null); }); };
   const uploadImage = async (file: File) => {
     if (!workspace) throw new Error('Open a project first.');
     if (workspaceReadOnly || busy) throw new Error('Uploads are available in the current editable working state.');
@@ -289,8 +290,8 @@ export function SitesWorkspace() {
               <div className="sites-project-card-actions"><button disabled={busy} onClick={() => open(project.id)}>{project.active_session_id ? 'Continue' : index === 0 ? 'Continue editing' : 'Open project'} <span aria-hidden="true">→</span></button>
             <ActionMenu label="⋯" accessibleLabel={`Actions for ${project.title}`} disabled={busy} items={[
               { label: showArchived ? 'Restore project' : 'Archive project', onSelect: () => void run(async () => { await api(`/api/projects/${project.id}/archive`, write('POST', { archived: !showArchived })); await refresh(); }) },
-              { label: 'Delete project permanently…', onSelect: () => {
-                if (window.confirm(`Permanently delete “${project.title}” and all its history, runs and uploaded media? This is irreversible. Neither you nor an administrator can recover it.`)) void run(async () => { await api(`/api/projects/${project.id}/delete`, write('POST', { confirmation: project.id })); await refresh(); });
+              { label: 'Delete project permanently…', onSelect: async () => {
+                if (await confirmAction(`Permanently delete “${project.title}” and all its history, runs and uploaded media? This is irreversible. Neither you nor an administrator can recover it.`)) void run(async () => { await api(`/api/projects/${project.id}/delete`, write('POST', { confirmation: project.id })); await refresh(); });
               } },
             ]} />
               </div>
@@ -331,8 +332,8 @@ export function SitesWorkspace() {
       historyPanel: <section className="sites-history-panel"><header className="project-pane-heading"><h2>History</h2><button disabled={busy || !mayChangeView} onClick={showHistory}>Refresh</button></header>
         {history === null && <p role="status">{busy ? 'Loading history…' : 'Open History to load revisions.'}</p>}
         {history?.length === 0 && <p>No revisions yet.</p>}
-        <ol className="sites-revisions">{history?.map(item => <li key={item.revision} className={item.revision === selectedRevision ? 'is-selected' : ''}><div><b>Revision {item.revision}</b><time dateTime={item.created_at}>{formatDate(item.created_at)}</time><span>{item.label}</span></div><div className="history-actions"><button aria-pressed={item.revision === selectedRevision} disabled={busy || !mayChangeView} onClick={() => showRevision(item.revision)}>Inspect</button><button disabled={busy || !mayChangeView || !!workspace.currentRunId || item.revision === workspace.workingRevision} onClick={() => {
-          if (!window.confirm(`Restore revision ${item.revision}?${workspace.workingDirty ? ' This replaces your saved changes.' : ''} Existing revisions stay in history.`)) return;
+        <ol className="sites-revisions">{history?.map(item => <li key={item.revision} className={item.revision === selectedRevision ? 'is-selected' : ''}><div><b>Revision {item.revision}</b><time dateTime={item.created_at}>{formatDate(item.created_at)}</time><span>{item.label}</span></div><div className="history-actions"><button aria-pressed={item.revision === selectedRevision} disabled={busy || !mayChangeView} onClick={() => showRevision(item.revision)}>Inspect</button><button disabled={busy || !mayChangeView || !!workspace.currentRunId || item.revision === workspace.workingRevision} onClick={async () => {
+          if (!await confirmAction(`Restore revision ${item.revision}?${workspace.workingDirty ? ' This replaces your saved changes.' : ''} Existing revisions stay in history.`)) return;
           void run(async () => { await api(`/api/projects/${workspace.document.id}/revisions/${item.revision}`, write('POST', { expectedRevision: workspace.workspaceRevision, workingState: 'discard' })); load(await api(`/api/projects/${workspace.document.id}/workspace`)); showHistory(); });
         }}>Restore</button></div></li>)}</ol>
         {hasOlder && history?.length && <button disabled={busy} onClick={() => void run(async () => { const older = await api<Revision[]>(`/api/projects/${workspace.document.id}/revisions?before=${history[history.length - 1].revision}`); setHistory([...history, ...older]); setHasOlder(older.length === 50); })}>Load older revisions</button>}

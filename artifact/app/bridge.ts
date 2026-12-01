@@ -1,0 +1,41 @@
+// Lets a Claude conversation drive this open page. A conversation writes bridge/<id> with
+// {op, name?, arguments?, status:'pending'}; the page executes it and writes the result back to the same document.
+// Documents are owner/editor-only (declared access rules) and one page at a time answers.
+import type { ToolResult } from './agent';
+
+type Handlers = { tool(name: string, args: Record<string, unknown>): Promise<ToolResult>; tools(): Promise<unknown>; exportMp4(input: any): Promise<{ blob: Blob; detail: object }>; exportProject(input: any): Promise<object>; importProject(input: any): Promise<object>; open(input: any): Promise<object> };
+export function startBridge(db: any, assets: any, handlers: Handlers, writable: () => boolean) {
+  const running = new Set<string>();
+  const store = async (blob: Blob, type: string) => (await assets.upload(blob, { type })).id as string;
+  const reply = async (id: string, request: any, body: any) => {
+    // Documents hold 256 KiB; larger answers become an asset the conversation can read by id.
+    if (JSON.stringify(body).length > 180_000) body = { resultAsset: await store(new Blob([JSON.stringify(body)], { type: 'application/json' }), 'application/json') };
+    await db.doc(`bridge/${id}`).set({ ...request, status: 'done', finishedAt: new Date().toISOString(), ...body });
+  };
+  const execute = async (id: string, request: any) => {
+    running.add(id);
+    try {
+      await db.doc(`bridge/${id}`).set({ ...request, status: 'running', startedAt: new Date().toISOString() });
+      const args = request.arguments ?? {};
+      if (request.op === 'tools') await reply(id, request, { result: await handlers.tools() });
+      else if (request.op === 'tool') {
+        const result = await handlers.tool(String(request.name).startsWith('eddy_') ? String(request.name) : 'eddy_' + request.name, args);
+        const content = [];
+        for (const item of result.content) content.push(item.type === 'image' ? { type: 'image', asset: await store(new Blob([Uint8Array.from(atob(item.data!), c => c.charCodeAt(0)) as BlobPart], { type: item.mimeType }), item.mimeType!) } : item);
+        await reply(id, request, { isError: Boolean(result.isError), result: content });
+      } else if (request.op === 'export_mp4') {
+        const { blob, detail } = await handlers.exportMp4(args);
+        if (blob.size > 20 * 1024 * 1024) throw new Error(`The MP4 is ${(blob.size / 1e6).toFixed(1)} MB; only 20 MB can be handed to a conversation. Export it in the editor instead.`);
+        await reply(id, request, { result: { ...detail, asset: await store(blob, 'video/mp4'), bytes: blob.size } });
+      } else if (request.op === 'export_project') await reply(id, request, { result: { asset: await store(new Blob([JSON.stringify(await handlers.exportProject(args))], { type: 'application/json' }), 'application/json') } });
+      else if (request.op === 'import_project') await reply(id, request, { result: await handlers.importProject(args) });
+      else if (request.op === 'open') await reply(id, request, { result: await handlers.open(args) });
+      else throw new Error(`Unknown op ${request.op}. Use tools, tool, open, export_mp4, export_project or import_project.`);
+    } catch (error: any) { await reply(id, request, { isError: true, result: [{ type: 'text', text: String(error?.message ?? error) }] }).catch(() => {}); }
+    finally { running.delete(id); }
+  };
+  return db.collection('bridge').where('status', '==', 'pending').limit(20).onSnapshot((snapshot: any) => {
+    if (!writable()) return;
+    for (const doc of snapshot.docs) if (!running.has(doc.id)) void execute(doc.id, structuredClone(doc.data()));
+  }, () => {});
+}

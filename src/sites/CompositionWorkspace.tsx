@@ -1,3 +1,4 @@
+import { confirmAction } from '../shared/confirmAction';
 import './agentPanel.css';
 import { capabilityQueryDescription, assetDiscoveryDescription } from '../shared/compositionCapabilities';
 import { useEffect, useRef, useState } from 'react';
@@ -282,7 +283,9 @@ export function CompositionWorkspace({ id, copyResult, onDirtyChange, onInspectB
     'writer conflict': 'Writer conflict. Another writer may control this project. Refresh before continuing.',
     'build/render failure': 'Build or render failed. Review the failure details, correct the source and retry.',
   };
+  const runHere = (globalThis as { __eddyAgent?: { run: (sessionId: string) => Promise<void>; busy: (sessionId: string) => boolean } }).__eddyAgent;
   const handoffControls = <div className="agent-handoff-content">
+    {runHere && <button className="sites-primary agent-panel-primary" disabled={!session || busy || runHere.busy(session.id)} onClick={() => click(async () => { void runHere.run(session!.id); setNotice('Claude is working in this page.'); })}>Run with Claude here</button>}
     <button className={copied ? "agent-panel-secondary" : "sites-primary agent-panel-primary"} disabled={!session || busy} onClick={() => click(async () => {
       await navigator.clipboard.writeText(handoff(session!));
       setNotice('Instructions copied.');
@@ -298,8 +301,8 @@ export function CompositionWorkspace({ id, copyResult, onDirtyChange, onInspectB
     {session?.buildId && session.builtSourceRevision !== session.sourceRevision && <p className="agent-panel-hint" role="status">The preview is from an earlier draft. The next build will update it.</p>}
     <div className="agent-run-detail"><details><summary>Request</summary><p className="sites-preserve">{session?.request}</p></details><button className="agent-panel-quiet" title="Check for updates. Progress also updates automatically." disabled={!session || busy} onClick={() => click(refresh)}>Refresh</button></div>
     {!terminal && session && (pending ? <section className="agent-handoff" aria-label="Agent handoff"><h3>Send to your agent conversation</h3>{handoffControls}</section> : <details className="agent-handoff agent-handoff-recovery"><summary>Continue in another agent</summary>{handoffControls}</details>)}
-    {!terminal && session && <div className="agent-run-controls"><button className="sites-cancel-session agent-panel-danger" disabled={busy} onClick={() => {
-      if (!window.confirm('Stop these agent changes and return to your saved composition? Draft history stays available.')) return;
+    {!terminal && session && <div className="agent-run-controls"><button className="sites-cancel-session agent-panel-danger" disabled={busy} onClick={async () => {
+      if (!await confirmAction('Stop these agent changes and return to your saved composition? Draft history stays available.')) return;
       click(async () => { const s = await read(); update(await sessionApi<SessionView>(`sessions/${id}/cancel`, { expectedVersion: s.version })); });
     }}>{pending ? 'Cancel request' : 'Stop agent changes'}</button><p className="agent-panel-hint">Cancelling preserves your saved composition.</p></div>}
     {busy && <small className="agent-operation-status" role="status">Working…</small>}

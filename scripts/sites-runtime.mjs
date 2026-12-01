@@ -4,6 +4,7 @@ import path from 'node:path';
 
 export async function sitesRuntime(persist, migrationDirectory = process.env.EDDY_TEST_MIGRATIONS ?? 'drizzle', bindings = {}, options = {}) {
   const { outputDirectory: output = process.env.EDDY_TEST_DIST ?? 'dist', ...runtimeOptions } = options;
+  if (process.env.EDDY_TEST_RUNTIME === 'artifact') return (await import('./artifact-runtime.mjs')).artifactRuntime(persist, migrationDirectory, { EDDY_LOCAL_OWNER: 'local-owner', ...(bindings.EDDY_LOCAL_OWNER ? {} : { EDDY_TEST_OWNER_HEADER: 'oai-authenticated-user-email' }), ...bindings }, output);
   const client = path.resolve(output, 'client');
   const runtime = new Miniflare({
     name: 'eddy', modules: true, scriptPath: path.resolve(output, 'server/index.js'), compatibilityDate: '2026-05-15',

@@ -1,0 +1,19 @@
+html, body { height: 100%; background: #06080e; color-scheme: dark; }
+#root { height: 100%; }
+#eddy-boot { margin: 0; padding: 48px 24px; color: #9aa1ad; font: 14px/1.5 system-ui, sans-serif; }
+.eddy-status { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); padding: 5px 12px; border: 1px solid #262c37; border-radius: 6px; background: #11141ae6; color: #c9ced8; font: 12px/1.4 "Hanken Grotesk", system-ui, sans-serif; pointer-events: none; }
+.eddy-status[data-state="saved"]:not(:has(.eddy-agent, button)) { opacity: 0; transition: opacity .4s 1.5s; }
+.eddy-status[data-state="error"] .eddy-save, .eddy-status[data-state="readonly"] .eddy-save { color: #ffb4a3; }
+.eddy-status button { pointer-events: auto; font: inherit; color: #e6e8ec; background: #20262f; border: 1px solid #343c49; border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+.eddy-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eddy-agent { color: #2de2d4; }
+.eddy-ask { max-width: 460px; padding: 22px; border: 1px solid #262c37; border-radius: 8px; background: #11141a; color: #e6e8ec; font: 14px/1.5 "Hanken Grotesk", system-ui, sans-serif; }
+.eddy-ask::backdrop { background: #03050ab3; }
+.eddy-ask p { margin: 0 0 18px; }
+.eddy-ask div { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.eddy-ask button { font: inherit; color: #e6e8ec; background: #20262f; border: 1px solid #343c49; border-radius: 5px; padding: 8px 14px; cursor: pointer; }
+.eddy-ask button.sites-primary { color: #04211f; background: #5fe3d8; border-color: #5fe3d8; }
+.eddy-toast { position: fixed; right: 18px; bottom: 18px; z-index: 80; max-width: 380px; padding: 12px 16px; border: 1px solid #262c37; border-radius: 6px; background: #171b23; color: #e6e8ec; font: 13px/1.45 system-ui, sans-serif; }
+.eddy-toast.is-error { border-color: #7a3a2e; }
+#eddy-detached { position: fixed; inset: 0; z-index: 60; background: #06080e; overflow: auto; }
+.eddy-close-preview { position: absolute; top: 10px; right: 12px; z-index: 2; font: 12px system-ui, sans-serif; color: #e6e8ec; background: #20262f; border: 1px solid #343c49; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
