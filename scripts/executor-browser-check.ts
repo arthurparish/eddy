@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { syntheticDocument } from '../tests/synthetic';
 // @ts-expect-error Local disposable Site runtime.
@@ -16,7 +16,7 @@ const baseline = process.argv.includes('--baseline');
 const output = process.argv.find(arg => arg.startsWith('--output='))?.slice(9);
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-executor-browser-'));
 const runtime = await sitesRuntime(path.join(root, 'data'));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const traffic: { path: string; at: number; raw: number; gzip: number; action?: string }[] = [];
 let holdCompiler = false, dependencyFailures = 0, failedDependency = '', loseAcknowledgement = false;
 const compilerWaiters: (() => void)[] = [];

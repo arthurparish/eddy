@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { randomBytes, createHash } from 'node:crypto';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument, sourceForDocument } from '../src/shared/compositionSession';
 import { makeBase, makeTransition, type CompositionElement } from '../src/editor/document';
 // @ts-expect-error Node orchestration modules.
@@ -15,7 +15,7 @@ const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-review-check-'));
 const campaign = path.join(root, 'campaign');
 await mkdir(campaign); await cp('dist', path.join(campaign, 'app'), { recursive: true }); await cp('dist/comparison-migrations', path.join(campaign, 'migrations'), { recursive: true });
 const site = await openComparisonSite(campaign);
-let browser: Awaited<ReturnType<typeof openBrowser>> | undefined;
+let browser: Awaited<ReturnType<typeof openEddyBrowser>> | undefined;
 const api = async (route: string, data?: unknown, token?: string) => {
   const response = await fetch(site.origin + route, { method: data === undefined ? 'GET' : 'POST', headers: { Origin: site.origin, 'Content-Type': 'application/json', ...(token ? { 'X-Composition-Claim': token } : {}) }, body: data === undefined ? undefined : JSON.stringify(data) });
   const value = await response.json(); assert.ok(response.ok, JSON.stringify(value)); return value;
@@ -48,7 +48,7 @@ try {
   await assert.rejects(comparisonReview({ campaign, output: path.join(root, 'aborted'), origin: site.origin, signal: aborted.signal }), /aborted/);
   const stopped = JSON.parse(await readFile(path.join(root, 'aborted/manifest.json'), 'utf8'));
   assert.ok(stopped.error); assert.equal(stopped.runs.length, 0); assert.equal(stopped.expectedResults, 2);
-  browser = await openBrowser('chrome', { logLevel: 'error' });
+  browser = await openEddyBrowser({ logLevel: 'error' });
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   for (const frame of [0, 6, 7, 8, 11]) {
     const png = (await readFile(path.join(output, 'result-01/frames', `f${String(frame).padStart(6, '0')}.png`))).toString('base64');

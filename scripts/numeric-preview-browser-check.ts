@@ -3,7 +3,7 @@ import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import {openBrowser} from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import {blankDocument} from '../src/shared/compositionSession';
 import {makeBase, makePerspective} from '../src/editor/document';
 // @ts-expect-error Disposable local D1/R2 runtime.
@@ -12,7 +12,7 @@ import {sitesRuntime} from './sites-runtime.mjs';
 const output = path.resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? 'C:/dev/Eddy/output/perspective-input-recovery/browser');
 await mkdir(output, {recursive:true});
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'eddy-numeric-recovery-'));
-const runtime = await sitesRuntime(temporary), browser = await openBrowser('chrome', {logLevel:'error'});
+const runtime = await sitesRuntime(temporary), browser = await openEddyBrowser({logLevel:'error'});
 const checks: string[] = [];
 const proxy = http.createServer(async (req,res) => {
   try {

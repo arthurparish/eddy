@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { syntheticDocument } from '../tests/synthetic';
 import { sourceForDocument } from '../src/shared/compositionSession';
 // @ts-expect-error Local Site runtime helper.
@@ -11,7 +11,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-consolidation-'));
 const runtime = await sitesRuntime(root);
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 let failSaves = false;
 const proxy = http.createServer(async (req, res) => {
   try {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { makeBase, makeTransition, type CompositionDocument } from '../src/editor/document';
 import { polygonFixture } from '../tests/polygon-fixtures';
 
@@ -22,7 +22,7 @@ const server = http.createServer((req,res) => {
   else if(req.url?.startsWith('/api/')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({workspaceRevision:2,workingRevision:2,committedRevision:1,workingDirty:true}));}
   else {res.setHeader('Content-Type','text/html');res.end('<html><head><link rel="stylesheet" href="/style.css"></head><body><div id="app"></div><script type="module" src="/bundle.js"></script></body></html>');}
 });
-const browser = await openBrowser('chrome',{logLevel:'error'});
+const browser = await openEddyBrowser({logLevel:'error'});
 try {
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
   const page = await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});

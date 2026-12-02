@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeAudioAppearance, makeBase, type CompositionElement } from '../src/editor/document';
 import { mediaPreviewPlugin } from './media-preview-source';
@@ -51,7 +51,7 @@ const server=http.createServer((request,response)=>{
   response.setHeader('Content-Type','text/html');response.end('<div id="app"></div><script type="module" src="/bundle.js"></script>');
 });
 await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
-const browser=await openBrowser('chrome',{logLevel:'error'}),receipts:any[]=[];
+const browser=await openEddyBrowser({logLevel:'error'}),receipts:any[]=[];
 const decode=(filename:string)=>{const bytes=execFileSync('ffmpeg',['-v','error','-i',filename,'-vn','-ac','1','-ar','48000','-f','f32le','pipe:1'],{windowsHide:true,maxBuffer:20_000_000});return new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));};
 const level=(samples:Float32Array,start:number,end:number)=>{const part=samples.subarray(Math.floor(start*48000),Math.floor(end*48000));return Math.sqrt(part.reduce((sum,value)=>sum+value*value,0)/Math.max(1,part.length));};
 const amplitude=(samples:Float32Array,frequency:number,start:number,end:number)=>{let re=0,im=0;const a=Math.floor(start*48000),b=Math.min(samples.length,Math.floor(end*48000));for(let i=a;i<b;i++){re+=samples[i]*Math.cos(2*Math.PI*frequency*i/48000);im+=samples[i]*Math.sin(2*Math.PI*frequency*i/48000);}return Math.hypot(re,im)*2/Math.max(1,b-a);};

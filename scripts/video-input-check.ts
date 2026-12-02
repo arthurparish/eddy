@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { videoSourceTime } from '../src/editor/videoTime';
 import { videoFixture, videoDocument } from './video-fixture';
@@ -12,7 +12,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-video-'));
 let runtime = await sitesRuntime(path.join(root, 'sites'));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const proxy = http.createServer(async (req, res) => {
   try {
     const headers = new Headers(); for (const [name, value] of Object.entries(req.headers)) if (value) headers.set(name, String(value));

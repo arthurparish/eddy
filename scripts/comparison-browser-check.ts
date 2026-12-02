@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { syntheticDocument } from '../tests/synthetic';
 // @ts-expect-error Shared disposable runtime.
@@ -15,7 +15,7 @@ import { syntheticAdapter } from './comparison-synthetic-adapter.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-comparison-browser-'));
 const runtime = await sitesRuntime(path.join(root, 'site'));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const server = http.createServer(async (incoming, outgoing) => {
   try {
     const headers = new Headers(); for (const [key, value] of Object.entries(incoming.headers)) if (value) headers.set(key, String(value));

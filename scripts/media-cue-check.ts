@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { analysisParameters, audioCues, selectCues, mapMediaCue, mediaAnalysisVersion, mediaAnalysisDescription, mediaAnalysisProperties } from '../src/shared/mediaCues';
 import { makeBase } from '../src/editor/document';
 import { syntheticDocument } from '../tests/synthetic';
@@ -57,7 +57,7 @@ const server = http.createServer(async (req, res) => {
 try {
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + (server.address() as { port: number }).port;
-  browser = await openBrowser('chrome', { logLevel: 'error', browserExecutable: process.env.EDDY_TEST_BROWSER ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+  browser = await openEddyBrowser({ logLevel: 'error', browserExecutable: process.env.EDDY_TEST_BROWSER ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.goto({ url: origin, timeout: 30000 });
   const results: Record<string, any> = {};

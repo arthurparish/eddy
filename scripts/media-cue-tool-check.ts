@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { build } from 'esbuild';
 import { pathToFileURL } from 'node:url';
 import { sourceForDocument } from '../src/shared/compositionSession';
@@ -39,7 +39,7 @@ try {
     const value = await response.json(); assert.ok(response.ok,JSON.stringify(value)); return value;
   };
   const asset = await upload(await readFile(path.join(output,'fixtures/mixed.mp4')));
-  browser = await openBrowser('chrome',{logLevel:'error',browserExecutable:process.env.EDDY_TEST_BROWSER??'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  browser = await openEddyBrowser({logLevel:'error',browserExecutable:process.env.EDDY_TEST_BROWSER??'C:/Program Files/Google/Chrome/Application/chrome.exe'});
   const page = await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});
   await page.evaluateOnNewDocument('window.siteTools={};document.modelContext={registerTool:t=>window.siteTools[t.name]=t,unregisterTool:n=>delete window.siteTools[n]};');
   await page.goto({url:origin+'/?session='+session.id,timeout:30000});

@@ -4,7 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { mediaPreviewPlugin } from './media-preview-source';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { assertWebRenderSupported } from '../src/shared/webRenderSupport';
 import { makeBase, makeLinearMask, makeTransition, type CompositionDocument, type CompositionElement } from '../src/editor/document';
@@ -216,7 +216,7 @@ const server = http.createServer((req, res) => {
   else { res.writeHead(404); res.end(); }
 });
 await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const results: any[] = [];
 const pixels = async (file: string) => {
   const result = await exec(ffmpeg, ['-v', 'error', '-i', file, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { encoding: 'buffer', maxBuffer: W * H * 8, windowsHide: true });

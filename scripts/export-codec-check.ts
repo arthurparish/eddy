@@ -4,7 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { mediaPreviewPlugin } from './media-preview-source';
 import { syntheticDocument } from '../tests/synthetic';
 import { exec } from './video-fixture';
@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
   }
 });
 await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.evaluateOnNewDocument(`

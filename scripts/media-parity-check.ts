@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { mediaPreviewPlugin } from './media-preview-source';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { assertWebRenderSupported } from '../src/shared/webRenderSupport';
 import { makeBase, makeTransition, type CompositionElement, type CompositionDocument } from '../src/editor/document';
@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
   else if (req.url?.endsWith('.png')) { res.setHeader('Content-Type', 'image/png'); res.setHeader('Cache-Control', 'private, no-store'); res.end(req.url === '/large.png' ? largePng : req.url === '/oversized.png' ? Buffer.concat([png, Buffer.alloc(10_000_001)]) : png); }
   else { res.setHeader('Content-Type', 'text/html'); res.end('<html><body style="margin:0"><div id="app"></div><script type="module" src="/bundle.js"></script></body></html>'); }
 });
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });

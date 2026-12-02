@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { svgImportFixtures } from '../tests/svg-import-fixtures';
 import { validateDocument } from '../src/shared/documentValidation';
 import { movePathNode, pathNodes } from '../src/editor/pathGeometry';
@@ -14,7 +14,7 @@ const output=path.resolve(process.argv.find(a=>a.startsWith('--output='))?.slice
 const empty={version:1,id:'compound',name:'Compound',presetName:'',width:320,height:240,frameOriginX:0,frameOriginY:0,fps:30,duration:12,background:'transparent',elements:[]};
 const bundle=await build({stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import {DocumentFrameRenderer} from './src/editor/DocumentRenderer';import {parseSvgGeometry,elementsFromSvg} from './src/editor/svgGeometry';window.svgTest={parseSvgGeometry,elementsFromSvg};const root=createRoot(document.getElementById('preview'));window.load=d=>root.render(<DocumentFrameRenderer composition={d} frame={0} loadAwareImages={false}/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'esm',jsx:'automatic',plugins:[webRendererPlugin],define:{'process.env.NODE_ENV':'"production"'}});
 const server=http.createServer((req,res)=>{if(req.url==='/bundle.js'){res.setHeader('Content-Type','text/javascript');res.end(bundle.outputFiles[0].text);}else{res.setHeader('Content-Type','text/html');res.end('<body style="margin:0;background:transparent"><div id="preview" style="position:relative;width:320px;height:240px"></div><div id="reference" style="position:relative;width:320px;height:240px"></div><script type="module" src="/bundle.js"></script></body>');}});
-const browser=await openBrowser('chrome',{logLevel:'error'}),results:any[]=[],documents:any[]=[];
+const browser=await openEddyBrowser({logLevel:'error'}),results:any[]=[],documents:any[]=[];
 try{
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const page=await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});
   await page.setViewport({width:640,height:480,deviceScaleFactor:1});await page._client().send('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});

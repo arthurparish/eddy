@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { scaleDocument } from '../tests/consolidation-fixtures';
 import { makeTransition } from '../src/editor/document';
 // @ts-expect-error Local Site runtime helper.
@@ -12,7 +12,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 const baseline = process.argv.includes('--baseline');
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-editor-perf-'));
 const runtime = await sitesRuntime(root);
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const requests: { path: string; bytes: number }[] = [];
 let pendingStatus = 0, maxPendingStatus = 0, delayStatus = false;
 const proxy = http.createServer(async (req, res) => {

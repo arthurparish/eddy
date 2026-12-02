@@ -4,7 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { makeBase, type CompositionDocument, type CompositionElement } from '../src/editor/document';
 import { blankDocument } from '../src/shared/compositionSession';
 import { exec } from './video-fixture';
@@ -17,7 +17,7 @@ const output = path.resolve(process.argv.find(arg=>arg.startsWith('--output='))?
 await mkdir(output,{recursive:true});
 const temporary = await mkdtemp(path.join(os.tmpdir(),'eddy-mask-browser-'));
 const runtime = await sitesRuntime(temporary);
-const browser = await openBrowser('chrome',{logLevel:'error'});
+const browser = await openEddyBrowser({logLevel:'error'});
 const authoring = await build({stdin:{contents:"import {buildSource} from './src/sites/buildSource';window.maskTest={buildSource};",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife'});
 const proxy = http.createServer(async(req,res)=>{
   try {

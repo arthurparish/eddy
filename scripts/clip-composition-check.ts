@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { completeWebRendererLayers } from './web-renderer-source';
 import { exec, ffmpeg } from './video-fixture';
 
@@ -17,7 +17,7 @@ for (const result of report.results) assert.equal(result.classification, 'PASS',
 
 const pixels = async (file: string) => (await exec(ffmpeg, ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
   { encoding: 'buffer', maxBuffer: 1_000_000, windowsHide: true })).stdout as Buffer;
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   const client = page._client();

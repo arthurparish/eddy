@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument, sourceForDocument } from '../src/shared/compositionSession';
 import { makeBase, makeTextAnimation, makeTransition, type CompositionElement } from '../src/editor/document';
 import { validateDocument } from '../src/shared/documentValidation';
@@ -27,7 +27,7 @@ const bundle = await build({ stdin: { resolveDir: process.cwd(), loader: 'tsx', 
 ` }, define: { 'process.env.NODE_ENV': '"production"' }, plugins: [webRendererPlugin], jsx: 'automatic', bundle: true, write: false, format: 'iife', globalName: 'alignmentCheck' });
 const server = http.createServer((_request, response) => { response.setHeader('Content-Type', 'text/html'); response.end('<html><body></body></html>'); });
 await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 let cases = 0;
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });

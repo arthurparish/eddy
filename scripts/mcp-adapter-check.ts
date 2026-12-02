@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { makeBase } from '../src/editor/document';
 import { videoFixture, videoDocument, ffmpeg, exec } from './video-fixture';
@@ -13,7 +13,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 
 const root=await mkdtemp(path.join(os.tmpdir(),'eddy-mcp-'));
 let runtime:any;
-const browser=await openBrowser('chrome',{logLevel:'error'});
+const browser=await openEddyBrowser({logLevel:'error'});
 const proxy=http.createServer(async(req,res)=>{
   try {
     const headers=new Headers();for(const [key,value] of Object.entries(req.headers))if(value)headers.set(key,String(value));

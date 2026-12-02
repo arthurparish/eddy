@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir,writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { mediaPreviewPlugin } from './media-preview-source';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeBase,makePerspective,perspectiveFromPlane,type CompositionElement } from '../src/editor/document';
@@ -16,7 +16,7 @@ const h=[1,0,5,0,1,3,.004,0,1],result=await rasterPerspective(source,{x:0,y:0,wi
 let records=[],pixels=[];const Canvas=window.OffscreenCanvas;window.OffscreenCanvas=new Proxy(Canvas,{construct(Target,args){const c=new Target(...args);records.push({width:c.width,height:c.height});return c;}});
 const ImageDataNative=window.ImageData;window.ImageData=new Proxy(ImageDataNative,{construct(Target,args){const data=new Target(...args);pixels.push(data.data.byteLength);return data;}});
 window.render=async(doc,frame)=>{records=[];pixels=[];const start=performance.now();try{await renderStillOnWeb({composition:{id:'resource',component:DocumentRenderer,width:doc.width,height:doc.height,durationInFrames:doc.duration,fps:doc.fps,defaultProps:{composition:doc}},inputProps:{composition:doc},frame});return{ms:performance.now()-start,surfaces:records,imageDataBytes:pixels,portalHosts:document.querySelectorAll('[data-eddy-projective]').length};}catch(error){return{error:String(error),surfaces:records};}};`},bundle:true,write:false,format:'iife',plugins:[mediaPreviewPlugin]});
-const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body style="margin:0"><script>'+bundle.outputFiles[0].text+'</script></body></html>');});await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const browser=await openBrowser('chrome',{logLevel:'error'});
+const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body style="margin:0"><script>'+bundle.outputFiles[0].text+'</script></body></html>');});await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const browser=await openEddyBrowser({logLevel:'error'});
 try {
  const page=await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});await page.goto({url:'http://127.0.0.1:'+(server.address() as {port:number}).port,timeout:30000});
  const reference=await page.evaluate('window.rasterReference()');assert.equal(reference.identityError,0);assert.ok(reference.maxGradientError<=1);assert.equal(reference.holes,0);assert.ok(reference.samples>500);

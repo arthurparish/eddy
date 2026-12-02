@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { speechFixtures } from './speech-fixtures';
 import { transcriptionParameters, transcriptionProperties, speechEngine, transcriptionDescription } from '../src/shared/speechTranscription';
 import { sourceForDocument } from '../src/shared/compositionSession';
@@ -54,7 +54,7 @@ try {
     const response = await fetch(origin + `/api/projects/${session.projectId}/assets`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'video/mp4', 'X-Filename': name + '.mp4' }, body: await readFile(file) });
     assets[name] = await response.json(); assert.ok(response.ok, JSON.stringify(assets[name]));
   }
-  browser = await openBrowser('chrome', { logLevel: 'error', browserExecutable: process.env.EDDY_TEST_BROWSER ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+  browser = await openEddyBrowser({ logLevel: 'error', browserExecutable: process.env.EDDY_TEST_BROWSER ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.evaluateOnNewDocument('window.siteTools={};document.modelContext={registerTool:t=>window.siteTools[t.name]=t,unregisterTool:n=>delete window.siteTools[n]};window.outbound=[];');
   await page.goto({ url: origin + '/?session=' + session.id, timeout: 30000 });

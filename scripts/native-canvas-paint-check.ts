@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { qualifyNativeCanvasPaint } from './native-canvas-paint';
 
 const root = path.resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? '.cache/native-canvas-paint');
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const result = await qualifyNativeCanvasPaint(browser, root);
   assert.ok(result.reproduced || result.controls.every(control => control.maxAlphaError <= 1), 'Unrecognized native paint error; investigate rather than exempt it');

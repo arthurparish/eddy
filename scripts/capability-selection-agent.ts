@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import {spawn,execFileSync} from 'node:child_process';
-import {openBrowser} from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import {audioSpeechCases,scoreAudioSpeechSelection} from './audio-speech-agent-cases';
 import {audioFixtures,fakeSpeechEndpoint,fixtureVoice} from './audio-speech-fixtures';
 import {blankDocument} from '../src/shared/compositionSession';
@@ -73,7 +73,7 @@ try{
   const speechFixture=audioSpeechSuite?await audioFixtures(root):null;
   const speechEndpoint=speechFixture?fakeSpeechEndpoint(speechFixture.mp3):null;
   runtime=await sitesRuntime(path.join(root,'sites'),undefined,{...(audioSpeechSuite?{ELEVENLABS_API_KEY:'synthetic-server-key'}:{}),MCP_AUTH_ISSUER:issuer,MCP_USER_MAP_ISSUER:issuer,MCP_AUTH_JWKS_URL:issuer+'/keys',MCP_AUTH_AUDIENCE:audience,MCP_USER_MAP:JSON.stringify({tester:'mcp-owner'})},{outboundService:async(request:Request)=>{if(speechEndpoint&&new URL(request.url).origin==='https://api.elevenlabs.io')return speechEndpoint(request);assert.equal(new URL(request.url).origin,issuer);return Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'test',alg:'RS256',use:'sig'}]});}});
-  browser=await openBrowser('chrome',{logLevel:'error',...(mediaSuite?{browserExecutable:process.env.EDDY_TEST_BROWSER??'C:/Program Files/Google/Chrome/Application/chrome.exe'}:{})});
+  browser=await openEddyBrowser({logLevel:'error',...(mediaSuite?{browserExecutable:process.env.EDDY_TEST_BROWSER??'C:/Program Files/Google/Chrome/Application/chrome.exe'}:{})});
 
   // Optional external photograph is retained as uploaded pixels; the default checked-in asset is synthetic.
   const photoFile=path.resolve(process.argv.find(arg=>arg.startsWith('--photo='))?.slice(8)??'benchmarks/briefs/archive-study.png'),photo=await readFile(photoFile),video=await readFile(await videoFixture(root));

@@ -3,7 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {openBrowser} from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import {mediaPreviewPlugin} from './media-preview-source';
 import {blankDocument} from '../src/shared/compositionSession';
 import {makeBase,makeRadialMask,makeTransition,type CompositionDocument} from '../src/editor/document';
@@ -13,7 +13,7 @@ const bundle=await build({stdin:{contents:`import React from 'react';import {ren
 let bitmaps=[];const original=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(...args){bitmaps.push({width:this.width,height:this.height});return original.apply(this,args)};
 window.still=async(doc,frame)=>{bitmaps=[];const start=performance.now();try{const result=await renderStillOnWeb({composition:{id:'resource',component:DocumentRenderer,width:doc.width,height:doc.height,fps:30,durationInFrames:60,defaultProps:{composition:doc}},inputProps:{composition:doc},frame});return {ms:performance.now()-start,bitmaps,tiles:result.internalState.getPrecomposedTiles()};}catch(error){return {error:String(error),bitmaps};}};
 window.timings=()=>{const result=[];for(const [width,height] of [[200,140],[640,360],[1280,720]]){const t=performance.now(),length=radialMaskImage(makeRadialMask(width,height),width,height).length;result.push({width,height,ms:performance.now()-t,pngUrlCharacters:length});}bitmaps=[];return result;};`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',plugins:[mediaPreviewPlugin]});
-const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html');res.end('<html><body><script>'+bundle.outputFiles[0].text+'</script></body></html>')});await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const browser=await openBrowser('chrome',{logLevel:'error'});
+const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html');res.end('<html><body><script>'+bundle.outputFiles[0].text+'</script></body></html>')});await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const browser=await openEddyBrowser({logLevel:'error'});
 try{const page=await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});await page.goto({url:'http://127.0.0.1:'+(server.address() as {port:number}).port,timeout:30000});
 const oversized={...doc,elements:[{...doc.elements[0],tracks:[],base:makeBase({width:4097,height:100})}]};const dimension=await page.evaluate('window.still('+JSON.stringify(oversized)+',0)');assert.match(dimension.error,/4096/);assert.equal(dimension.bitmaps.length,0);
 const overloaded={...doc,elements:[0,1].map(i=>({...doc.elements[0],id:String(i),tracks:[],base:makeBase({width:4096,height:4096})}))};const allocation=await page.evaluate('window.still('+JSON.stringify(overloaded)+',0)');assert.match(allocation.error,/256 MiB/);assert.equal(allocation.bitmaps.length,0);

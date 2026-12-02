@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import sharp from 'sharp';
 import { scaleDocument } from '../tests/consolidation-fixtures';
 import { makeBase, makeTransition, curveProgress } from '../src/editor/document';
@@ -24,7 +24,7 @@ assert.equal(timelineVisibleRange(document,document.elements[2]),null);
 assert.equal(timelineVisibleRange({...document,elements:document.elements.map(e=>e.id==='group'?{...e,visible:false}:e)},document.elements[1]),null);
 assert.ok(!layerRows(document,new Set(['group'])).some(row=>row.element.id==='pointer'));
 assert.ok(Math.abs(curveProgress(0.5,[0.42,0,1,1])-0.315)<0.001);
-const root=await mkdtemp(path.join(os.tmpdir(),'eddy-timeline-')), runtime=await sitesRuntime(root), browser=await openBrowser('chrome',{logLevel:'error'});
+const root=await mkdtemp(path.join(os.tmpdir(),'eddy-timeline-')), runtime=await sitesRuntime(root), browser=await openEddyBrowser({logLevel:'error'});
 const proxy=http.createServer(async(req,res)=>{
   try {
     const headers=new Headers(); for(const [key,value] of Object.entries(req.headers)) if(value) headers.set(key,String(value)); headers.set('oai-authenticated-user-email','browser-check@example.test');

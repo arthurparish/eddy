@@ -3,14 +3,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { syntheticDocument } from '../tests/synthetic';
 // @ts-expect-error Disposable local Site runtime.
 import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-create-retry-'));
 const runtime = await sitesRuntime(root);
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const requestId = 'integration-hydration-retry';
 const handoffs: any[] = [];
 let failHydration = false, injected = false;

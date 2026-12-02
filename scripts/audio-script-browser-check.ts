@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { audioFixtures, fakeSpeechEndpoint } from './audio-speech-fixtures';
 import { blankDocument } from '../src/shared/compositionSession';
 // @ts-expect-error Disposable local runtime.
@@ -14,7 +14,7 @@ const root=await mkdtemp(path.join(os.tmpdir(),'eddy-audio-browser-')),fixture=a
 let mode='',generations=0;
 const endpoint=fakeSpeechEndpoint(fixture.mp3,()=>mode,()=>generations++);
 const runtime=await sitesRuntime(root,undefined,{ELEVENLABS_API_KEY:'synthetic-server-key'},{outboundService:async(request:Request)=>{if(mode==='voice-error' && new URL(request.url).pathname==='/v1/voices')return Response.json({detail:'fixture provider unavailable'},{status:503});if(mode==='delay' && new URL(request.url).pathname.includes('text-to-speech'))await new Promise(resolve=>setTimeout(resolve,1500));return endpoint(request);}});
-const browser=await openBrowser('chrome',{logLevel:'error'});
+const browser=await openEddyBrowser({logLevel:'error'});
 const checks:string[]=[];
 const proxy=http.createServer(async(req,res)=>{try{
   const headers=new Headers();for(const [key,value] of Object.entries(req.headers))if(value)headers.set(key,String(value));headers.set('oai-authenticated-user-email','browser-check@example.test');
