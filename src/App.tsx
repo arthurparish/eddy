@@ -1,4 +1,4 @@
-import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MutableRefObject, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
+import { lazy, Profiler, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MutableRefObject, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { Player } from '@remotion/player';
 import type { PlayerRef } from '@remotion/player';
 import { AnimationBar, AnimationSpeedEditor, EasingPreset, TimelineMagnifier, animationLabel, type AnimationHandlers, type AnimationSpeedHandle, type TimelineMagnifierHandle } from './editor/TimelineAnimation';
@@ -19,7 +19,6 @@ import { FocusedPolygonEditor } from './editor/FocusedPolygonEditor';
 import { FocusedMaskEditor } from './editor/FocusedMaskEditor';
 import { SvgImportDialog } from './editor/SvgImportDialog';
 import { elementsFromSvg, replacePolygonFromSvg } from './editor/svgGeometry';
-import { ScriptPanel } from './sites/ScriptPanel';
 import { makeAudioAppearance } from './editor/document';
 import { mediaKind, replaceElementMedia, type EditorMediaContext } from './editor/mediaActions';
 import { clipAudio, detachVideoAudio, editMediaClip, enableCompositionAudio, isMediaClip, rippleReplacement, splitMediaClip, withClipAudio } from './editor/mediaClips';
@@ -124,6 +123,7 @@ import { Popover } from './editor/Popover';
 import { EditorDialog } from './editor/EditorDialog';
 import { AppMenu, followLink } from './editor/AppMenu';
 import { ColourField, ImageElementPreview, ImageSourceField, NumberField, ShapeElementPreview, TextContentField } from './editor/InspectorFields';
+const ScriptPanel = lazy(() => import('./sites/ScriptPanel').then(module => ({ default: module.ScriptPanel })));
 
 export type { EditorPreviewHandle, ServerWorkspace } from './editor/editorTypes';
 
@@ -206,6 +206,8 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const [rightPane, setRightPane] = useState<'inspector' | 'layers'>('inspector');
   // Dialogs that replaced the left rail's panes. Their content stays mounted while closed.
   const [dialog, setDialog] = useState<'versions' | 'media' | 'audio' | null>(null);
+  // Audio & speech loads on first open and then stays mounted, as the Script pane did.
+  const [audioLoaded, setAudioLoaded] = useState(false);
   const [canvasZoom, setCanvasZoom] = useState('fit');
   const [reframeMode, setReframeMode] = useState(false);
   const [centreWorking, setCentreWorking] = useState(false);
@@ -453,7 +455,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     endContinuous(`polygon:${selectedElement.id}:points`); changePolygonPoints(points); setSelectedPolygonPoint(next); endContinuous(`polygon:${selectedElement.id}:points`);
   };
   const openDialog = (kind: 'versions' | 'media' | 'audio') => {
-    setDialog(kind); server.onPaneChange(kind === 'versions' ? 'history' : kind === 'audio' ? 'script' : 'media'); if (kind === 'versions') server.onShowHistory();
+    setDialog(kind); if (kind === 'audio') setAudioLoaded(true); server.onPaneChange(kind === 'versions' ? 'history' : kind === 'audio' ? 'script' : 'media'); if (kind === 'versions') server.onShowHistory();
   };
   const closeDialog = () => { setDialog(null); server.onPaneChange('project'); };
   const saveVersion = () => { void server.onCreateCheckpoint?.().then(() => { setProjectDataNotice({ tone: 'success', message: 'History checkpoint ready.' }); openDialog('versions'); }).catch(error => setProjectDataNotice({ tone: 'error', message: String(error) })); };
@@ -1653,7 +1655,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
               onReplacementPreview:ids=>setReplacementPreviewIds(previous=>previous.join('|')===ids.join('|')?previous:ids),
               onSelectElement:id=>{setSelectedIds([id]);setRightPane('inspector');},
             }) : server.mediaPanel}</EditorDialog>
-          <EditorDialog open={dialog === 'audio'} title="Audio & speech" onClose={closeDialog} className="editor-audio-dialog"><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={dialog === 'audio'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></EditorDialog>
+          <EditorDialog open={dialog === 'audio'} title="Audio & speech" onClose={closeDialog} className="editor-audio-dialog">{audioLoaded && <Suspense fallback={null}><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={dialog === 'audio'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></Suspense>}</EditorDialog>
           {projectDataNotice && <p className={`project-data-notice editor-notice is-${projectDataNotice.tone}`} role={projectDataNotice.tone === 'error' ? 'alert' : 'status'}>{projectDataNotice.message}<button type="button" aria-label="Dismiss" onClick={() => setProjectDataNotice(null)}>✕</button></p>}
           {saveConflict && <div className="project-confirm-backdrop">
             <section className="project-confirm-dialog" role="dialog" aria-modal="true">

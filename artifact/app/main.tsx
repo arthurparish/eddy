@@ -2,7 +2,7 @@ import '../../src/styles.css';
 import '../../src/sites/sites.css';
 import '../../src/editor/editorShell.css';
 import './app.css';
-import { StrictMode, useEffect, useState, type ReactNode } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import sqlWasm from 'virtual:eddy-sql-wasm';
@@ -19,13 +19,14 @@ import './handoff';
 import { diagnostics, executorState, watchPage } from './diagnostics';
 import { installBackground, steadyInterval } from './background';
 import { SitesWorkspace } from '../../src/sites/SitesWorkspace';
-import { Comparisons } from '../../src/sites/Comparisons';
 import { ComparisonExecutor } from '../../src/sites/ComparisonExecutor';
 import { DetachedPreview } from '../../src/editor/DetachedPreview';
 import { renderMp4 } from '../../src/sites/renderMp4';
 import { packAssets, unpackAssets } from '../../src/editor/portableAssets';
 import { documentAssets } from '../../src/shared/documentAssets';
 import { validateDocument } from '../../src/shared/documentValidation';
+// Comparisons loads only when its page is opened.
+const Comparisons = lazy(() => import('../../src/sites/Comparisons').then(module => ({ default: module.Comparisons })));
 
 const host = document.getElementById('root')!;
 const status = (message: string) => { const line = document.getElementById('eddy-boot'); if (line) line.textContent = message; };
@@ -169,7 +170,7 @@ async function boot() {
   const render = () => {
     const comparisons = new URLSearchParams(nav.search).has('comparisons'); mount++;
     const takeOver = claimed ? null : () => { void persistence.takeOver(); };
-    root.render(<><Screen key={mount}>{comparisons ? <Comparisons /> : <SitesWorkspace />}</Screen><BackgroundExecutors /><StatusBar canClaude={Boolean(sample)} takeOver={takeOver} /></>);
+    root.render(<><Screen key={mount}>{comparisons ? <Suspense fallback={null}><Comparisons /></Suspense> : <SitesWorkspace />}</Screen><BackgroundExecutors /><StatusBar canClaude={Boolean(sample)} takeOver={takeOver} /></>);
   };
   onNavigate(render); render();
 }

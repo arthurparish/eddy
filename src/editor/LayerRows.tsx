@@ -107,7 +107,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
           />
           {timelineSearch && <output aria-live="polite">{timelineMatches.length}</output>}
         </label>
-        
+
         <ActionMenu label="Insert" disabled={serverReadOnly} items={[
           {label:'Text',onSelect:()=>addElement('text')},{label:'Shape',onSelect:()=>addElement('shape')},{label:'Polygon',onSelect:()=>addElement('polygon')},{label:'Filled path',onSelect:()=>addElement('filled-path')},{label:'SVG…',onSelect:()=>setSvgInput({})},
           {label:'Image',onSelect:()=>addElement('image'),divider:true},{label:'Video',onSelect:()=>addElement('video')},{label:'Motion path',onSelect:()=>addElement('path'),divider:true},

@@ -61,7 +61,7 @@ try {
     step('cancels a running MP4 export');
   }
   await page.evaluate(`window.__shown = true; document.dispatchEvent(new Event('visibilitychange'))`);
-  await bridge('open', { arguments: { projectId } }); await wait(page, 'document.body.innerText.includes("Export MP4")', 'editor'); await shot(page, 'editor'); step('opens the editor');
+  await bridge('open', { arguments: { projectId } }); await wait(page, '!!document.querySelector(".editor-workspace .stage-viewport")', 'editor'); await shot(page, 'editor'); step('opens the editor');
   // Media through the real upload route, then through an element.
   const media = await page.evaluate(`(async () => { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0,0,8,8); const b = await new Promise(r => c.toBlob(r)); const r = await fetch('/api/projects/${projectId}/assets', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Filename': 'x.png' }, body: b }); const a = await r.json(); const i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = a.url; }); return JSON.stringify({ status: r.status, url: a.url, width: i.naturalWidth, src: i.src.slice(0, 5) }); })()`);
   assert.deepEqual({ ...JSON.parse(media), url: 0 }, { status: 201, url: 0, width: 8, src: 'blob:' }); step('uploads and displays media');

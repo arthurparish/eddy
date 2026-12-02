@@ -1,6 +1,6 @@
 import { confirmAction } from '../shared/confirmAction';
-import { useEffect, useRef, useState } from 'react';
-import { App, type EditorPreviewHandle, type ServerWorkspace } from '../App';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { EditorPreviewHandle, ServerWorkspace } from '../App';
 import { flushSync } from 'react-dom';
 import { ActionMenu } from '../editor/ActionMenu';
 import type { CompositionDocument } from '../editor/document';
@@ -16,6 +16,8 @@ import { ExportButton } from './ExportButton';
 import { ProjectThumbnail } from './ProjectThumbnail';
 import { documentAssets } from '../shared/documentAssets';
 import { ProjectMedia } from './ProjectMedia';
+// The editor loads when a project opens, so the Projects page paints without it.
+const App = lazy(() => import('../App').then(module => ({ default: module.App })));
 
 type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null };
 type ProjectPage = { items: Project[]; nextCursor: string | null };
@@ -301,7 +303,7 @@ export function SitesWorkspace() {
         </section>
       </main>
     </div>}
-    {workspace && visible && <App key={workspace.document.id} viewKey={visible.key} previewHandle={previewHandle} workspaceId={workspace.document.id} activity={<>
+    {workspace && visible && <Suspense fallback={<main className="sites-editor editor-shell" aria-busy="true" />}><App key={workspace.document.id} viewKey={visible.key} previewHandle={previewHandle} workspaceId={workspace.document.id} activity={<>
       {runId && <CompositionWorkspace key={runId} id={runId} copyResult={requestCopy?.id === runId ? requestCopy.copied ? 'copied' : 'blocked' : undefined} onDirtyChange={setSourceDirty} onInspectBuild={inspectBuild} onBuildChange={build => followBuild(runId, build)} onSessionChange={session => reconcileRef.current(session)} />}
       {!workspace.currentRunId && <form className="sites-revision-form" onSubmit={event => {
         event.preventDefault(); if (busy || !mayChangeView || !viewingCurrentWorking || !revisionBrief.trim()) return;
@@ -345,7 +347,7 @@ export function SitesWorkspace() {
         setVisible(current => current?.kind === 'working' && current.value.document.id === document.id ? { ...current, value: update(current.value) } : current);
       },
       onExit: exit,
-    }} />}
+    }} /></Suspense>}
     {dialog && <section className="sites-dialog-backdrop"><div role="dialog" aria-modal="true" aria-labelledby="sites-dialog-title" className="sites-dialog sites-small-dialog">
       <h2 id="sites-dialog-title">New project</h2>
       <form onSubmit={event => {
