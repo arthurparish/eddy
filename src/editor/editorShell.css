@@ -72,8 +72,15 @@
 .sites-editor .editor-ask-dock .sites-revision-form h2 { margin: 0; font-size: 13px; }
 .sites-editor .editor-ask-dock .sites-revision-form textarea { min-height: 0; height: 56px; resize: none; }
 
-.sites-editor.is-wide .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(180px, 46.75dvh, 442px); grid-template-areas: "stage inspector" "timeline dock"; }
+/* The canvas gets every pixel the rest doesn't need: layer rows take 30% of the workspace by default (resizable, 120 px –
+   65%), the selection panel runs the full height of its column, and the agent ask bar is one row under it. */
+.sites-editor.is-wide .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(120px, var(--timeline-height, 30%), 65%) auto; grid-template-areas: "stage inspector" "timeline inspector" "timeline dock"; }
 .sites-editor.is-wide .editor-workspace > .inspector-panel { border-left: 1px solid #262c35; }
+/* An open curve or audio magnifier needs room for its graph, so the layer area grows to at least 330 px while it shows. */
+.sites-editor.is-wide .editor-workspace:has(.timeline-magnifier) { grid-template-rows: minmax(0, 1fr) clamp(330px, var(--timeline-height, 30%), 65%) auto; }
+/* The layer rows span the ask bar's auto-height row; size containment keeps their content (hundreds of rows) from
+   growing that row, so they scroll inside their share instead of taking the canvas's height. */
+.sites-editor.is-wide .editor-workspace > .timeline-panel { contain: size; }
 .editor-shell.is-wide .editor-ask-dock { border-left: 1px solid #262c35; }
 
 .editor-shell.is-narrow .editor-wide-only, .editor-shell.is-narrow .editor-brand { display: none !important; }
@@ -87,11 +94,8 @@
 .editor-shell.is-narrow .editor-tabs { display: flex; gap: 6px; padding: 6px 9px; border-top: 1px solid #262c35; background: #101318; }
 .sites-editor.is-narrow .editor-tabs button { flex: 1; min-height: 28px; border: 1px solid #262c35; border-radius: 6px; background: transparent; color: #8f97a3; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
 .sites-editor.is-narrow .editor-tabs button[aria-selected="true"] { border-color: #5ee3d3; background: rgba(94,227,211,.12); color: #eceef1; }
-.editor-shell.is-narrow .editor-ask-dock { max-height: 160px; }
+.editor-shell .editor-ask-dock { max-height: 160px; }
 
-.sites-editor.is-compact .editor-workspace .transport { grid-template-columns: 44px 54px minmax(0, 1fr) 84px 52px; gap: 4px; padding: 6px; }
-.sites-editor.is-compact .editor-workspace .transport-frame-control, .sites-editor.is-compact .editor-workspace .transport-connection { display: none; }
-.sites-editor.is-compact .editor-workspace .transport-scrubber { grid-column: 1 / -1; grid-row: 1; }
 
 /* The 284 px selection panel: curve-editor headings shorten their title before their readouts. */
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-heading { gap: 4px; }
@@ -150,12 +154,13 @@ fieldset:disabled .number-field-label { cursor: default; }
 /* The summary's own header names the selection, so the panel's title row is not drawn (it stays for assistive tech). */
 .sites-editor .editor-workspace > .inspector-panel > .inspector-heading { display: none; }
 .summary-text { grid-template-columns: minmax(0, 1fr) 104px; }
-/* Below 860 px the agent dock is one row (request box and its button) so the Selection tab keeps its height. */
-.editor-shell.is-narrow .editor-ask-dock .sites-revision-form { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 6px 9px; }
-.editor-shell.is-narrow .editor-ask-dock .sites-revision-form header, .editor-shell.is-narrow .editor-ask-dock .sites-revision-form .agent-panel-hint { display: none; }
-.editor-shell.is-narrow .editor-ask-dock .sites-revision-form label { display: block; font-size: 0; }
-.sites-editor.is-narrow .editor-ask-dock .sites-revision-form textarea { height: 34px; min-height: 34px; font-size: 13px; padding: 7px 9px; }
-.sites-editor.is-narrow .editor-ask-dock .sites-revision-form button { min-height: 34px; padding-inline: 10px; font-size: 12px; }
+/* The agent dock is one row (request box and its button) at every width, so it never takes height from the canvas or
+   the Selection tab. The hint stays available as the box's title. */
+.editor-shell .editor-ask-dock .sites-revision-form { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 6px 9px; }
+.editor-shell .editor-ask-dock .sites-revision-form header, .editor-shell .editor-ask-dock .sites-revision-form .agent-panel-hint { display: none; }
+.editor-shell .editor-ask-dock .sites-revision-form label { display: block; font-size: 0; }
+.sites-editor .editor-ask-dock .sites-revision-form textarea { height: 34px; min-height: 34px; font-size: 13px; padding: 7px 9px; }
+.sites-editor .editor-ask-dock .sites-revision-form button { min-height: 34px; padding-inline: 10px; font-size: 12px; }
 
 /* Layer rows: solid active-range bars with ◆—◆ transition marks, timing on hover or drag, half-second ruler ticks, a
    playhead handle to drag, and flash/lock shown on hover or for the selected row. Nothing on the timeline selects text. */
@@ -181,3 +186,44 @@ fieldset:disabled .number-field-label { cursor: default; }
 
 .sites-editor .selection-summary .number-field:focus-within { border-color: var(--field-focus); box-shadow: 0 0 0 1px var(--field-focus); }
 .sites-editor .selection-summary .number-field > div input:focus-visible { outline: 0; box-shadow: none; }
+
+/* Canvas: a thin margin inside the stage, so the composition fits as large as the stage allows. */
+.sites-editor .editor-workspace .stage-viewport { padding: 8px; }
+
+/* Transport: one 40 px row of play, scrubber, time and frame; Restart and Speed behind ⋯, opening upward. */
+.sites-editor .editor-workspace .transport { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 8px; }
+.sites-editor .editor-workspace .transport > .play-button { flex: none; width: 52px; height: 28px; }
+.sites-editor .editor-workspace .transport-scrubber { flex: 1 1 auto; min-width: 40px; margin: 0; accent-color: #5ee3d3; }
+.sites-editor .editor-workspace .transport .transport-number-control { flex: none; height: 28px; border-color: transparent; }
+.sites-editor .editor-workspace .transport .transport-number-control:focus-within { border-color: #343b46; }
+.sites-editor .editor-workspace .transport .transport-number-control > span { display: none; }
+.sites-editor .editor-workspace .transport .transport-time-control { width: 112px; grid-template-columns: 46px auto; }
+.sites-editor .editor-workspace .transport .transport-time-control input { text-align: right; font-variant-numeric: tabular-nums; }
+.sites-editor .editor-workspace .transport .transport-time-control i { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sites-editor .editor-workspace .transport .transport-frame-control { width: 64px; grid-template-columns: auto minmax(0, 1fr); }
+.sites-editor .editor-workspace .transport .transport-frame-control::before { content: 'f'; color: #5f6672; font-size: 12px; }
+.sites-editor .editor-workspace .transport .transport-frame-control input { font-variant-numeric: tabular-nums; }
+.sites-editor .transport-more { flex: none; }
+.sites-editor .transport-more > button { min-width: 30px; min-height: 28px; padding: 2px 8px; }
+.sites-editor .transport-more-panel { top: auto; bottom: calc(100% + 6px); width: 200px; display: grid; gap: 6px; padding: 8px; }
+.sites-editor .transport-more-panel[hidden] { display: none; }
+.sites-editor .transport-more-panel > button { height: 30px; text-align: left; }
+.sites-editor .transport-more-panel .preview-rate-control { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 1px solid #262c35; border-radius: 6px; }
+.sites-editor .transport-more-panel .preview-rate-control > span { color: #8f97a3; font-size: 12px; }
+.sites-editor .editor-workspace .transport > .transport-connection { flex: none; }
+.sites-editor.is-compact .editor-workspace .transport { flex-wrap: wrap; height: auto; padding: 6px; row-gap: 4px; }
+.sites-editor.is-compact .editor-workspace .transport-scrubber { flex-basis: 100%; order: -1; }
+.sites-editor.is-compact .editor-workspace .transport .transport-frame-control { display: grid; }
+.sites-editor.is-compact .editor-workspace .transport .transport-time-control { margin-right: auto; }
+
+/* Layers header: one 38 px row; the resize handle sits on the panel's top edge (full-window layout only). */
+.sites-editor .editor-workspace .timeline-panel { position: relative; }
+.sites-editor .editor-workspace .timeline-head { height: 38px; min-height: 38px; flex-basis: 38px; padding-block: 4px; }
+.sites-editor .editor-workspace .timeline-head b { text-transform: none; }
+.timeline-resize { position: absolute; z-index: 6; top: -4px; left: 0; right: 0; height: 8px; cursor: row-resize; touch-action: none; }
+.timeline-resize:hover, .timeline-resize:focus-visible { background: linear-gradient(transparent 3px, #5ee3d3 3px, #5ee3d3 5px, transparent 5px); outline: 0; }
+.editor-shell.is-narrow .timeline-resize { display: none; }
+/* The ask bar's button reads "Copy request" on screen; its full name stays for assistive tech and the checks. */
+.sites-editor .editor-ask-dock .sites-revision-form button.agent-panel-primary { width: auto; font-size: 0; white-space: nowrap; }
+.sites-editor .editor-ask-dock .sites-revision-form button.agent-panel-primary::before { content: 'Copy request'; font-size: 12px; }
+.sites-editor .editor-ask-dock .sites-revision-form textarea { white-space: nowrap; overflow: hidden; line-height: 18px; padding-block: 7px; }

@@ -1,6 +1,7 @@
 import type * as React from 'react';
 import { NumericInput } from './NumericInput';
 import { MenuSelect } from './MenuSelect';
+import { Popover } from './Popover';
 import type { MutableRefObject } from 'react';
 import type { CompositionDocument } from './document';
 
@@ -24,16 +25,16 @@ export type TransportProps = {
   previewPlaybackRate: PreviewPlaybackRate;
   setPreviewPlaybackRate: React.Dispatch<React.SetStateAction<PreviewPlaybackRate>>;
   detached: boolean;
+  // Detach and dock live in the ☰ menu; kept here so callers need not change.
   closeDetachedPreview: () => void;
   detachPreview: () => void;
 };
 
-export const Transport = ({ playing, pausePlayback, startPlayback, seek, transportFrameRef, composition, frame, transportTimeRef, transportScrubberRef, beginScrubberDrag, scrubberDraggingRef, previewScrubberFrame, finishScrubberDrag, previewPlaybackRate, setPreviewPlaybackRate, detached, closeDetachedPreview, detachPreview }: TransportProps) => (
+// One row under the canvas: play, scrub, time and frame. Restart and speed sit behind ⋯ (Detach preview is in ☰) (kept mounted, so the
+// editor's direct DOM updates and keyboard focus still reach them).
+export const Transport = ({ playing, pausePlayback, startPlayback, seek, transportFrameRef, composition, frame, transportTimeRef, transportScrubberRef, beginScrubberDrag, scrubberDraggingRef, previewScrubberFrame, finishScrubberDrag, previewPlaybackRate, setPreviewPlaybackRate, detached }: TransportProps) => (
   <div className="transport">
     <button className="play-button" aria-label={playing ? 'Pause preview' : 'Play preview'} onClick={() => playing ? pausePlayback() : startPlayback()}>{playing ? 'Pause' : 'Play'}</button>
-    <button className="transport-restart" onClick={() => seek(0)}>Restart</button>
-    <label className="transport-number-control transport-frame-control"><span>Frame</span><NumericInput ref={transportFrameRef} aria-label="Current frame" min="0" max={composition.duration - 1} value={frame} onFocus={pausePlayback} onCommit={seek} /></label>
-    <label className="transport-number-control transport-time-control"><span>Time</span><NumericInput ref={transportTimeRef} aria-label="Current time" min="0" max={composition.duration / composition.fps} step="0.01" value={(frame / composition.fps).toFixed(2)} onFocus={pausePlayback} onCommit={value => seek(value * composition.fps)} /><i>s</i></label>
     <input
       ref={transportScrubberRef}
       className="transport-scrubber"
@@ -52,8 +53,12 @@ export const Transport = ({ playing, pausePlayback, startPlayback, seek, transpo
       onPointerCancel={(event) => finishScrubberDrag(Number(event.currentTarget.value))}
       onBlur={(event) => finishScrubberDrag(Number(event.currentTarget.value))}
     />
-    <label className="preview-rate-control"><span>Speed</span><MenuSelect aria-label="Preview speed" value={previewPlaybackRate} onChange={(event) => setPreviewPlaybackRate(Number(event.target.value) as PreviewPlaybackRate)}>{PREVIEW_PLAYBACK_RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}</MenuSelect></label>
-    <button className="transport-dock" onClick={detached ? closeDetachedPreview : detachPreview}>{detached ? 'Dock' : 'Detach'}</button>
-    <b className={`transport-connection${detached ? ' is-connected' : ''}`}>{detached ? 'Connected' : 'Docked'}</b>
+    <label className="transport-number-control transport-time-control"><span>Time</span><NumericInput ref={transportTimeRef} aria-label="Current time" min="0" max={composition.duration / composition.fps} step="0.01" value={(frame / composition.fps).toFixed(2)} onFocus={pausePlayback} onCommit={value => seek(value * composition.fps)} /><i>/ {(composition.duration / composition.fps).toFixed(2)} s</i></label>
+    <label className="transport-number-control transport-frame-control"><span>Frame</span><NumericInput ref={transportFrameRef} aria-label="Current frame" min="0" max={composition.duration - 1} value={frame} onFocus={pausePlayback} onCommit={seek} /></label>
+    <Popover label="⋯" accessibleLabel="Playback options" className="transport-more" panelClassName="transport-more-panel">
+      <button className="transport-restart" onClick={() => seek(0)}>Restart</button>
+      <label className="preview-rate-control"><span>Speed</span><MenuSelect aria-label="Preview speed" value={previewPlaybackRate} onChange={(event) => setPreviewPlaybackRate(Number(event.target.value) as PreviewPlaybackRate)}>{PREVIEW_PLAYBACK_RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}</MenuSelect></label>
+    </Popover>
+    {detached && <b className="transport-connection is-connected">Detached</b>}
   </div>
 );

@@ -32,7 +32,8 @@ const proxy = http.createServer(async (req, res) => {
     }
     if (holdBuild && req.url?.endsWith('/build/' + selectedBuild)) {
       buildRequested = true;
-      await new Promise<void>(resolve => { const timeout = setTimeout(resolve, 15000); releaseBuild = () => { clearTimeout(timeout); resolve(); }; });
+      // The page may still be loading the same build when the hold starts, so every held request is released together.
+      await new Promise<void>(resolve => { const timeout = setTimeout(resolve, 15000); const previous = releaseBuild; releaseBuild = () => { previous?.(); clearTimeout(timeout); resolve(); }; });
     }
     res.writeHead(result.status, Object.fromEntries(result.headers)); res.end(Buffer.from(await result.arrayBuffer()));
   } catch (error) { console.error(error); if (!res.headersSent) res.writeHead(500); res.end(String(error)); }
