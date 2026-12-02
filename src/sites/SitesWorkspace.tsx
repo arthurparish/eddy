@@ -303,7 +303,7 @@ export function SitesWorkspace() {
         </section>
       </main>
     </div>}
-    {workspace && visible && <Suspense fallback={<main className="sites-editor editor-shell" aria-busy="true" />}><App key={workspace.document.id} viewKey={visible.key} previewHandle={previewHandle} workspaceId={workspace.document.id} activity={<>
+    {workspace && visible && <Suspense fallback={<main className="editor-loading" aria-busy="true" />}><App key={workspace.document.id} viewKey={visible.key} previewHandle={previewHandle} workspaceId={workspace.document.id} activity={<>
       {runId && <CompositionWorkspace key={runId} id={runId} copyResult={requestCopy?.id === runId ? requestCopy.copied ? 'copied' : 'blocked' : undefined} onDirtyChange={setSourceDirty} onInspectBuild={inspectBuild} onBuildChange={build => followBuild(runId, build)} onSessionChange={session => reconcileRef.current(session)} />}
       {!workspace.currentRunId && <form className="sites-revision-form" onSubmit={event => {
         event.preventDefault(); if (busy || !mayChangeView || !viewingCurrentWorking || !revisionBrief.trim()) return;

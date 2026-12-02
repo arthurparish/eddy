@@ -16,3 +16,6 @@ coverage/
 exports/
 *.log
 dist-artifact/
+
+# Output some browser checks write to a hard-coded Windows path when run on Linux.
+/C:/

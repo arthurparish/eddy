@@ -102,3 +102,4 @@
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-heading { gap: 4px; }
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-heading h3 { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-readouts { flex-shrink: 0; gap: 4px; }
+.editor-loading { height: 100dvh; background: #0b0d10; }
