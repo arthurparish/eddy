@@ -54,7 +54,8 @@ try {
     await target._client().send('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code:key,modifiers,windowsVirtualKeyCode:({Enter:13,Escape:27,Backspace:8,a:65,z:90} as Record<string,number>)[key]});
     await target._client().send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,modifiers});
   };
-  const focus = async (label:string,target=page) => {await target.evaluate(`document.querySelector('[aria-label=${JSON.stringify(label)}]').focus()`);await key('a',2,target);};
+  // Opens the field's section (fields beyond the fixed selection sections sit under More…) before focusing it.
+  const focus = async (label:string,target=page) => {await target.evaluate(`(e=>{for(let d=e.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;e.focus()})(document.querySelector('[aria-label=${JSON.stringify(label)}]'))`);await key('a',2,target);};
   const type = async (label:string,text:string,finish='Enter',target=page) => {await focus(label,target);if(!text)await key('Backspace',0,target);for(const character of text)await target._client().send('Input.insertText',{text:character});if(finish)await key(finish,0,target);};
   const undo = async () => {await page.evaluate('document.activeElement?.blur()');await key('z',2);};
   const ready = "!document.querySelector('.stage-viewport [data-media-error]')&&!!document.querySelector('.stage-viewport canvas[data-projective-ready=\"true\"]')";

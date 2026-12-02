@@ -134,7 +134,7 @@ fieldset:disabled .number-field-label { cursor: default; }
 .inspector-more > summary { padding: 10px 12px; color: #8f97a3; font-weight: 600; cursor: pointer; }
 .inspector-more[open] > summary { border-bottom: 1px solid #262c35; }
 /* Compact fields in the summary: label inside the box, one 28 px row each, so every field keeps its place. */
-.sites-editor .selection-summary .number-field { display: flex; flex-direction: row; align-items: center; gap: 0; height: 28px; min-width: 0; border: 1px solid #262c35; border-radius: 6px; background: #101318; overflow: hidden; }
+.sites-editor .selection-summary .number-field { display: flex; flex-direction: row; align-items: center; gap: 0; height: 28px; min-width: 0; border: 1px solid #262c35; border-radius: var(--field-radius, 4px); background: #101318; overflow: hidden; }
 .sites-editor .selection-summary .number-field > span { flex: none; display: flex; flex-direction: row; justify-content: flex-start; min-height: 0; align-items: center; height: 100%; margin: 0; padding: 0 5px 0 8px; color: #8f97a3; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .sites-editor .selection-summary .number-field > span em { display: none; }
 .sites-editor .selection-summary .number-field > div { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
@@ -148,7 +148,7 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .selection-summary .summary-text .number-field { align-self: end; }
 .selection-summary { gap: 6px; }
 /* The summary's own header names the selection, so the panel's title row is not drawn (it stays for assistive tech). */
-.sites-editor .editor-workspace > .inspector-panel > .inspector-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sites-editor .editor-workspace > .inspector-panel > .inspector-heading { display: none; }
 .summary-text { grid-template-columns: minmax(0, 1fr) 104px; }
 /* Below 860 px the agent dock is one row (request box and its button) so the Selection tab keeps its height. */
 .editor-shell.is-narrow .editor-ask-dock .sites-revision-form { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 6px 9px; }
@@ -172,11 +172,12 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .timeline-visibility-fill.is-draggable::before { left: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable::after { right: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable:hover::before, .sites-editor .timeline-visibility-fill.is-draggable:hover::after { opacity: 1; }
-.sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 10px; display: none; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
-.sites-editor .timeline-visibility-fill:is(:hover, .is-dragging) + .timeline-range-tip { display: block; }
-.sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 17px; height: 2px; background: rgba(255,255,255,.7); pointer-events: none; }
-.sites-editor .timeline-segment-mark::before, .sites-editor .timeline-segment-mark::after { position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 1px; background: #fff; transform: rotate(45deg); content: ''; }
-.sites-editor .timeline-segment-mark::before { left: -3px; }
-.sites-editor .timeline-segment-mark::after { right: -4px; }
+.sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 10px; display: block; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 19px; height: 8px; margin-left: -4px; padding-right: 8px; pointer-events: none;
+  /* One box per transition: the line and both ◆ ends are background layers (no pseudo-elements on hundreds of rows). */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='white'/%3E%3C/svg%3E") left center / 8px 8px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='white'/%3E%3C/svg%3E") right center / 8px 8px no-repeat, linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) center / calc(100% - 8px) 2px no-repeat; box-sizing: content-box; }
 .sites-editor .timeline-layer-header > button.timeline-flash, .sites-editor .timeline-layer-header > button:last-child:not(.is-active) { opacity: 0; transition: opacity .12s; }
 .sites-editor .timeline-object:is(:hover, .is-expanded, :focus-within) .timeline-layer-header > button { opacity: 1; }
+
+.sites-editor .selection-summary .number-field:focus-within { border-color: var(--field-focus); box-shadow: 0 0 0 1px var(--field-focus); }
+.sites-editor .selection-summary .number-field > div input:focus-visible { outline: 0; box-shadow: none; }
