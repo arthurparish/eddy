@@ -64,7 +64,7 @@ export function Takes({ projectId, composition, onTweak }: { projectId: string; 
       if (build) setDocuments(prior => ({ ...prior, [run.id]: build.document }));
     }
   };
-  useEffect(() => { void load().catch(cause => setError(String(cause?.message ?? cause))); }, [projectId]);
+  useEffect(() => { void load().catch(cause => { setError(String(cause?.message ?? cause)); setBatch(prior => prior === undefined ? null : prior); }); }, [projectId]);
   const takes: Take[] = useMemo(() => batch ? [...batch.runs].sort((a, b) => a.slot - b.slot).map(run => ({
     key: run.id, label: `Take ${run.slot + 1}`, projectId: run.project_id, runId: run.id, status: run.error ? 'failed' : run.status, favourite: Boolean(run.favourite), document: documents[run.id] ?? null,
   })) : [{ key: projectId, label: 'This project', projectId, runId: null, status: 'completed', favourite: true, document: composition }], [batch, documents, composition, projectId]);

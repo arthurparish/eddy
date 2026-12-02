@@ -69,9 +69,22 @@ try {
   await wait('Array.from(document.querySelectorAll("button")).filter(e=>e.textContent==="Enlarge").length===9');
   await click('Play all'); await wait('document.body.innerText.includes("Pause all")'); await click('Pause all');
   await click('Pick'); await wait('document.body.innerText.includes("Picked")'); await click('Enlarge'); await wait('!!document.querySelector("[role=dialog]")'); await click('Close enlarged view');
-  await page.goto({ url: origin + '/?comparisons=' + batchId, timeout: 30_000 }); await wait('Array.from(document.querySelectorAll("button")).filter(e=>e.textContent==="Enlarge").length===9'); assert.ok((await page.evaluate('document.body.innerText')).includes('Picked'));
+  // A saved comparison link opens the picked run's project as its Takes view.
+  const playersReady = 'document.querySelectorAll(".take-tile .take-stage:has(> div)").length===9';
+  await page.goto({ url: origin + '/?comparisons=' + batchId, timeout: 30_000 }); await wait('!!document.querySelector(".takes-view")'); await wait(playersReady);
+  assert.equal(await page.evaluate('document.querySelectorAll(".take-star.is-on").length'), 1, 'The picked run is the starred take.');
+  const picked = detail.runs.find((run: any) => run.slot === 0)!;
+  assert.ok((await page.evaluate('location.search') as string).includes(picked.project_id), 'Takes opens the starred (picked) run\'s project.');
+  await page.evaluate('document.querySelector(".takes-play").click()'); await wait('document.querySelector(".takes-play").textContent==="Pause"');
+  await wait('Number(document.querySelector("[aria-label=\\"Shared playhead\\"]").value)>0'); await page.evaluate('document.querySelector(".takes-play").click()');
+  await page.evaluate('[...document.querySelectorAll(".take-star")][1].click()'); await wait('document.querySelectorAll(".take-star.is-on").length===2');
+  await page.evaluate('[...document.querySelectorAll(".take-star")][1].click()'); await wait('document.querySelectorAll(".take-star.is-on").length===1');
+  await page.evaluate('document.querySelectorAll(".take-tile")[4].dispatchEvent(new MouseEvent("dblclick",{bubbles:true}))'); await wait('!!document.querySelector(".takes-focus-stage") && document.querySelector(".takes-focus-tag").textContent==="Take 5"');
+  const take5 = detail.runs.find((run: any) => run.slot === 4)!.project_id;
+  await page.evaluate('[...document.querySelectorAll(".takes-actions button")].find(b=>b.textContent==="Tweak this take").click()');
+  await wait(`new URLSearchParams(location.search).get("project")===${JSON.stringify(take5)} && !!document.querySelector(".editor-workspace .stage-viewport") && !document.querySelector(".takes-view")`);
   for (const width of [1440, 1920, 390]) { await page.setViewport({ width, height: 900, deviceScaleFactor: 1 }); assert.ok(await page.evaluate('document.documentElement.scrollWidth<=innerWidth'), `Horizontal overflow at ${width}`); }
   const output = process.env.EDDY_COMPARISON_OUTPUT;
   if (output) { await mkdir(output, { recursive: true }); await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 }); const capture = await page._client().send('Page.captureScreenshot', { format: 'png' }); await writeFile(path.join(output, 'comparison-nine-results.png'), Buffer.from(capture.value.data, 'base64')); }
-  console.log('PASS: actual comparison UI presets and preserved inputs; nine concurrent isolated agents through per-run MCP bridges through context/write/build/PNG/complete; no sibling context; read-only grid, playback, picks, enlargement, reload and responsive layout. No inference performed.');
+  console.log('PASS: actual comparison UI presets and preserved inputs; nine concurrent isolated agents through per-run MCP bridges through context/write/build/PNG/complete; no sibling context; read-only grid, playback, picks and enlargement; the saved link opens Takes (nine players, starred pick, shared playback, starring, Focus, Tweak into the take’s project) and responsive layout. No inference performed.');
 } finally { server.closeAllConnections(); await Promise.all([new Promise(resolve => server.close(resolve))]); await browser.close({ silent: true }); await runtime.dispose(); await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }

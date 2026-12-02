@@ -38,5 +38,6 @@
 .editor-shell.is-narrow .takes-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .editor-shell.is-narrow .takes-side { border-left: 0; border-top: 1px solid #262c35; }
 .editor-shell.is-narrow .takes-side > section:not(.takes-selected) { display: none; }
-.sites-editor .editor-workspace.is-takes > :not(.takes-host) { display: none !important; }
+/* Named rather than :not(.takes-host): a universal key selector is matched against every element on each style recalc. */
+.editor-workspace.is-takes > .stage-panel, .editor-workspace.is-takes > .inspector-panel, .editor-workspace.is-takes > .timeline-panel, .editor-workspace.is-takes > .editor-tabs, .editor-workspace.is-takes > .editor-ask-dock { display: none !important; }
 .sites-editor .editor-workspace.is-takes > .takes-host { height: 100%; min-height: 0; }
