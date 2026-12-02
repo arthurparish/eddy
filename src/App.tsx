@@ -1589,6 +1589,37 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     polygonEditing: undefined,
   }), [composition, detached, audioAuditionId, highlightedId, selectedIds, polygonEditing]);
 
+  // Editor shortcuts: Space plays; arrows nudge the selection (shift for x10); [ and ] set its start and end to the
+  // playhead; H shows or hides it. Ignored while typing, while a canvas geometry editor owns the keys, or under a dialog.
+  useEffect(() => {
+    const nudgeKey = 'shortcut-nudge:' + selectedIds.join(',');
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('input,textarea,select,[contenteditable],[role=dialog],[role=menu],[role=listbox]')) return;
+      if (polygonEditing || maskEditing || pathEditing || perspectiveEditId || perspectiveContentsId || reframeMode) return;
+      if (event.key === ' ') { if (target?.closest('button')) return; event.preventDefault(); if (playingRef.current) pausePlayback(); else startPlayback(); return; }
+      if (serverReadOnly || server.projectBusy || !selectedIds.length) return;
+      const arrow = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[event.key];
+      if (arrow) {
+        event.preventDefault(); const step = event.shiftKey ? 10 : 1;
+        updateSelected(element => element.locked ? element : { ...element, base: { ...element.base, x: element.base.x + arrow[0] * step, y: element.base.y + arrow[1] * step } }, nudgeKey);
+        return;
+      }
+      if (event.key === '[' || event.key === ']') {
+        event.preventDefault(); const at = Math.round(frameRef.current);
+        updateSelected(element => element.locked || isMediaClip(element) ? element : event.key === '['
+          ? { ...element, inFrame: Math.max(0, Math.min(at, element.outFrame - 1)) }
+          : { ...element, outFrame: Math.min(compositionRef.current.duration, Math.max(at + 1, element.inFrame + 1)) });
+        return;
+      }
+      if (event.key === 'h' || event.key === 'H') { event.preventDefault(); updateSelected(element => element.locked ? element : { ...element, visible: !element.visible }); }
+    };
+    const up = (event: KeyboardEvent) => { if (event.key.startsWith('Arrow')) endContinuous(nudgeKey); };
+    window.addEventListener('keydown', key); window.addEventListener('keyup', up);
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('keyup', up); };
+  });
+
   return (
     <EditorShell readOnly={serverReadOnly} workspaceClassName={`studio-workspace editor-workspace is-tab-${rightPane}`} onExit={server.onExit}
       title={<>

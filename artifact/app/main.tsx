@@ -21,7 +21,7 @@ import { installBackground, steadyInterval } from './background';
 import { SitesWorkspace } from '../../src/sites/SitesWorkspace';
 import { ComparisonExecutor } from '../../src/sites/ComparisonExecutor';
 import { DetachedPreview } from '../../src/editor/DetachedPreview';
-import { renderMp4 } from '../../src/sites/renderMp4';
+import { renderMp4, type ExportQuality } from '../../src/sites/renderMp4';
 import { packAssets, unpackAssets } from '../../src/editor/portableAssets';
 import { documentAssets } from '../../src/shared/documentAssets';
 import { validateDocument } from '../../src/shared/documentValidation';
@@ -49,10 +49,10 @@ async function rpc(method: string, params: unknown = {}) {
 const tool = (name: string, args: Record<string, unknown>): Promise<ToolResult> => rpc('tools/call', { name, arguments: args });
 
 // The bridge's MP4 export takes the editor's export path (renderMp4): capability check, cancellation, software retry.
-async function exportMp4({ projectId, revision }: { projectId: string; revision?: number }, signal?: AbortSignal) {
+async function exportMp4({ projectId, revision, quality }: { projectId: string; revision?: number; quality?: ExportQuality }, signal?: AbortSignal) {
   const saved = await json(revision === undefined ? `/api/projects/${projectId}/workspace` : `/api/projects/${projectId}/revisions/${revision}`), document = saved.document;
   try {
-    const { blob, durationInFrames, audio } = await renderMp4(document, { signal, onProgress: value => setAgent(`Rendering MP4 ${Math.round(value.progress * 100)}%${window.document.visibilityState === 'hidden' ? ' · tab hidden, slower' : ''}`), onRetry: () => setAgent('Rendering MP4 again on the software encoder') });
+    const { blob, durationInFrames, audio } = await renderMp4(document, { quality, signal, onProgress: value => setAgent(`Rendering MP4 ${Math.round(value.progress * 100)}%${window.document.visibilityState === 'hidden' ? ' · tab hidden, slower' : ''}`), onRetry: () => setAgent('Rendering MP4 again on the software encoder') });
     return { blob, detail: { projectId, revision: saved.workspaceRevision, width: document.width, height: document.height, fps: document.fps, frames: durationInFrames, audio } };
   } finally { setAgent(''); }
 }

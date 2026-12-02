@@ -45,7 +45,7 @@ account can use it, including cloud sessions, with the `ArtifactData` tool on th
 | `tool` | Calls one (`name`, `arguments`). Images come back as asset ids |
 | `status` | Visibility, executor states, save state and recent errors of the open page |
 | `open` | Shows a project: `{projectId}`, or `{}` for the library |
-| `export_mp4` | `{projectId}`, optional `revision`. Renders like the editor's Export (capability check, one software-encoder retry). Up to 20 MB returns `asset`; larger returns `parts`, asset ids to read and join in order. `bytes` is the total |
+| `export_mp4` | `{projectId}`, optional `revision` and `quality` (`low`, `medium` (default), `high`, `very-high`). Renders like the editor's Export (capability check, one software-encoder retry). Up to 20 MB returns `asset`; larger returns `parts`, asset ids to read and join in order. `bytes` is the total |
 | `cancel` | `{id}`: stops the running `export_mp4` request with that document id |
 | `export_project`, `import_project` | A whole project as JSON; import takes `asset` or a published `projects/` path |
 
