@@ -1,4 +1,4 @@
-import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
 export const projects = sqliteTable('projects', {
@@ -166,7 +166,9 @@ export const comparisonBatches = sqliteTable('comparison_batches', {
   assetsProjectId: text('assets_project_id').notNull().references(() => projects.id), application: text('application').notNull(),
   runnerHash: text('runner_hash'), runnerUntil: integer('runner_until').notNull().default(0), createdAt: text('created_at').notNull(),
   preparation: text('preparation'), preparingUntil: integer('preparing_until').notNull().default(0),
-}, table => [uniqueIndex('idx_comparison_request').on(table.ownerId, table.requestId), index('idx_comparison_owner').on(table.ownerId, table.createdAt, table.id)]);
+  // Take tree (0019): a round belongs to a set (its first round's id); a fork round records the run it came from.
+  setId: text('set_id'), kind: text('kind').notNull().default('scratch'), parentRunId: text('parent_run_id'), direction: text('direction'), spread: real('spread'),
+}, table => [uniqueIndex('idx_comparison_request').on(table.ownerId, table.requestId), index('idx_comparison_owner').on(table.ownerId, table.createdAt, table.id), index('idx_comparison_set').on(table.ownerId, table.setId)]);
 export const comparisonRuns = sqliteTable('comparison_runs', {
   id: text('id').primaryKey(), batchId: text('batch_id').notNull().references(() => comparisonBatches.id),
   slot: integer('slot').notNull(), groupIndex: integer('group_index').notNull(), repeat: integer('repeat').notNull(),
@@ -174,3 +176,8 @@ export const comparisonRuns = sqliteTable('comparison_runs', {
   inputs: text('inputs').notNull(), inputHash: text('input_hash').notNull(), assetManifest: text('asset_manifest').notNull(),
   runHash: text('run_hash'), execution: text('execution'), error: text('error'), favourite: integer('favourite').notNull().default(0),
 }, table => [uniqueIndex('idx_comparison_slot').on(table.batchId, table.slot), uniqueIndex('idx_comparison_session').on(table.sessionId)]);
+
+// The owner's default model and effort for rounds that name none (0019).
+export const ownerPreferences = sqliteTable('owner_preferences', {
+  ownerId: text('owner_id').primaryKey(), defaultModel: text('default_model'), defaultEffort: text('default_effort'),
+});
