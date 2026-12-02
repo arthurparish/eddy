@@ -17,7 +17,7 @@ const byProject: Record<string, string> = {
 /** Tables whose rows belong to the project of the session in session_id. */
 const bySession = new Set(['source_snapshots', 'composition_builds', 'session_events', 'session_summaries', 'browser_operations']);
 /** Store-wide tables. Any table not named here or above fails the check, so a new migration must place it. */
-export const sharedTables = new Set(['benchmark_campaigns', 'comparison_batches', 'storage_limits', 'store_generation', 'store_maintenance']);
+export const sharedTables = new Set(['benchmark_campaigns', 'comparison_batches', 'owner_preferences', 'storage_limits', 'store_generation', 'store_maintenance']);
 // storage_usage is per project for scope 'project' and shared otherwise. Bookkeeping tables are rebuilt, never stored.
 const derived = new Set(['local_migrations', 'sqlite_sequence']);
 
