@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { polygonFixture } from '../tests/polygon-fixtures';
 import { validateDocument } from '../src/shared/documentValidation';
 import { polygonPointsError } from '../src/editor/polygonGeometry';
@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
   else if(req.url?.startsWith('/api/')){requests.push(req.method+' '+req.url);res.setHeader('Content-Type','application/json');res.end(JSON.stringify({workspaceRevision:1,document:composition}));}
   else{res.setHeader('Content-Type','text/html');res.end('<body style="margin:0"><div id="app"></div><script type="module" src="/bundle.js"></script></body>');}
 });
-const browser=await openBrowser('chrome',{logLevel:'error'});
+const browser=await openEddyBrowser({logLevel:'error'});
 try{
   await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
   const page=await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});

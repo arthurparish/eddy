@@ -4,7 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { makeBase, makeLinearMask, makePerspective, makeTransition, type CompositionDocument } from '../src/editor/document';
 import { mediaPreviewPlugin } from './media-preview-source';
 import sharp from 'sharp';
@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
   else if (req.url === '/style.css') { res.setHeader('Content-Type', 'text/css'); res.end(css); }
   else { res.setHeader('Content-Type', 'text/html'); res.end('<html><head><link rel="stylesheet" href="/style.css"></head><body><div id="app"></div><script type="module" src="/bundle.js"></script></body></html>'); }
 });
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });

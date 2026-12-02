@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { mediaPreviewPlugin } from './media-preview-source';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeBase } from '../src/editor/document';
@@ -76,7 +76,7 @@ if (process.argv.includes('--serve')) {
   await new Promise<void>(resolve => server.close(() => resolve())); await runtime?.dispose();
   process.exit(0);
 }
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.evaluateOnNewDocument(`

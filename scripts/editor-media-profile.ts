@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { build } from 'esbuild';
 import { mediaPreviewPlugin } from './media-preview-source';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeBase, makeTransition, type CompositionElement } from '../src/editor/document';
 // @ts-expect-error Disposable local Site runtime.
@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
     if(response.body){const body=Readable.fromWeb(response.body as any);body.on('data',chunk=>entry.bytes+=chunk.length);res.on('close',()=>body.destroy());body.pipe(res);}else res.end();
   }catch(error){res.writeHead(500);res.end(String(error));}
 });
-const browser=await openBrowser('chrome',{logLevel:'error',browserExecutable:arg('browser','C:/Program Files/Google/Chrome/Application/chrome.exe'),chromiumOptions:{gl:'angle'}});
+const browser=await openEddyBrowser({logLevel:'error',browserExecutable:arg('browser','C:/Program Files/Google/Chrome/Application/chrome.exe'),chromiumOptions:{gl:'angle'}});
 const evidence:any={cases:[],targetMs:100};
 const summary=(values:number[])=>{const a=[...values].sort((a,b)=>a-b);return{n:a.length,p50:a[Math.ceil(a.length*.5)-1],p95:a[Math.ceil(a.length*.95)-1],max:a.at(-1)};};
 try{

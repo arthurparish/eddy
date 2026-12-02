@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import * as sdk from '../src/editor/document';
 import { blankDocument } from '../src/shared/compositionSession';
 import { capabilityIndex, queryCapabilities } from '../src/shared/compositionCapabilities';
@@ -196,7 +196,7 @@ await check('local rendered pixels show static connector and canonical raster fi
     else if (req.url === '/raster.png') { res.setHeader('Content-Type', 'image/png'); res.end(rasterPng); }
     else { res.setHeader('Content-Type', 'text/html'); res.end('<body style="margin:0"><div id="app"></div><script type="module" src="/bundle.js"></script></body>'); }
   });
-  const browser = await openBrowser('chrome', { logLevel: 'error' });
+  const browser = await openEddyBrowser({ logLevel: 'error' });
   try {
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });

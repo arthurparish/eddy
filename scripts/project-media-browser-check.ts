@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { build } from 'esbuild';
 import { videoFixture } from './video-fixture';
 // @ts-expect-error Local disposable Site runtime.
@@ -11,7 +11,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-project-media-'));
 const runtime = await sitesRuntime(root);
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 let failList = false, failUpload = false, missingAsset = '', catalogueReads = 0, uploads = 0;
 const previewReads: string[] = [];
 const authoringBundle=await build({stdin:{contents:"import {buildSource} from './src/sites/buildSource';window.authoringTest={buildSource};",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife'});

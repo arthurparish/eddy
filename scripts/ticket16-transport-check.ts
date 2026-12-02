@@ -8,7 +8,7 @@ import http from 'node:http';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { syntheticDocument } from '../tests/synthetic';
 import { sourceForDocument, SOURCE_BYTE_LIMIT } from '../src/shared/compositionSession';
 import { assetLimit } from '../src/shared/assets';
@@ -22,7 +22,7 @@ const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-transport-'));
 assert.ok(path.resolve(root).startsWith(path.resolve(os.tmpdir()) + path.sep));
 // Miniflare's asset-routing facade has no scheduled handler; exercise the actual user Worker directly.
 const runtime = await sitesRuntime(root, undefined, {}, { unsafeTriggerHandlers: true, assets: undefined });
-let browser: Awaited<ReturnType<typeof openBrowser>> | undefined;
+let browser: Awaited<ReturnType<typeof openEddyBrowser>> | undefined;
 let proxy: http.Server | undefined;
 try {
   const initialScheduled = await runtime.dispatchFetch('https://local.test/cdn-cgi/handler/scheduled');
@@ -163,7 +163,7 @@ try {
   });
   await new Promise<void>(resolve => proxy!.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${(proxy.address() as any).port}`;
-  browser = await openBrowser('chrome', { logLevel: 'error' });
+  browser = await openEddyBrowser({ logLevel: 'error' });
   time = Date.now(); // Actual Worker HTTP calls use wall-clock time, unlike the deterministic store fixtures above.
   const concurrent = await Promise.all([fixture(Array.from({ length: 12 }, (_, i) => i)), fixture(Array.from({ length: 12 }, (_, i) => 11 - i))]);
   const browserResults = await Promise.all(concurrent.map(async f => {

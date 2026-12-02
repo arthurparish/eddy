@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { syntheticDocument } from '../tests/synthetic';
 // @ts-expect-error Shared disposable Site runtime.
 import { sitesRuntime } from './sites-runtime.mjs';
@@ -22,7 +22,7 @@ const built = async (run: any, document: any) => {
   const result = await ok(await request(route(run.id, 'build'), 'POST', { expectedVersion: writer.session.version, sourceRevision: source.revision, sourceHash: source.hash, document }, writer.claimToken));
   return { ...writer, session: result.session, build: result.build };
 };
-let proxy: http.Server | undefined, browser: Awaited<ReturnType<typeof openBrowser>> | undefined;
+let proxy: http.Server | undefined, browser: Awaited<ReturnType<typeof openEddyBrowser>> | undefined;
 try {
   let workspace = await ok(await request('/api/projects', 'POST', { document: syntheticDocument() }));
   const id = workspace.document.id, project = `/api/projects/${id}`;
@@ -141,7 +141,7 @@ try {
   });
   await new Promise<void>(resolve => proxy!.listen(0, '127.0.0.1', resolve));
   const browserOrigin = 'http://127.0.0.1:' + (proxy.address() as { port: number }).port;
-  browser = await openBrowser('chrome', { logLevel: 'error' });
+  browser = await openEddyBrowser({ logLevel: 'error' });
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.evaluateOnNewDocument('window.siteTools={};document.modelContext={registerTool:t=>window.siteTools[t.name]=t,unregisterTool:n=>delete window.siteTools[n]};');
   const wait = async (expression: string) => { const end = Date.now() + 30_000; while (!await page.evaluate(expression)) { if (Date.now() > end) throw new Error('Timed out: ' + expression + '\n' + await page.evaluate('document.body.innerText')); await new Promise(resolve => setTimeout(resolve, 50)); } };

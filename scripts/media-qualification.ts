@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { exec, ffmpeg } from './video-fixture';
 import { fenceMediaPreviewSeeks, mediaPreviewPlugin } from './media-preview-source';
@@ -123,7 +123,7 @@ const browser = standard
   ? await (await import(pathToFileURL(path.resolve('node_modules/@remotion/renderer/dist/browser/Browser.js')).href)).HeadlessBrowser.create({
     defaultViewport:{width:1920,height:1080,deviceScaleFactor:1},timeout:60_000,userDataDir:browserProfile,args:['--headless=new','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','--no-sandbox',`--user-data-dir=${browserProfile}`,'about:blank'],
     executablePath:arg('browser','C:/Program Files/Google/Chrome/Application/chrome.exe'),logLevel:'error',indent:false })
-  : await openBrowser('chrome', { logLevel: 'error', chromiumOptions: { gl: arg('gl', 'swangle') as 'angle' | 'swangle' }, ...(arg('browser', '') ? { browserExecutable: arg('browser', '') } : {}) });
+  : await openEddyBrowser({ logLevel: 'error', chromiumOptions: { gl: arg('gl', 'swangle') as 'angle' | 'swangle' }, ...(arg('browser', '') ? { browserExecutable: arg('browser', '') } : {}) });
 const summary = (values: number[]) => { const a = [...values].sort((a,b)=>a-b); return { n: a.length, p50: a[Math.ceil(a.length*.5)-1], p95: a[Math.ceil(a.length*.95)-1], max: a.at(-1) }; };
 const evidence: any = { measuredAt:new Date().toISOString(), targetMs: 100, probe, host: { platform: os.platform(), release: os.release(), cpus: os.cpus()[0]?.model, logicalCpus: os.cpus().length, ramBytes: os.totalmem() }, cases: [], cycles: [], exports: [] };
 const save = () => writeFile(output, JSON.stringify(evidence, null, 2));

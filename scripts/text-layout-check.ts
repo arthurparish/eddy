@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeBase, makeTransition, makeTextAnimation, type CompositionElement } from '../src/editor/document';
 import { textLayoutElements, textLayoutResult, validateTextMeasurements } from '../src/shared/textLayout';
@@ -23,7 +23,7 @@ const bundle = await build({ stdin: { resolveDir: process.cwd(), contents: `
     const rect=range.getBoundingClientRect();return {x:rect.x-box.x,y:rect.y-box.y,width:rect.width,height:rect.height};
   }
 ` }, define: { 'process.env.NODE_ENV': '"production"' }, jsx: 'automatic', bundle: true, write: false, format: 'iife', globalName: 'textLayoutCheck' });
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.goto({ url: 'about:blank', timeout: 30000 });

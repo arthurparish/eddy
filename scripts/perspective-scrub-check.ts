@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 import {mkdir, writeFile} from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
-import {openBrowser} from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import {mediaPreviewPlugin} from './media-preview-source';
 import {blankDocument} from '../src/shared/compositionSession';
 import {authorTransition, makeBase, makePerspective, makeTransition} from '../src/editor/document';
@@ -27,7 +27,7 @@ return <div id="preview" style={{width:640,height:480,background:'#000'}}><Playe
 createRoot(document.getElementById('root')).render(<Harness/>);`},bundle:true,write:false,format:'iife',jsx:'automatic',plugins:[mediaPreviewPlugin]});
 const server = http.createServer((_req,res) => {res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body style="margin:0;background:#000"><div id="root"></div><script>'+bundle.outputFiles[0].text+'</script></body></html>');});
 await new Promise<void>(resolve => server.listen(0,'127.0.0.1',resolve));
-const browser = await openBrowser('chrome',{logLevel:'error'});
+const browser = await openEddyBrowser({logLevel:'error'});
 let result:unknown;
 try {
   const page = await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:null,onLog:()=>{}});

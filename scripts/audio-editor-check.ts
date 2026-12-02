@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeBase } from '../src/editor/document';
 // @ts-expect-error Disposable local D1/R2 runtime.
@@ -15,7 +15,7 @@ const root=await mkdtemp(path.join(os.tmpdir(),'eddy-audio-editor-'));
 const videoPath=path.join(root,'source.mp4'),wavPath=path.join(root,'replacement.wav');
 execFileSync('ffmpeg',['-v','error','-y','-f','lavfi','-i','color=c=navy:s=320x180:r=30:d=4','-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=4','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',videoPath],{windowsHide:true});
 execFileSync('ffmpeg',['-v','error','-y','-f','lavfi','-i','sine=frequency=660:sample_rate=48000:duration=2',wavPath],{windowsHide:true});
-const video=await readFile(videoPath),wav=await readFile(wavPath),runtime=await sitesRuntime(root),browser=await openBrowser('chrome',{logLevel:'error'});
+const video=await readFile(videoPath),wav=await readFile(wavPath),runtime=await sitesRuntime(root),browser=await openEddyBrowser({logLevel:'error'});
 let failPreference=true;
 const proxy=http.createServer(async(req,res)=>{try{
   if(failPreference && req.url?.endsWith('/preferences')){failPreference=false;res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"Injected preference failure"}');return;}

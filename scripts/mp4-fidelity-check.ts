@@ -4,7 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { mediaPreviewPlugin } from './media-preview-source';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { blankDocument } from '../src/shared/compositionSession';
@@ -69,7 +69,7 @@ const server = http.createServer((req, res) => {
   else { res.setHeader('Content-Type', 'text/html'); res.end('<html><head><style>body{margin:0}*{box-sizing:border-box}</style></head><body><div id="app"></div><script type="module" src="/bundle.js"></script></body></html>'); }
 });
 await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page._client().send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });

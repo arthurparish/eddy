@@ -3,14 +3,14 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { syntheticDocument } from '../tests/synthetic';
 // @ts-expect-error Shared disposable Site runtime.
 import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-agent-handoff-'));
-const runtime = await sitesRuntime(root), browser = await openBrowser('chrome', { logLevel: 'error' });
+const runtime = await sitesRuntime(root), browser = await openEddyBrowser({ logLevel: 'error' });
 const workspaceWrites: string[] = [];
 let heldProjectStatus: { revision: number; active_session_id: null } | null = null;
 const server = http.createServer(async (req, res) => {

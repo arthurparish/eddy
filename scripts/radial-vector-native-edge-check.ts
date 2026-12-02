@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
-import {openBrowser} from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import {exec,ffmpeg} from './video-fixture';
 
 // Independent CSS/SVG and Canvas primitives; no Eddy renderer, exporter or alpha generator.
@@ -39,7 +39,7 @@ window.control=async(doc,quality='low')=>{
 };</script></body></html>`;
 const server=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html');res.end(html);});
 await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
-const browser=await openBrowser('chrome',{logLevel:'error'});
+const browser=await openEddyBrowser({logLevel:'error'});
 const pixels=async(file:string)=>(await exec(ffmpeg,['-v','error','-i',file,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','-'],{encoding:'buffer',maxBuffer:1_000_000,windowsHide:true})).stdout as Buffer;
 const difference=(a:Buffer,b:Buffer)=>{
   const alpha:number[]=[],rgb:number[]=[];

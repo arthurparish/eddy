@@ -13,7 +13,14 @@ export function browserExecutable() {
   return preinstalled && existsSync(preinstalled) ? preinstalled : undefined;
 }
 
-export function openEddyBrowser() {
-  const executable = browserExecutable();
-  return openBrowser('chrome', { logLevel: 'error', chromiumOptions: { headless: true }, ...(executable ? { browserExecutable: executable, chromeMode: 'chrome-for-testing' } : {}) });
+// Every check opens its browser here. `options` are Remotion's openBrowser options; a `browserExecutable` a check
+// asks for (for example a local Chrome path) is used when it exists, otherwise the browser chosen above.
+export function openEddyBrowser(options = {}) {
+  const { browserExecutable: requested, chromiumOptions, ...rest } = options;
+  const executable = requested && existsSync(requested) ? requested : browserExecutable();
+  return openBrowser('chrome', {
+    logLevel: 'error', ...rest,
+    chromiumOptions: { headless: true, ...chromiumOptions },
+    ...(executable ? { browserExecutable: executable, chromeMode: 'chrome-for-testing' } : {}),
+  });
 }

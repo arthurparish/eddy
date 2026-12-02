@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { build } from 'esbuild';
 import { mediaPreviewPlugin } from './media-preview-source';
 import { blankDocument } from '../src/shared/compositionSession';
@@ -14,7 +14,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 const output=path.resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/effects-browser');
 await mkdir(output,{recursive:true});
 const temporary=await mkdtemp(path.join(os.tmpdir(),'eddy-effects-browser-'));
-const runtime=await sitesRuntime(temporary), browser=await openBrowser('chrome',{logLevel:'error'});
+const runtime=await sitesRuntime(temporary), browser=await openEddyBrowser({logLevel:'error'});
 const resourceBundle=await build({stdin:{contents:`import React from 'react';import {renderStillOnWeb} from '@remotion/web-renderer';import {DocumentRenderer} from './src/editor/DocumentRenderer';window.effectStill=async(doc)=>{try{await renderStillOnWeb({composition:{id:'resource',component:DocumentRenderer,width:doc.width,height:doc.height,fps:30,durationInFrames:30,defaultProps:{composition:doc}},inputProps:{composition:doc},frame:0});return null;}catch(error){return String(error);}};
 window.effectResourceControl=async(width,count)=>{const Control=()=> <div data-structured-effects style={{position:'absolute',width:320,height:240}}>{Array.from({length:count},(_,index)=><div key={index} style={{position:'absolute',width,height:width>4096?100:width,background:'#808080',filter:'blur(1px)'}} />)}</div>;try{await renderStillOnWeb({composition:{id:'control',component:Control,width:320,height:240,fps:30,durationInFrames:30,defaultProps:{}},frame:0});return null;}catch(error){return String(error);}};`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',plugins:[mediaPreviewPlugin]});
 const proxy=http.createServer(async(req,res)=>{try{

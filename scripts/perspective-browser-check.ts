@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir,mkdtemp,readFile,writeFile,rm } from 'node:fs/promises';
 import http from 'node:http';import os from 'node:os';import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { blankDocument } from '../src/shared/compositionSession';
 import { perspectiveFixtures } from './perspective-fixtures';
 import { validateDocument } from '../src/shared/documentValidation';
@@ -10,7 +10,7 @@ import { authorTransition,makeTransition,perspectivePropertyFields } from '../sr
 import { sitesRuntime } from './sites-runtime.mjs';
 const output=path.resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane/browser');await mkdir(output,{recursive:true});
 const temporary=await mkdtemp(path.join(os.tmpdir(),'eddy-perspective-browser-'));
-const runtime=await sitesRuntime(temporary),browser=await openBrowser('chrome',{logLevel:'error'});
+const runtime=await sitesRuntime(temporary),browser=await openEddyBrowser({logLevel:'error'});
 const proxy=http.createServer(async(req,res)=>{try{const headers=new Headers();for(const [key,value]of Object.entries(req.headers))if(value)headers.set(key,String(value));headers.set('oai-authenticated-user-email','browser-check@example.test');const chunks:Buffer[]=[];for await(const chunk of req)chunks.push(chunk);const response=await runtime.dispatchFetch('http://'+req.headers.host+req.url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method!)?undefined:Buffer.concat(chunks)});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));}catch(error){res.writeHead(500);res.end(String(error));}});
 const checks:string[]=[],errors:string[]=[];
 try {

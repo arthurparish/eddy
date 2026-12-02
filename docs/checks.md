@@ -14,6 +14,10 @@
 
 Run Site checks against disposable local D1/R2 resources. Build first for browser/Worker checks.
 
+Browser checks open Chrome through `openEddyBrowser` (`scripts/eddy-browser.mjs`). In a cloud session it uses the preinstalled
+Chrome (`CHROME_PATH`) instead of downloading Chrome Headless Shell from remotion.media, which the cloud network blocks;
+set `EDDY_BROWSER` to choose another. New browser checks must open their browser the same way.
+
 
 ~~~text
 npm run typecheck

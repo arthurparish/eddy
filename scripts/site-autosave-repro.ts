@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { build } from 'esbuild';
 import { documentAssets } from '../src/shared/documentAssets';
 import { syntheticDocument } from '../tests/synthetic';
@@ -14,7 +14,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-autosave-'));
 const runtime = await sitesRuntime(root);
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 const portable = await build({ stdin: { contents: "export {packAssets,unpackAssets} from './src/editor/portableAssets';", resolveDir: process.cwd() }, bundle: true, write: false, format: 'esm' });
 let blockedAssetProject = '';
 const proxy = http.createServer(async (req, res) => {

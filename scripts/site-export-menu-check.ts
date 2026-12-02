@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { syntheticDocument } from '../tests/synthetic';
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { exec, videoFixture } from './video-fixture';
@@ -13,7 +13,7 @@ import { sitesRuntime } from './sites-runtime.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-export-menu-'));
 const runtime = await sitesRuntime(root);
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 let releaseRevision: (() => void) | undefined;
 let revisionRequested = false;
 let selectedBuild = '', holdBuild = false, buildRequested = false, releaseBuild: (() => void) | undefined;

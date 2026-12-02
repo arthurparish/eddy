@@ -3,11 +3,11 @@ import {mkdtemp,mkdir,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
-import {openBrowser} from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 // @ts-expect-error Disposable local runtime.
 import {sitesRuntime} from './sites-runtime.mjs';
 const output=path.resolve(process.argv.find(a=>a.startsWith('--output='))?.slice(9)??'.cache/vector-browser');await mkdir(output,{recursive:true});
-const root=await mkdtemp(path.join(os.tmpdir(),'eddy-vector-browser-')),runtime=await sitesRuntime(root),browser=await openBrowser('chrome',{logLevel:'error'});
+const root=await mkdtemp(path.join(os.tmpdir(),'eddy-vector-browser-')),runtime=await sitesRuntime(root),browser=await openEddyBrowser({logLevel:'error'});
 const proxy=http.createServer(async(req,res)=>{try{const headers=new Headers();for(const[k,v]of Object.entries(req.headers))if(v)headers.set(k,String(v));headers.set('oai-authenticated-user-email','browser-check@example.test');const chunks:Buffer[]=[];for await(const c of req)chunks.push(c);const r=await runtime.dispatchFetch('http://'+req.headers.host+req.url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method!)?undefined:Buffer.concat(chunks)});res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));}catch(e){res.writeHead(500);res.end(String(e));}});
 const checks:string[]=[];
 try{

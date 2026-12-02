@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { openBrowser } from '@remotion/renderer';
+import { openEddyBrowser } from './eddy-browser.mjs';
 import { makeBase, makeTransition, type CompositionElement } from '../src/editor/document';
 
 const bundle = await build({ stdin: { resolveDir: process.cwd(), contents: `
@@ -15,7 +15,7 @@ const bundle = await build({ stdin: { resolveDir: process.cwd(), contents: `
     const range=document.createRange();range.selectNodeContents(host.querySelector('[data-composition-id]'));
     const r=range.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};
   }` }, define: { 'process.env.NODE_ENV': '"production"' }, bundle: true, write: false, format: 'iife', globalName: 'contentFit' });
-const browser = await openBrowser('chrome', { logLevel: 'error' });
+const browser = await openEddyBrowser({ logLevel: 'error' });
 try {
   const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
   await page.goto({url:'about:blank',timeout:30000});
