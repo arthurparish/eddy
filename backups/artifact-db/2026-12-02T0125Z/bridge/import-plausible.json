@@ -1,0 +1,12 @@
+{
+  "arguments": {
+    "path": "projects/66b36383-5856-4e00-a392-9420f8552d48.eddy.json"
+  },
+  "finishedAt": "2026-12-01T22:37:39.742Z",
+  "op": "import_project",
+  "result": {
+    "projectId": "feed94f8-1336-4626-be39-7705ba26ec9e",
+    "title": "Plausible Deniability — The Hidden Thread"
+  },
+  "status": "done"
+}

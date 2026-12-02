@@ -1,0 +1,12 @@
+{
+  "arguments": {
+    "path": "projects/5430431b-5afd-43eb-8fc5-5d75c4ddcaa6.eddy.json"
+  },
+  "finishedAt": "2026-12-01T22:37:39.486Z",
+  "op": "import_project",
+  "result": {
+    "projectId": "99e71f52-ef67-4e95-81ff-de7aa593f6ac",
+    "title": "Relationship Anarchy Smorgasbord — A Shared Table"
+  },
+  "status": "done"
+}

@@ -1,0 +1,19 @@
+{
+  "arguments": {
+    "projectId": "99e71f52-ef67-4e95-81ff-de7aa593f6ac"
+  },
+  "finishedAt": "2026-12-01T22:44:33.968Z",
+  "op": "export_mp4",
+  "result": {
+    "asset": "b0234e619f5f49d10fa410eed703a9d9",
+    "audio": false,
+    "bytes": 418488,
+    "fps": 30,
+    "frames": 240,
+    "height": 900,
+    "projectId": "99e71f52-ef67-4e95-81ff-de7aa593f6ac",
+    "revision": 1,
+    "width": 900
+  },
+  "status": "done"
+}
