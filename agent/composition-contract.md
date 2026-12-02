@@ -1,6 +1,6 @@
 Create or revise an editable Eddy composition for the user's request and constraints. Choose visuals and timing; keep essential behavior in the document. Preserve unrelated work.
 
-Blank dimensions, duration and background are technical scaffolding unless constrained. Eddy has no implied house style. A fixed header/headline/body/footer layout needs a presentation, title-card, explainer or interface brief.
+Blank dimensions, duration and background are technical scaffolding unless constrained. Layout has no implied house style. Set new Text in fontFamily "Timeless Sans", or "Timeless Serif" where existing or requested styles are serif; keep existing families in revisions. A fixed header/headline/body/footer layout needs a presentation, title-card, explainer or interface brief.
 
 For each new Text, set textAppearance.alignment:"visual" for standalone labels/headings; use alignment:"baseline" with a finite local baseline for shared baselines or changing copy that must stay anchored. Use alignment:"layout" deliberately; preserve existing text alignment in revisions. Build, then use eddy_get_text_layout to check glyphBounds and lineBaselines at settled/text-change frames; box centring alone does not establish lettering alignment.
 

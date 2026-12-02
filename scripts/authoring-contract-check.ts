@@ -33,8 +33,9 @@ async function check(name: string, test: () => unknown | Promise<unknown>) {
 await check('every composing agent receives typography defaults and a geometry inspection step', async () => {
   const contract = await readFile('agent/composition-contract.md', 'utf8');
   assert.ok(contract.length < 2000, 'Startup guidance stays compact.');
-  for (const term of ['textAppearance.alignment', 'visual', 'baseline', 'eddy_get_text_layout', 'glyphBounds', 'lineBaselines']) assert.ok(contract.includes(term), `Startup omits ${term}`);
+  for (const term of ['textAppearance.alignment', 'visual', 'baseline', 'eddy_get_text_layout', 'glyphBounds', 'lineBaselines', 'Timeless Sans', 'Timeless Serif']) assert.ok(contract.includes(term), `Startup omits ${term}`);
   assert.match(queryCapabilities('text', declarations)[0].semantics, /new text.*visual/i);
+  assert.match(queryCapabilities('text', declarations)[0].semantics, /"Timeless Sans".*default for new text/);
 });
 
 await check('open filled-path returns a closure correction', () => {

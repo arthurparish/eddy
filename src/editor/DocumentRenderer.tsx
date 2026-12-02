@@ -187,11 +187,15 @@ const ElementNode = ({
     effectFilter(element, frame),
     isHighlighted ? 'drop-shadow(0 0 20px #fff176) drop-shadow(0 0 36px #63e6d7)' : '',
   ].filter(Boolean).join(' ');
+  // Text children are separately composited layers that the browser snaps to whole device pixels one by one.
+  // Compositing a moving group keeps them in step with sibling shapes when it travels less than a pixel per frame.
+  const movingGroup = element.kind === 'group' && element.tracks.some(track => track.property === 'x' || track.property === 'y' || (track.property === 'pathProgress' && !!element.motionPathId));
   const common: CSSProperties = {
     visibility: premounting ? 'hidden' : undefined,
     position: 'absolute',
     left: position.x,
     top: position.y,
+    willChange: movingGroup ? 'transform' : undefined,
     width,
     height,
     opacity: opacity * revealProgress,

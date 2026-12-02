@@ -1,4 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700;900&display=swap');
+/* Composition and interface fonts are bundled: hosts such as the Claude artifact block external font services. */
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSansVF.woff2") format("woff2"); font-style: normal; font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSans-GroteskLightItalic.woff2") format("woff2"); font-style: italic; font-weight: 300; font-display: swap; }
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSans-GroteskRegularItalic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSans-GroteskMediumItalic.woff2") format("woff2"); font-style: italic; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSans-GroteskSemiboldItalic.woff2") format("woff2"); font-style: italic; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSans-GroteskBoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Timeless Sans"; src: url("./assets/fonts/timeless/TimelessSans-GroteskBlackItalic.woff2") format("woff2"); font-style: italic; font-weight: 800; font-display: swap; }
+@font-face { font-family: "Timeless Serif"; src: url("./assets/fonts/timeless/TimelessSerifVF.woff2") format("woff2"); font-style: normal; font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Timeless Serif"; src: url("./assets/fonts/timeless/TimelessSerifItalicVF.woff2") format("woff2"); font-style: italic; font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Roboto"; src: url("./assets/fonts/roboto-latin-wght-normal.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Roboto"; src: url("./assets/fonts/roboto-latin-wght-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("./assets/fonts/newsreader-latin-opsz-normal.woff2") format("woff2"); font-style: normal; font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("./assets/fonts/newsreader-latin-opsz-italic.woff2") format("woff2"); font-style: italic; font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-style: normal; font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("./assets/fonts/plus-jakarta-sans-latin-wght-italic.woff2") format("woff2"); font-style: italic; font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("./assets/hanken-grotesk-latin.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
 
 
