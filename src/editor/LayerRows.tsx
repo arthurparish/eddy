@@ -1,0 +1,183 @@
+import type { AudioMix, PropertyTrack } from './document';
+import type { LayerRow } from './editorViewModel';
+import type * as React from 'react';
+import { ActionMenu } from './ActionMenu';
+import { isMediaClip } from './mediaClips';
+import { AudioMagnifier, type AudioMagnifierHandle } from './AudioMagnifier';
+import { elementAncestry, elementDisplayName, elementIcon } from './editorViewModel';
+import type { CSSProperties, MutableRefObject, HTMLAttributes } from 'react';
+import { propertyMetadata, type SelectedTransition, transitionOutsideRange, activeRangeForElement, type CompositionDocument, type CompositionElement, type TransitionSegment, type AnimatableProperty } from './document';
+import { animationLabel, AnimationBar, TimelineMagnifier, type AnimationHandlers, type TimelineMagnifierHandle } from './TimelineAnimation';
+import { MediaClipBar } from './MediaClipBar';
+import type { EditorServerProps } from './editorTypes';
+import type { HistoryUpdate } from './useEditorHistory';
+
+export type LayerRowsProps = {
+  composition: CompositionDocument;
+  timelineSearch: string;
+  setTimelineSearch: React.Dispatch<React.SetStateAction<string>>;
+  jumpToTimelineMatch: () => void;
+  timelineMatches: CompositionElement[];
+  undo: () => void;
+  canUndo: boolean;
+  redo: () => void;
+  canRedo: boolean;
+  serverReadOnly: boolean;
+  addElement: (kind: "text" | "shape" | "polygon" | "filled-path" | "image" | "video" | "audio" | "path", source?: { url: string; name: string; audio?: boolean; durationSeconds?: number; }) => void;
+  setSvgInput: React.Dispatch<React.SetStateAction<{ elementId?: string; } | null>>;
+  selectedElement: CompositionElement | undefined;
+  selectElementFromCanvas: (id: string, additive?: boolean) => void;
+  groupSelection: () => void;
+  selectedIds: string[];
+  ungroupSelection: () => void;
+  canUngroup: boolean;
+  moveLayer: (id: string, direction: "front" | "back") => void;
+  setInspectorOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setRightPane: React.Dispatch<React.SetStateAction<"inspector" | "layers">>;
+  setConvertOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  duplicateElement: () => void;
+  duplicateTransition: () => void;
+  selectedTransition: SelectedTransition | null;
+  transitionContext: { element: CompositionElement; track: PropertyTrack; segment: TransitionSegment; } | undefined;
+  splitSelectedMedia: () => void;
+  frame: number;
+  detachSelectedAudio: () => Promise<void>;
+  audioBusy: boolean;
+  flashElement: (id: string) => void;
+  deleteSelection: () => void;
+  audioMagnifierOpen: boolean;
+  closeAudioMagnifier: () => void;
+  openAudioMagnifier: () => void;
+  magnifierOpen: boolean;
+  toggleMagnifier: () => void;
+  timelineSnap: boolean;
+  setTimelineSnap: React.Dispatch<React.SetStateAction<boolean>>;
+  setTimelineZoom: React.Dispatch<React.SetStateAction<number>>;
+  timelineZoom: number;
+  audioMagnifierRef: React.RefObject<AudioMagnifierHandle>;
+  server: EditorServerProps;
+  playing: boolean;
+  audioAuditionId: string | null;
+  seek: (next: number) => void;
+  changeAudioMix: (mix: AudioMix) => void;
+  updateSingle: (id: string, updater: (element: CompositionElement) => CompositionElement, historyKey?: string) => void;
+  setAudioAuditionId: React.Dispatch<React.SetStateAction<string | null>>;
+  enableSelectedAudio: () => Promise<void>;
+  timelineScrollRef: MutableRefObject<HTMLDivElement | null>;
+  timelinePlayheadClipRef: MutableRefObject<HTMLDivElement | null>;
+  seekFromTrack: (event: React.MouseEvent<HTMLElement>) => void;
+  rulerPlayheadRef: MutableRefObject<HTMLElement | null>;
+  timelineRows: LayerRow[];
+  collapsedTimeline: Set<string>;
+  visibleRanges: Map<string, { start: number; end: number; } | null>;
+  rows: LayerRow[];
+  replacementPreviewIds: string[];
+  transitionDropTargetId: string | null;
+  layerDrop: { id: string; position: "before" | "after"; } | null;
+  layerDragHandlers: (element: CompositionElement) => HTMLAttributes<HTMLElement>;
+  setCollapsedTimeline: React.Dispatch<React.SetStateAction<Set<string>>>;
+  selectElement: (id: string, additive?: boolean) => void;
+  setSelectedTransition: React.Dispatch<React.SetStateAction<SelectedTransition | null>>;
+  setMotionProperty: React.Dispatch<React.SetStateAction<AnimatableProperty>>;
+  commitContinuous: (key: string, next: HistoryUpdate<CompositionDocument>) => void;
+  endContinuous: (key?: string) => void;
+  setMagnifierOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setAudioMagnifierOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  animationHandlers: (selection: SelectedTransition) => AnimationHandlers;
+  timelinePlayheadRef: MutableRefObject<HTMLElement | null>;
+  magnifierRef: React.RefObject<TimelineMagnifierHandle>;
+  editTransition: (key: string, selection: SelectedTransition, updater: (segment: TransitionSegment) => TransitionSegment) => void;
+  showAnimationInInspector: () => void;
+};
+
+export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, undo, canUndo, redo, canRedo, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setInspectorOpen, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => (
+  <section className="timeline-panel">
+    <div className="timeline-head">
+      <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Timeline</b><span>{composition.elements.length} objects</span></div>
+      <div className="timeline-object-actions">
+        <label className={`timeline-search ${timelineSearch ? 'has-query' : ''}`}>
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            value={timelineSearch}
+            placeholder="Find names or text"
+            aria-label="Search timeline element names and text content"
+            onChange={(event) => setTimelineSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              jumpToTimelineMatch();
+            }}
+          />
+          {timelineSearch && <output aria-live="polite">{timelineMatches.length}</output>}
+        </label>
+        <button onClick={undo} disabled={!canUndo}>Undo</button><button onClick={redo} disabled={!canRedo}>Redo</button>
+        <ActionMenu label="Insert" disabled={serverReadOnly} items={[
+          {label:'Text',onSelect:()=>addElement('text')},{label:'Shape',onSelect:()=>addElement('shape')},{label:'Polygon',onSelect:()=>addElement('polygon')},{label:'Filled path',onSelect:()=>addElement('filled-path')},{label:'SVG…',onSelect:()=>setSvgInput({})},
+          {label:'Image',onSelect:()=>addElement('image'),divider:true},{label:'Video',onSelect:()=>addElement('video')},{label:'Motion path',onSelect:()=>addElement('path'),divider:true},
+        ]} />
+        <ActionMenu label="Object actions" items={[
+          {label:'Jump to parent',onSelect:()=>selectedElement?.parentId&&selectElementFromCanvas(selectedElement.parentId),disabled:!selectedElement?.parentId},
+          {label:'Group',onSelect:groupSelection,disabled:serverReadOnly||selectedIds.length<2},{label:'Ungroup',onSelect:ungroupSelection,disabled:serverReadOnly||!canUngroup},
+          {label:'Forward',onSelect:()=>selectedElement&&moveLayer(selectedElement.id,'front'),disabled:serverReadOnly||!selectedElement,divider:true},{label:'Back',onSelect:()=>selectedElement&&moveLayer(selectedElement.id,'back'),disabled:serverReadOnly||!selectedElement},
+          {label:'Convert type…',onSelect:()=>{setInspectorOpen(true);setRightPane('inspector');setConvertOpen(true);},disabled:serverReadOnly||!selectedElement||selectedElement.kind==='group'},
+          {label:'Duplicate object',onSelect:duplicateElement,disabled:serverReadOnly||!selectedElement,divider:true},{label:'Duplicate motion',onSelect:duplicateTransition,disabled:serverReadOnly||!selectedTransition||!transitionContext},
+          {label:'Split clip at playhead',onSelect:splitSelectedMedia,disabled:serverReadOnly||!selectedElement||!isMediaClip(selectedElement)||selectedElement.locked||frame<=selectedElement.inFrame||frame>=selectedElement.outFrame},
+          {label:'Detach Audio',onSelect:()=>void detachSelectedAudio(),disabled:serverReadOnly||!selectedElement?.videoAppearance||selectedElement.locked||audioBusy},
+          {label:'Flash in preview',onSelect:()=>selectedElement&&flashElement(selectedElement.id),disabled:!selectedElement},
+          {label:'Delete object',onSelect:deleteSelection,disabled:serverReadOnly||!selectedIds.length,divider:true},
+        ]} />
+      </div>
+      <div className="timeline-tools">
+        <button className={'timeline-magnify-toggle '+(audioMagnifierOpen?'is-active':'')} aria-label="Magnify selected audio" aria-pressed={audioMagnifierOpen} disabled={!selectedElement||!isMediaClip(selectedElement)} onClick={()=>audioMagnifierOpen?closeAudioMagnifier():openAudioMagnifier()}>Audio</button>
+        <button className={'timeline-magnify-toggle ' + (magnifierOpen ? 'is-active' : '')} aria-label="Magnify selected animation" aria-pressed={magnifierOpen} disabled={!composition.elements.some(element => element.tracks.some(track => track.segments.length))} onClick={toggleMagnifier}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg>Magnify</button>
+        <button disabled={serverReadOnly} className={`timeline-snap-toggle ${timelineSnap ? 'is-active' : ''}`} aria-pressed={timelineSnap} title="Soft-snap transition edges to nearby boundaries and row drops" onClick={() => setTimelineSnap((value) => !value)}>Snap</button>
+        <div className="timeline-zoom"><span>Zoom</span><button aria-label="Zoom timeline out" onClick={() => setTimelineZoom((value) => Math.max(1, value - 0.25))}>−</button><b>{Math.round(timelineZoom * 100)}%</b><button aria-label="Zoom timeline in" onClick={() => setTimelineZoom((value) => Math.min(3, value + 0.25))}>+</button></div>
+      </div>
+    </div>
+    {audioMagnifierOpen && selectedElement && isMediaClip(selectedElement) && <AudioMagnifier ref={audioMagnifierRef} document={composition} element={selectedElement} frame={frame} disabled={serverReadOnly||server.projectBusy||playing||elementAncestry(composition,selectedElement).some(item=>item.locked)} busy={audioBusy} audition={audioAuditionId===selectedElement.id}
+      onSeek={seek} onMix={changeAudioMix} onSourceStart={value=>updateSingle(selectedElement.id,element=>element.audioAppearance?{...element,audioAppearance:{...element.audioAppearance,sourceStartFrame:value}}:{...element,videoAppearance:{...element.videoAppearance!,sourceStartFrame:value}})}
+      onSplit={splitSelectedMedia} onDetach={()=>void detachSelectedAudio()} onAudition={()=>setAudioAuditionId(current=>current===selectedElement.id?null:selectedElement.id)} onClose={closeAudioMagnifier}
+      onEnable={()=>void enableSelectedAudio()}/>}
+    <div ref={timelineScrollRef} className="timeline-scroll" hidden={audioMagnifierOpen || magnifierOpen && Boolean(transitionContext)} style={{ '--timeline-width': `${Math.round(900 * timelineZoom)}px` } as CSSProperties} onScroll={event => {
+      if (timelinePlayheadClipRef.current) timelinePlayheadClipRef.current.style.clipPath = `inset(0 0 0 ${event.currentTarget.scrollLeft}px)`;
+    }}>
+      <div className="timeline-content">
+      <div className="timeline-ruler"><span aria-hidden="true" /><div data-time-track onClick={seekFromTrack}>{Array.from({ length: 7 }, (_, index) => Math.round((composition.duration / 6) * index)).map((tick) => <i key={tick} style={{ left: `${tick / composition.duration * 100}%` }}><b>{(tick / composition.fps).toFixed(0)}s</b></i>)}<em ref={rulerPlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(900 * timelineZoom)}px)` }} /></div></div>
+      {timelineRows.map(({ element, depth, position }) => {
+        const selected = selectedIds.includes(element.id), collapsed = collapsedTimeline.has(element.id);
+        const lanes = collapsed ? [] : element.tracks.flatMap(track => track.segments.map(segment => ({ property: track.property, segment })));
+        const rowHeight = 36 + lanes.length * 22, visibleRange = visibleRanges.get(element.id);
+        const expandable = element.tracks.some(track => track.segments.length) || rows.some(row => row.element.parentId === element.id);
+        const searchMatch = timelineSearch.trim() !== '' && timelineMatches.some(match => match.id === element.id);
+        return <div key={element.id} data-element-row data-element-id={element.id} className={`timeline-object ${replacementPreviewIds.includes(element.id)?'is-ripple-target':''} ${selected ? 'is-expanded' : ''} ${transitionDropTargetId === element.id ? 'is-transition-target' : ''} ${searchMatch ? 'is-search-match' : ''} ${timelineSearch.trim() && !searchMatch ? 'is-search-muted' : ''}`}>
+          <div className="timeline-summary-row" style={{ height: rowHeight }}>
+            <div className={`timeline-layer-cell ${layerDrop?.id === element.id ? `is-drop-${layerDrop.position}` : ''}`} {...layerDragHandlers(element)}>
+              <div className="timeline-layer-header" style={{ paddingLeft: 10 + depth * 16 }}>
+                <button className="timeline-disclosure" disabled={!expandable} aria-label={(collapsed ? 'Expand ' : 'Collapse ') + elementDisplayName(element.name) + ' timeline rows'} aria-expanded={!collapsed} onClick={() => setCollapsedTimeline(current => { const next = new Set(current); if (next.has(element.id)) next.delete(element.id); else next.add(element.id); return next; })}><svg viewBox="0 0 12 12" aria-hidden="true"><path d={collapsed ? 'm4 2 4 4-4 4' : 'm2 4 4 4 4-4'} /></svg></button>
+                <button className="timeline-layer-select" onClick={event => selectElement(element.id, event.shiftKey || event.ctrlKey || event.metaKey)}><i>{elementIcon(element.kind)}</i><span>{elementDisplayName(element.name)}</span><small title={`Layer position ${position}`}>L{position}</small></button>
+                <button className="timeline-flash" title="Flash this object in the preview" aria-label={`Flash ${elementDisplayName(element.name)} in preview`} onClick={() => flashElement(element.id)}><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M9 1 2 11h5l-1 8 8-11H9z" /></svg></button>
+                <button disabled={serverReadOnly} className={element.visible ? '' : 'is-muted'} title={element.visible ? 'Hide in preview' : 'Show in preview'} aria-label={`${element.visible ? 'Hide' : 'Show'} ${elementDisplayName(element.name)} in preview`} onClick={() => updateSingle(element.id, item => ({ ...item, visible: !item.visible }))}><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 8s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z" /><circle cx="10" cy="8" r="2.5" />{!element.visible && <path d="m2 1 16 14" />}</svg></button>
+                <button disabled={serverReadOnly} className={element.locked ? 'is-active' : ''} title={element.locked ? 'Unlock object' : 'Lock object'} aria-label={`${element.locked ? 'Unlock' : 'Lock'} ${elementDisplayName(element.name)}`} onClick={() => updateSingle(element.id, item => ({ ...item, locked: !item.locked }))}><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="3" y="9" width="10" height="9" rx="1" /><path d={element.locked ? 'M5 9V6a3 3 0 0 1 6 0v3' : 'M5 9V6a3 3 0 0 1 6 0'} /></svg></button>
+              </div>
+              <div className="timeline-property-labels">{lanes.map(({ property, segment }) => <button key={segment.id} style={{ paddingLeft: 44 + depth * 16, "--branch-offset": 28 + depth * 16 + "px" } as CSSProperties} onClick={() => { selectElement(element.id); setSelectedTransition({ elementId: element.id, property, segmentId: segment.id }); setMotionProperty(property); }}><i style={{ background: propertyMetadata(property).colour }} /><span>{animationLabel(property, element)}</span></button>)}</div>
+            </div>
+            <div className="timeline-track object-track-sheet" data-time-track>
+              {visibleRange && <span className="timeline-visibility-fill" aria-label={'Active range for ' + elementDisplayName(element.name)} title={`Active: frames ${visibleRange.start}–${visibleRange.end} (end exclusive, including parent timing)`} style={{ left: visibleRange.start / composition.duration * 100 + '%', width: (visibleRange.end - visibleRange.start) / composition.duration * 100 + '%' }} />}
+              <div className="object-time-header" onClick={event => { selectElement(element.id); seekFromTrack(event); }} />
+              {isMediaClip(element) && <MediaClipBar document={composition} element={element} disabled={serverReadOnly||server.projectBusy||playing||elementAncestry(composition,element).some(item=>item.locked)} onSelect={()=>selectElement(element.id)} onChange={next=>commitContinuous(`media:${element.id}:range`,next)} onEnd={()=>endContinuous(`media:${element.id}:range`)} onMagnify={()=>{selectElement(element.id);setMagnifierOpen(false);setSelectedTransition(null);setAudioMagnifierOpen(true);}}/>}
+              {lanes.map(({ property, segment }, index) => {
+                const selection: SelectedTransition = { elementId: element.id, property, segmentId: segment.id };
+                return <div key={segment.id} className="property-lane" style={{ top: 36 + index * 22 }} onClick={seekFromTrack}><AnimationBar element={element} property={property} segment={segment} range={{ start: 0, end: composition.duration }} selected={selectedTransition?.elementId === element.id && selectedTransition.segmentId === segment.id} dormant={transitionOutsideRange(activeRangeForElement(composition, element), segment, composition.duration)} disabled={serverReadOnly || element.locked} handlers={animationHandlers(selection)} /></div>;
+              })}
+            </div>
+          </div>
+        </div>;
+      })}
+      <div ref={timelinePlayheadClipRef} className="timeline-playhead" aria-hidden="true"><em ref={timelinePlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(900 * timelineZoom)}px)` }} /></div>
+      <div className="timeline-stack-end"><span>Back of stack</span></div>
+      </div>
+    </div>
+    {magnifierOpen && transitionContext && selectedTransition && <TimelineMagnifier ref={magnifierRef} key={selectedTransition.elementId + ':' + selectedTransition.segmentId} element={transitionContext.element} property={selectedTransition.property} segment={transitionContext.segment} duration={composition.duration} fps={composition.fps} frame={frame} disabled={serverReadOnly || transitionContext.element.locked} handlers={animationHandlers(selectedTransition)} onSeek={seek} onEasingChange={easing => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, easing }))} onCurveChange={curve => editTransition('transition:' + selectedTransition.segmentId + ':curve', selectedTransition, segment => ({ ...segment, curve, easing: undefined }))} onCurveEnd={() => endContinuous('transition:' + selectedTransition.segmentId + ':curve')} onShowInspector={showAnimationInInspector} onClose={() => { setMagnifierOpen(false); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Magnify selected animation"]')?.focus()); }} />}
+  </section>
+);

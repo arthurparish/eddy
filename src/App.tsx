@@ -11,6 +11,7 @@ import { PerspectiveControls } from './editor/PerspectiveControls';
 import { FocusedPerspectiveEditor, localPlaneDocument } from './editor/FocusedPerspectiveEditor';
 import { PreviewFit } from './editor/PreviewFit';
 import { MenuSelect } from './editor/MenuSelect';
+import { PREVIEW_PLAYBACK_RATES, Transport, type PreviewPlaybackRate } from './editor/Transport';
 import { FocusedPathEditor } from './editor/FocusedPathEditor';
 import { movePathNode, pathNodes } from './editor/pathGeometry';
 import type { FilledPathSegment } from './editor/document';
@@ -92,10 +93,8 @@ import {
   resizedComposition,
 } from './editor/editorViewModel';
 
-type PreviewPlaybackRate = 0.5 | 1 | 1.5 | 2;
 const playbackRateStorageKey = 'eddy.preview-playback-rate.v1';
 const DEFAULT_PREVIEW_PLAYBACK_RATE: PreviewPlaybackRate = 1;
-const PREVIEW_PLAYBACK_RATES: PreviewPlaybackRate[] = [0.5, 1, 1.5, 2];
 const DETACHED_SYNC_INTERVAL_MS = 2000;
 
 const detachedPreviewRuntime: { popup: Window | null; sessionId: string | null } = {
@@ -114,148 +113,17 @@ const readPreviewPlaybackRate = (): PreviewPlaybackRate => {
 
 const recordTimelineRender = () => markDiagnostic('timelineRenders');
 
-type ConvertibleKind = Exclude<CompositionElement['kind'], 'group'>;
 
-const NumberField = ({ label, value, unit, step = 1, min, max, status, onChange, onEditEnd }: { label: string; value: number; unit?: string; step?: number; min?: number; max?: number; status?: string; onChange: (value: number) => void; onEditEnd?: () => void }) => {
-  const displayValue = Number.isFinite(value) ? value : 0;
-  return <label className={`number-field ${status ? 'is-animated-value' : ''}`}>
-    <span>{label}{status && <em title={`${status}. The input sets the default value. A transition sets the canvas value at this frame.`}>{status}</em>}</span>
-    <div><NumericInput aria-label={label} min={min} max={max} value={Number(displayValue.toFixed(step < 1 ? Math.ceil(-Math.log10(step)) : 2))} step={step} onCommit={onChange} onEditEnd={onEditEnd} />{unit && <i>{unit}</i>}</div>
-  </label>;
-};
+import type { ConvertibleKind, EditorPreviewHandle, EditorServerProps, SaveState, SaveStateKind, ServerWorkspace } from './editor/editorTypes';
+import type { HistoryUpdate } from './editor/useEditorHistory';
+import { ProjectSettings } from './editor/ProjectSettings';
+import { SelectionPanel } from './editor/SelectionPanel';
+import { LayerRows } from './editor/LayerRows';
+import { EditorShell } from './editor/EditorShell';
+import { ColourField, ImageElementPreview, ImageSourceField, NumberField, ShapeElementPreview, TextContentField } from './editor/InspectorFields';
 
-const ColourField = ({ label, value, onChange, onEditEnd }: { label: string; value: string; onChange: (value: string) => void; onEditEnd?: () => void }) => (
-  <label className="colour-field">
-    <span>{label}</span>
-    <input type="color" value={value.startsWith('#') && value.length === 7 ? value : '#ffffff'} onChange={(event) => onChange(event.target.value)} onBlur={onEditEnd} />
-    <input aria-label={`${label} value`} value={value} onChange={(event) => onChange(event.target.value)} onBlur={onEditEnd} />
-  </label>
-);
+export type { EditorPreviewHandle, ServerWorkspace } from './editor/editorTypes';
 
-const TextContentField = ({ value, onCommit, onEditEnd }: { value: string; onCommit: (value: string) => void; onEditEnd: () => void }) => {
-  const [draft, setDraft] = useState(value);
-  const commitRef = useRef(onCommit);
-  const editEndRef = useRef(onEditEnd);
-  const timerRef = useRef<number | null>(null);
-  commitRef.current = onCommit;
-  editEndRef.current = onEditEnd;
-
-  useEffect(() => setDraft(value), [value]);
-
-  useEffect(() => {
-    if (draft === value) return;
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      commitRef.current(draft);
-    }, 180);
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    };
-  }, [draft, value]);
-
-  const finish = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-    if (draft !== value) commitRef.current(draft);
-    editEndRef.current();
-  };
-
-  return <label className="text-field"><span>Text</span><textarea value={draft} rows={4} onChange={(event) => setDraft(event.target.value)} onBlur={finish} /></label>;
-};
-
-const ShapeElementPreview = ({ element, frame }: { element: CompositionElement; frame: number }) => {
-  const width = Math.max(1, resolveProperty(element, 'width', frame) * resolveProperty(element, 'scaleX', frame));
-  const height = Math.max(1, resolveProperty(element, 'height', frame) * resolveProperty(element, 'scaleY', frame));
-  const appearance = element.shapeAppearance!;
-  const maxDimension = Math.max(width, height);
-  const previewScale = Math.min(1, 120 / maxDimension);
-  return <div className="element-isolation-preview">
-    <span>Element preview · frame {frame}</span>
-    <div className="element-preview-stage">
-      <div style={{
-        width: Math.max(8, width * previewScale),
-        height: Math.max(8, height * previewScale),
-        background: appearance.fill,
-        border: appearance.borderWidth ? `${Math.max(1, appearance.borderWidth * previewScale)}px solid ${appearance.borderColor}` : undefined,
-        borderRadius: appearance.ellipse ? '50%' : Math.min(60, appearance.radius * previewScale),
-        transform: `perspective(600px) rotateX(${resolveProperty(element, 'rotationX', frame)}deg) rotateY(${resolveProperty(element, 'rotationY', frame)}deg) rotateZ(${resolveProperty(element, 'rotation', frame)}deg) skew(${resolveProperty(element, 'skewX', frame)}deg, ${resolveProperty(element, 'skewY', frame)}deg)`,
-        transformStyle: 'preserve-3d',
-        opacity: resolveProperty(element, 'opacity', frame),
-      }} />
-    </div>
-  </div>;
-};
-
-const ImageSourceField = ({ value, onCommit, video = false }: { value: string; onCommit: (value: string) => void; video?: boolean }) => {
-  const [draft, setDraft] = useState(value);
-
-  useEffect(() => setDraft(value), [value]);
-  const result = useMemo(() => normaliseImageSourceInput(draft), [draft]);
-  const apply = () => {
-    if (result.error) return;
-    setDraft(result.value);
-    if (result.value !== value) onCommit(result.value);
-  };
-  const addressField = <>
-    <label className="text-field"><span>{video ? 'Video URL' : 'Image URL'}</span><input value={draft} spellCheck={false} autoCapitalize="none" autoCorrect="off" placeholder="/api/projects/…/assets/…" onChange={(event) => setDraft(event.target.value)} onBlur={apply} onKeyDown={(event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        apply();
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setDraft(value);
-      }
-    }} /></label>
-    <div className={`image-source-status ${result.error ? 'is-error' : ''}`}><span>{result.error ?? result.note}</span><button type="button" disabled={Boolean(result.error) || result.value === value} onMouseDown={(event) => event.preventDefault()} onClick={apply}>Apply</button></div>
-  </>;
-  return <div className="image-source-control">
-      <small>Choose and use assets in Media.</small>
-      <details className="sites-image-address"><summary>{video ? 'Video address' : 'Image address'}</summary>{addressField}</details>
-  </div>;
-};
-
-const ImageElementPreview = ({ element }: { element: CompositionElement }) => {
-  const source = resolveImageSource(element.imageAppearance?.src ?? '');
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [source]);
-  return <div className="element-isolation-preview">
-    <span>Element preview</span>
-    <div className="element-preview-stage">
-      {source && !failed
-        ? <img key={source} src={source} alt="" onError={() => setFailed(true)} style={{ maxWidth: '88%', maxHeight: '88%', objectFit: element.imageAppearance?.fit ?? 'contain', borderRadius: element.imageAppearance?.radius ?? 0 }} />
-        : <div className="image-preview-empty"><b>{failed ? 'Image unavailable' : 'No image selected'}</b></div>}
-    </div>
-  </div>;
-};
-
-export type ServerWorkspace = { projectTitle?: string; workspaceRevision: number; committedRevision: number | null; workingRevision: number | null; currentRunId: string | null; workingDirty: boolean; sourceRevision: number; document: CompositionDocument };
-export type EditorPreviewHandle = { document: CompositionDocument; viewKey?: string; player: PlayerRef; element: HTMLDivElement; seek: (frame: number) => void; play: () => void; pause: () => void };
-type EditorServerProps = {
-  initialWorkspace: ServerWorkspace;
-  userId: string;
-  readOnly: boolean;
-  onExit: () => void;
-  onLockLost: (message: string) => void;
-  onWorkspaceRevisionChange: (revision: number, savedDocument: CompositionDocument, state: Pick<ServerWorkspace, 'workingRevision' | 'committedRevision' | 'workingDirty'>) => void;
-  onSaveStateChange: (saved: boolean) => void;
-  onNewProject: () => void;
-  onImportProject: () => void;
-  exportPanel: ReactNode;
-  mediaPanel: ReactNode | ((context: EditorMediaContext) => ReactNode);
-  onCreateCheckpoint?: () => Promise<void>;
-  historyPanel: ReactNode;
-  onPaneChange: (pane: 'project' | 'media' | 'script' | 'agent' | 'history') => void;
-  agentActive: boolean;
-  projectBusy: boolean;
-  viewStatus?: ReactNode;
-  onShowHistory: () => void;
-  uploadImage: (file: File) => Promise<string>;
-};
-
-type SaveStateKind = 'saved' | 'saving' | 'network' | 'auth' | 'lock-lost' | 'conflict' | 'server-error';
-type SaveState = { kind: SaveStateKind; label: string; detail?: string };
 
 export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: { workspaceId: string; server: EditorServerProps; activity?: ReactNode; previewHandle?: MutableRefObject<EditorPreviewHandle | null>; viewKey?: string }) => {
   markDiagnostic('appRenders');
@@ -1719,21 +1587,27 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const sidebarIcon = (right = false) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={`M3 4h18v16H3ZM${right ? 15 : 9} 4v16`} /></svg>;
   const paneIcons = {script:'M5 3h14v18H5ZM8 7h8M8 11h8M8 15h5',project:'M4 7h16M4 17h16M8 4v6M16 14v6',media:'M3 5h18v14H3ZM4 17l6-6 4 4 3-3 4 5',agent:'M5 6h14v12H5ZM9 10h.1M15 10h.1M9 14h6M12 3v3',history:'M4 6v5h5M5 10a8 8 0 1 1 0 7M12 7v5l3 2'};
   return (
-    <main className={`studio-shell sites-editor ${serverReadOnly ? 'is-read-only' : ''}`}>
-      {svgInput && <SvgImportDialog replace={!!svgInput.elementId} onClose={()=>setSvgInput(null)} onApply={geometry=>{
-        if(serverReadOnly||server.projectBusy)throw new Error('This composition is currently read only.');
-        if(svgInput.elementId){const next=replacePolygonFromSvg(compositionRef.current,svgInput.elementId,geometry);commit(next);setSelectedPolygonPoint(0);}
-        else {const elements=elementsFromSvg(geometry,compositionRef.current,frame);commit(current=>({...current,elements:[...current.elements,...elements]}));setSelectedIds([elements[0].id]);}
-      }}/>}
-      <div className={`studio-workspace ${projectPane === 'media' ? 'media-open' : projectPane === 'script' ? 'script-open' : ''} ${projectOpen ? '' : 'project-collapsed'} ${inspectorOpen ? '' : 'inspector-collapsed'}`}>
-        <nav className="project-rail" aria-label="Project controls">
-          <button aria-label="Back to Projects" title="Back to Projects" onClick={server.onExit}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 7l5 5-5 5M8 12h11" /></svg></button>
-          <button aria-label={projectOpen ? 'Collapse project sidebar' : 'Expand project sidebar'} title={projectOpen ? 'Collapse project sidebar' : 'Expand project sidebar'} aria-expanded={projectOpen} onClick={() => setProjectOpen(value => !value)}>{sidebarIcon()}</button>
-          {(['project','media','script','agent'] as const).map(pane => <button key={pane} className={projectOpen && projectPane === pane ? 'is-active' : ''} aria-label={`${pane[0].toUpperCase()+pane.slice(1)} controls`} title={pane[0].toUpperCase()+pane.slice(1)} aria-pressed={projectOpen && projectPane === pane} aria-expanded={projectOpen && projectPane === pane} onClick={() => openProjectPane(pane)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paneIcons[pane]} /></svg>{pane === 'agent' && server.agentActive && <i className="agent-flag" aria-label="Agent changes" />}</button>)}
-          <span className="rail-space" />
-          <button aria-label="History controls" title="History" aria-pressed={projectOpen && projectPane === 'history'} aria-expanded={projectOpen && projectPane === 'history'} className={projectOpen && projectPane === 'history' ? 'is-active' : ''} disabled={!(projectOpen && projectPane === 'history') && (saveState.kind !== 'saved' || server.projectBusy)} onClick={() => openProjectPane('history')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paneIcons.history} /></svg></button>
-          <b className="rail-brand">Eddy<span>.</span></b>
-        </nav>
+    <EditorShell server={server} projectOpen={projectOpen} setProjectOpen={setProjectOpen} sidebarIcon={sidebarIcon} projectPane={projectPane} openProjectPane={openProjectPane} paneIcons={paneIcons} saveState={saveState} readOnly={serverReadOnly} workspaceClassName={`studio-workspace ${projectPane === 'media' ? 'media-open' : projectPane === 'script' ? 'script-open' : ''} ${projectOpen ? '' : 'project-collapsed'} ${inspectorOpen ? '' : 'inspector-collapsed'}`}
+      before={<>
+          {svgInput && <SvgImportDialog replace={!!svgInput.elementId} onClose={()=>setSvgInput(null)} onApply={geometry=>{
+            if(serverReadOnly||server.projectBusy)throw new Error('This composition is currently read only.');
+            if(svgInput.elementId){const next=replacePolygonFromSvg(compositionRef.current,svgInput.elementId,geometry);commit(next);setSelectedPolygonPoint(0);}
+            else {const elements=elementsFromSvg(geometry,compositionRef.current,frame);commit(current=>({...current,elements:[...current.elements,...elements]}));setSelectedIds([elements[0].id]);}
+          }}/>}
+      </>}
+      after={<>
+          {saveConflict && <div className="project-confirm-backdrop">
+            <section className="project-confirm-dialog" role="dialog" aria-modal="true">
+              <h2>Server project changed</h2>
+              <p>{recoveryUnavailable ? 'Browser recovery storage is unavailable. Export local JSON before leaving.' : 'Your unsent document is preserved in browser recovery storage.'} The server is now at revision {saveConflict.currentRevision}; Eddy will not merge or overwrite it automatically.</p>
+              <footer>
+                <button disabled={recoveryUnavailable} onClick={() => setProjectDataNotice({ tone: 'info', message: 'The local recovery copy remains stored in this browser.' })}>Keep local recovery copy</button>
+                <button onClick={exportProjectJson}>Export local version as JSON</button>
+                <button className="accent-button" onClick={() => window.location.reload()}>Reload server version</button>
+              </footer>
+            </section>
+          </div>}
+      </>}>
         <section className={`stage-panel ${polygonEditing || maskEditing || pathEditing || perspectiveEditId || perspectiveContentsId ? 'is-geometry-focused' : ''}`}>
           {perspectiveEditId&&selectedElement?.perspective?.enabled&&<FocusedPerspectiveEditor key={selectedElement.id} composition={composition} element={selectedElement} frame={frame}
             onChange={perspective=>updateSingle(selectedElement.id,element=>({...element,perspective}),`perspective:${selectedElement.id}:geometry`)} onEnd={()=>endContinuous(`perspective:${selectedElement.id}:geometry`)} onDone={()=>{endContinuous(`perspective:${selectedElement.id}:geometry`);setPerspectiveEditId(null);}}/>}
@@ -1780,33 +1654,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
               </PreviewFit>
             </div>
           )}
-          <div className="transport">
-            <button className="play-button" aria-label={playing ? 'Pause preview' : 'Play preview'} onClick={() => playing ? pausePlayback() : startPlayback()}>{playing ? 'Pause' : 'Play'}</button>
-            <button className="transport-restart" onClick={() => seek(0)}>Restart</button>
-            <label className="transport-number-control transport-frame-control"><span>Frame</span><NumericInput ref={transportFrameRef} aria-label="Current frame" min="0" max={composition.duration - 1} value={frame} onFocus={pausePlayback} onCommit={seek} /></label>
-            <label className="transport-number-control transport-time-control"><span>Time</span><NumericInput ref={transportTimeRef} aria-label="Current time" min="0" max={composition.duration / composition.fps} step="0.01" value={(frame / composition.fps).toFixed(2)} onFocus={pausePlayback} onCommit={value => seek(value * composition.fps)} /><i>s</i></label>
-            <input
-              ref={transportScrubberRef}
-              className="transport-scrubber"
-              type="range"
-              min="0"
-              max={composition.duration - 1}
-              defaultValue={frame}
-              aria-label="Playback position"
-              onPointerDown={beginScrubberDrag}
-              onInput={(event) => {
-                const next = Number(event.currentTarget.value);
-                if (scrubberDraggingRef.current) previewScrubberFrame(next);
-                else seek(next);
-              }}
-              onPointerUp={(event) => finishScrubberDrag(Number(event.currentTarget.value))}
-              onPointerCancel={(event) => finishScrubberDrag(Number(event.currentTarget.value))}
-              onBlur={(event) => finishScrubberDrag(Number(event.currentTarget.value))}
-            />
-            <label className="preview-rate-control"><span>Speed</span><MenuSelect aria-label="Preview speed" value={previewPlaybackRate} onChange={(event) => setPreviewPlaybackRate(Number(event.target.value) as PreviewPlaybackRate)}>{PREVIEW_PLAYBACK_RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}</MenuSelect></label>
-            <button className="transport-dock" onClick={detached ? closeDetachedPreview : detachPreview}>{detached ? 'Dock' : 'Detach'}</button>
-            <b className={`transport-connection${detached ? ' is-connected' : ''}`}>{detached ? 'Connected' : 'Docked'}</b>
-          </div>
+          <Transport playing={playing} pausePlayback={pausePlayback} startPlayback={startPlayback} seek={seek} transportFrameRef={transportFrameRef} composition={composition} frame={frame} transportTimeRef={transportTimeRef} transportScrubberRef={transportScrubberRef} beginScrubberDrag={beginScrubberDrag} scrubberDraggingRef={scrubberDraggingRef} previewScrubberFrame={previewScrubberFrame} finishScrubberDrag={finishScrubberDrag} previewPlaybackRate={previewPlaybackRate} setPreviewPlaybackRate={setPreviewPlaybackRate} detached={detached} closeDetachedPreview={closeDetachedPreview} detachPreview={detachPreview} />
         </section>
 
         <section className="control-panel" hidden={!projectOpen}>
@@ -1837,36 +1685,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
             {server.viewStatus}
           </header>
           <div className="control-panel-body">
-            <div hidden={projectPane !== 'project'}>
-              <div className="project-pane-heading"><h2>Project</h2><ActionMenu label="File" items={[
-                {label:'New project…',onSelect:server.onNewProject},
-                {label:'Import JSON…',onSelect:server.onImportProject},
-                {label:'Export JSON',onSelect:exportProjectJson,divider:true},
-                {label:'Create History Checkpoint',disabled:serverReadOnly||server.projectBusy||saveState.kind!=='saved',divider:true,onSelect:()=>{void server.onCreateCheckpoint?.().then(()=>{setProjectDataNotice({tone:'success',message:'History checkpoint ready.'});setProjectPane('history');setProjectOpen(true);server.onPaneChange('history');}).catch(error=>setProjectDataNotice({tone:'error',message:String(error)}));}},
-              ]} /></div>
-              {projectDataNotice && <p className={`project-data-notice is-${projectDataNotice.tone}`} role={projectDataNotice.tone === 'error' ? 'alert' : 'status'}>{projectDataNotice.message}</p>}
-            <section className="control-section">
-              <h2>Canvas</h2>
-              <div className="canvas-resolution">
-                <label><span>Format</span><MenuSelect disabled={serverReadOnly} value={['1600x900', '1920x1080', '1080x1080', '1080x1350', '1080x1920'].includes(resolutionName) ? resolutionName : 'custom'} onChange={(event) => {
-                  if (event.target.value === 'custom') return;
-                  const [width, height] = event.target.value.split('x').map(Number);
-                  commit((current) => resizedComposition(current, width, height));
-                }}><option value="1600x900">16:9 · 1600 × 900</option><option value="1920x1080">16:9 · 1920 × 1080</option><option value="1080x1080">Square · 1080 × 1080</option><option value="1080x1350">Portrait · 1080 × 1350</option><option value="1080x1920">Story · 1080 × 1920</option><option value="custom">Custom</option></MenuSelect></label>
-                <label><span>Width</span><NumericInput aria-label="Canvas width" disabled={serverReadOnly} min="320" max="7680" value={composition.width} onCommit={value => commitContinuous('canvas:width', current => resizedComposition(current, value, current.height))} onEditEnd={() => endContinuous('canvas:width')} /></label>
-                <i>×</i>
-                <label><span>Height</span><NumericInput aria-label="Canvas height" disabled={serverReadOnly} min="320" max="7680" value={composition.height} onCommit={value => commitContinuous('canvas:height', current => resizedComposition(current, current.width, value))} onEditEnd={() => endContinuous('canvas:height')} /></label>
-                <button disabled={serverReadOnly} className={reframeMode ? 'is-active' : ''} aria-pressed={reframeMode} title="Show the output frame over the unchanged animation world and drag it to reframe" onClick={() => { if (!reframeMode && playingRef.current) pausePlayback(); setReframeMode((value) => !value); }}>Reframe</button>
-                <button disabled={serverReadOnly} title={centreWorking ? 'Cancel Centre calculation' : 'Centre the output frame on the authored composition bounds'} onClick={centreCamera}>{centreWorking ? 'Cancel Centre…' : 'Centre'}</button>
-              </div>
-            </section>
-              <section className="control-section"><h2>Timing</h2><fieldset disabled={serverReadOnly} className="two-column-fields">
-                <NumberField label="Frame rate" unit="fps" value={composition.fps} onChange={value => { if(value > 0 && value <= 120) commitContinuous('canvas:fps',current => ({...current,fps:value})); }} onEditEnd={() => endContinuous('canvas:fps')} />
-                <NumberField label="Duration" unit="s" step={0.01} value={composition.duration/composition.fps} onChange={value => { const duration=Math.round(value*composition.fps); if(duration >= 1 && duration <= 1_000_000) commitContinuous('canvas:duration',current => ({...current,duration})); }} onEditEnd={() => endContinuous('canvas:duration')} />
-              </fieldset></section>
-              <section className="control-section"><h2>View</h2><label className="text-field"><span>Canvas zoom</span><MenuSelect aria-label="Canvas zoom" value={canvasZoom} onChange={event => setCanvasZoom(event.target.value)}><option value="fit">Fit composition</option><option value="100">100%</option><option value="50">50%</option><option value="25">25%</option></MenuSelect></label></section>
-              <section className="control-section"><h2>Export</h2>{server.exportPanel}</section>
-            </div>
+            <ProjectSettings projectPane={projectPane} server={server} exportProjectJson={exportProjectJson} serverReadOnly={serverReadOnly} saveState={saveState} setProjectDataNotice={setProjectDataNotice} setProjectPane={setProjectPane} setProjectOpen={setProjectOpen} projectDataNotice={projectDataNotice} resolutionName={resolutionName} commit={commit} composition={composition} commitContinuous={commitContinuous} endContinuous={endContinuous} reframeMode={reframeMode} playingRef={playingRef} pausePlayback={pausePlayback} setReframeMode={setReframeMode} centreWorking={centreWorking} centreCamera={centreCamera} canvasZoom={canvasZoom} setCanvasZoom={setCanvasZoom} />
             <div hidden={projectPane !== 'script'}><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={projectOpen && projectPane === 'script'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></div>
             <div hidden={projectPane !== 'media'}>{typeof server.mediaPanel === 'function' ? server.mediaPanel({
               document:composition,selectedElement,
@@ -1917,331 +1736,13 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
             <small>Alt-click the canvas to select a painted child.</small>
           </nav>}
 
-          <fieldset id="object-inspector" className="inspector-readonly" role="tabpanel" aria-labelledby="inspector-tab" hidden={rightPane !== 'inspector'} disabled={serverReadOnly}>
-          {!selectedIds.length && <div className="empty-inspector"><b>Select an object</b><p>Edit its content, layout, appearance and individual property transitions.</p></div>}
-          {selectedIds.length > 1 && <div className="inspector-scroll"><section><h3>Batch layout</h3><p className="section-note">Changes apply directly to every selected object.</p><div className="button-grid"><button onClick={() => alignSelection('left')}>Align left</button><button onClick={() => alignSelection('center')}>Align centre</button><button onClick={() => alignSelection('right')}>Align right</button></div><div className="nudge-grid"><button onClick={() => nudge(-10, 0)}>← 10</button><button onClick={() => nudge(0, -10)}>↑ 10</button><button onClick={() => nudge(0, 10)}>↓ 10</button><button onClick={() => nudge(10, 0)}>10 →</button></div><NumberField label="Opacity" unit="%" value={editorValue('opacity', selectedIds.reduce((sum, id) => sum + (getElement(composition, id)?.base.opacity ?? 0), 0) / selectedIds.length)} onChange={(value) => setBase('opacity', documentValue('opacity', value))} /></section></div>}
-          {selectedElement && <div className="inspector-scroll">
-            <section>
-              <h3>Object</h3>
-              <label className="text-field"><span>Name</span><input value={elementDisplayName(selectedElement.name)} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, name: event.target.value }), `element:${selectedElement.id}:name`)} onBlur={() => endContinuous(`element:${selectedElement.id}:name`)} /></label>
-              {selectedElement.kind === 'text' && <TextContentField key={selectedElement.id} value={selectedElement.text ?? ''} onCommit={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, text: value }), `element:${selectedElement.id}:text`)} onEditEnd={() => endContinuous(`element:${selectedElement.id}:text`)} />}
-              {selectedElement.kind === 'image' && selectedElement.imageAppearance && <><ImageSourceField value={selectedElement.imageAppearance.src} onCommit={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, imageAppearance: { ...element.imageAppearance!, src: value } }))} /><label className="text-field"><span>Fit</span><MenuSelect value={selectedElement.imageAppearance.fit} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, imageAppearance: { ...element.imageAppearance!, fit: event.target.value as 'contain' | 'cover' } }))}><option value="contain">Contain</option><option value="cover">Cover</option></MenuSelect></label></>}
-            </section>
-            {selectedElement.kind !== 'audio' && <section>
-              <h3>Layout</h3>
-              {selectedElement.tracks.length > 0 && <p className="section-note animated-value-note"><b>Default value and canvas value</b>The input sets the saved default value. The label shows the canvas value at the current frame. Edit the transition to change an animated value.</p>}
-              <div className="two-column-fields">{(['x', 'y', 'width', 'height', 'rotation', 'opacity'] as AnimatableProperty[]).map((property) => <NumberField key={property} label={propertyMetadata(property).label.replace('Position ', '')} status={animatedStatus(property)} unit={propertyMetadata(property).unit} step={propertyMetadata(property).step} value={editorValue(property, defaultProperty(selectedElement, property))} onChange={(value) => setBase(property, documentValue(property, value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:${property}`)} />)}
-              <button className="fit-content-size" aria-label="Fit element size to content" disabled={serverReadOnly || selectedElement.locked || fittingSize || !canFitContentSize(selectedElement)} title={canFitContentSize(selectedElement) ? 'Fit size to content over its full time range. The box moves with the object.' : 'Fit size needs fixed dimensions, a fixed 2D text transform, no Reveal animation, and no rounded contained media.'} onClick={() => void fitSelectedContent()}><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4M7 7h6v6H7z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg><span>{fittingSize ? 'Fitting…' : 'Fit size to content'}</span></button></div>
-              <NumberField label="Layer position" min={1} max={selectedLayerCount} step={1} unit={`of ${selectedLayerCount}`} value={selectedLayerPosition} onChange={value => commitContinuous(`layer:${selectedElement.id}`, current => setLayerPosition(current, selectedElement.id, value))} onEditEnd={() => endContinuous(`layer:${selectedElement.id}`)} />
-              {canBlendElement(selectedElement.kind) && <label className="text-field"><span>Blend / Composite</span><MenuSelect aria-label="Blend / Composite" disabled={selectedElement.locked} value={selectedElement.blendMode ?? 'normal'} onChange={event => updateSingle(selectedElement.id, element => ({ ...element, blendMode: event.target.value === 'normal' ? undefined : event.target.value as BlendMode }))}>{BLEND_MODES.map(mode => <option key={mode} value={mode}>{mode[0].toUpperCase() + mode.slice(1)}</option>)}</MenuSelect></label>}
-            </section>}
-
-
-            {canPerspectiveElement(selectedElement.kind)&&<PerspectiveControls key={selectedElement.id} element={selectedElement} disabled={serverReadOnly||selectedElement.locked} focused={perspectiveEditId===selectedElement.id}
-              onChange={(perspective,continuous)=>updateSingle(selectedElement.id,element=>({...element,perspective}),continuous?`perspective:${selectedElement.id}:fields`:undefined)} onEnd={()=>endContinuous(`perspective:${selectedElement.id}:fields`)} onReset={()=>commit(current=>resetPerspective(current,selectedElement.id))}
-              onFocus={()=>{if(perspectiveEditId){endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);return;}pausePlayback();setReframeMode(false);finishPolygon();if(maskEditId)endContinuous(`mask:${maskEditId}:geometry`);setMaskEditId(null);if(pathEditId)endContinuous(`path:${pathEditId}:nodes`);setPathEditId(null);setPerspectiveContentsId(null);setPerspectiveEditId(selectedElement.id);}}
-              onContents={()=>{pausePlayback();setReframeMode(false);finishPolygon();if(maskEditId)endContinuous(`mask:${maskEditId}:geometry`);setMaskEditId(null);setPathEditId(null);if(perspectiveEditId)endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);setPerspectiveContentsId(selectedElement.id);}}/>}
-            {canEffectElement(selectedElement.kind) && <section className="effects-controls" aria-label="Effects controls">
-              <h3>Effects</h3>
-              <fieldset disabled={selectedElement.locked || serverReadOnly}>
-                <MenuSelect aria-label="Add Effect" value="" disabled={(selectedElement.effects?.length ?? 0) >= 8} onChange={event => {
-                  const type = event.target.value as keyof typeof effectMeta;
-                  commit(current => addEffect(current, selectedElement.id, makeEffect(`fx-${crypto.randomUUID()}`, type)));
-                }}><option value="" disabled>+ Add Effect</option>{Object.entries(effectMeta).map(([type, meta]) => <option key={type} value={type}>{meta.label}</option>)}</MenuSelect>
-                {(selectedElement.effects ?? []).map((effect, index, effects) => {
-                  const meta = effectMeta[effect.type], property = effectProperty(effect.id, meta.parameter);
-                  return <details className="effect-row" key={effect.id} data-effect-id={effect.id}>
-                    <summary>{index + 1}. {meta.label}{!effect.enabled && ' (disabled)'}</summary>
-                    <div className="effect-actions"><label><input type="checkbox" aria-label={`Enable ${meta.label} ${index + 1}`} checked={effect.enabled} onChange={event => updateSingle(selectedElement.id, element => ({ ...element, effects: element.effects?.map(item => item.id === effect.id ? { ...item, enabled: event.target.checked } : item) }))} />Enabled</label>
-                      <button aria-label={`Move ${meta.label} ${index + 1} up`} disabled={index === 0} onClick={() => commit(current => reorderEffect(current, selectedElement.id, effect.id, index - 1))}>↑</button>
-                      <button aria-label={`Move ${meta.label} ${index + 1} down`} disabled={index === effects.length - 1} onClick={() => commit(current => reorderEffect(current, selectedElement.id, effect.id, index + 1))}>↓</button>
-                      <button aria-label={`Remove ${meta.label} ${index + 1}`} onClick={() => {
-                        commit(current => removeEffect(current, selectedElement.id, effect.id));
-                        if (motionProperty === property) setMotionProperty('opacity');
-                        if (selectedTransition?.property === property) setSelectedTransition(null);
-                      }}>Remove</button>
-                    </div>
-                    <NumberField label={`${meta.label} ${meta.parameter}`} status={animatedStatus(property)} unit={meta.unit} step={meta.step} min={meta.min} max={meta.max} value={defaultProperty(selectedElement, property)} onChange={value => setBase(property, Math.min(meta.max, Math.max(meta.min, value)))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:${property}`)} />
-                    <button onClick={() => { setMotionProperty(property); const segment = makeTransition(`fx-track-${crypto.randomUUID()}`, frame, Math.min(composition.duration - 1, frame + 18), defaultProperty(selectedElement, property), meta.neutral); if (segment.end <= segment.start) return; commit(current => authorTransition(current, selectedElement.id, property, segment)); setSelectedTransition({ elementId: selectedElement.id, property, segmentId: segment.id }); }}>Animate</button>
-                  </details>;
-                })}
-              </fieldset>
-            </section>}
-            {canMaskElement(selectedElement.kind) && <section className="mask-controls" data-mask-type={selectedElement.mask?.type} aria-label="Mask controls">
-              <h3>Mask</h3>
-              <MenuSelect aria-label="Mask type" disabled={selectedElement.locked} value={selectedElement.mask?.type ?? (selectedElement.shapeAppearance?.maskImage && selectedElement.shapeAppearance.maskImage !== 'none' ? 'legacy' : 'none')} onChange={event => {
-                const type = event.target.value;
-                updateSingle(selectedElement.id, element => ({ ...element, mask: type === 'linear' ? makeLinearMask(resolveProperty(element, 'width', frame), resolveProperty(element, 'height', frame)) : type === 'radial' ? makeRadialMask(resolveProperty(element, 'width', frame), resolveProperty(element, 'height', frame)) : { type: 'none' }, tracks: element.tracks.filter(track => !isMaskProperty(track.property)) }));
-                setMaskEditId(null); if (isMaskProperty(motionProperty)) setMotionProperty('opacity'); if (selectedTransition && isMaskProperty(selectedTransition.property)) setSelectedTransition(null);
-              }}><option value="none">None</option><option value="linear">Linear fade</option><option value="radial">Radial</option>{!selectedElement.mask && selectedElement.shapeAppearance?.maskImage && <option value="legacy" disabled>Custom (legacy)</option>}</MenuSelect>
-              {selectedElement.mask && selectedElement.mask.type !== 'none' && <fieldset disabled={selectedElement.locked}>
-                <div className="mask-switches"><label><input type="checkbox" aria-label="Enable mask" checked={selectedElement.mask.enabled} onChange={event => updateSingle(selectedElement.id, element => element.mask && element.mask.type !== 'none' ? { ...element, mask: { ...element.mask, enabled: event.target.checked } } : element)} />Enabled</label>
-                  <label><input type="checkbox" aria-label="Invert mask" checked={selectedElement.mask.inverted} onChange={event => updateSingle(selectedElement.id, element => element.mask && element.mask.type !== 'none' ? { ...element, mask: { ...element.mask, inverted: event.target.checked } } : element)} />Invert</label></div>
-                <div className="two-column-fields">{maskProperties(selectedElement).map(key => {
-                  const property = key as keyof typeof maskPropertyFields, meta = propertyMetadata(property);
-                  const label = property === 'maskX' ? selectedElement.mask?.type === 'radial' ? 'Centre X' : 'Position X' : property === 'maskY' ? selectedElement.mask?.type === 'radial' ? 'Centre Y' : 'Position Y' : meta.label.replace('Mask ', '').replace(/^./, character => character.toUpperCase());
-                  return <NumberField key={property} label={label} status={animatedStatus(property)} unit={meta.unit} step={meta.step} min={['maskExtent','maskRadiusX','maskRadiusY'].includes(property) ? 0.01 : ['maskStrength','maskSoftness'].includes(property) ? 0 : undefined} max={['maskStrength','maskSoftness'].includes(property) ? 100 : undefined}
-                    value={editorValue(property, defaultProperty(selectedElement, property))} onChange={value => setBase(property, documentValue(property, value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:${property}`)} />;
-                })}
-                <button aria-label="Edit mask on canvas" onClick={() => { if (maskEditing) { finishMask(); return; } pausePlayback(); setReframeMode(false); finishPolygon(); if (pathEditId) { endContinuous(`path:${pathEditId}:nodes`); setPathEditId(null); } setMaskEditId(selectedElement.id); }}>{maskEditing ? 'Done editing' : 'Edit on canvas'}</button>
-                </div>
-              </fieldset>}
-            </section>}
-            {selectedElement.kind === 'shape' && selectedElement.shapeAppearance && <section>
-              <h3>Shape appearance</h3>
-              <ShapeElementPreview element={selectedElement} frame={frame} />
-              {hasNonUniformScaleAnimation && <p className="shape-transform-note"><b>Independent scale animation</b><span>At this frame: X {formatProperty('scaleX', resolveProperty(selectedElement, 'scaleX', frame))}, Y {formatProperty('scaleY', resolveProperty(selectedElement, 'scaleY', frame))}. Corner radius changes the silhouette only; edit the Scale X/Y transitions below to change the stretch.</span></p>}
-              <ColourField label="Fill" value={selectedElement.shapeAppearance.fill} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, fill: value } }), `shape:${selectedElement.id}:fill`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:fill`)} />
-              <ColourField label="Mix fill" value={selectedElement.shapeAppearance.fillTo ?? selectedElement.shapeAppearance.fill} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, fillTo: value } }), `shape:${selectedElement.id}:fillTo`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:fillTo`)} />
-              <ColourField label="Border" value={selectedElement.shapeAppearance.borderColor} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, borderColor: value } }), `shape:${selectedElement.id}:border`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:border`)} />
-              <ColourField label="Mix border" value={selectedElement.shapeAppearance.borderColorTo ?? selectedElement.shapeAppearance.borderColor} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, borderColorTo: value } }), `shape:${selectedElement.id}:borderTo`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:borderTo`)} />
-              <ColourField label="Glow colour" value={selectedElement.shapeAppearance.glowColor ?? '#63e6d7'} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, glowColor: value } }), `shape:${selectedElement.id}:glow`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:glow`)} />
-              <div className="two-column-fields shape-fields"><NumberField label="Border width" unit="px" value={selectedElement.shapeAppearance.borderWidth} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, borderWidth: Math.max(0, value) } }), `shape:${selectedElement.id}:borderWidth`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:borderWidth`)} />{!selectedElement.shapeAppearance.ellipse && <NumberField label="Corner radius" unit="px" value={selectedElement.shapeAppearance.radius} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, shapeAppearance: { ...element.shapeAppearance!, radius: Math.max(0, value) } }), `shape:${selectedElement.id}:radius`)} onEditEnd={() => endContinuous(`shape:${selectedElement.id}:radius`)} />}</div>
-            </section>}
-            {(selectedElement.kind === 'polygon' || selectedElement.kind === 'filled-path') && selectedElement.geometryAppearance && <section>
-              <h3>{selectedElement.kind === 'polygon' ? 'Polygon' : selectedElement.closed === false ? 'Open path' : 'Filled path'} appearance</h3>
-              {selectedElement.kind === 'filled-path' && <div className="polygon-point-controls path-node-controls">
-                <div className="button-grid"><button aria-label="Edit path nodes" disabled={selectedElement.locked||serverReadOnly} aria-pressed={pathEditing} onClick={()=>{if(pathEditing)finishPath();else{pausePlayback();setReframeMode(false);finishPolygon();if(maskEditId){endContinuous(`mask:${maskEditId}:geometry`);setMaskEditId(null);}setPathEditId(selectedElement.id);setSelectedPathNode(0);}}}>{pathEditing?'Done editing nodes':'Edit nodes'}</button></div>
-                {pathEditing && editablePathNodes[pathNodeIndex] && <>
-                  <label className="text-field"><span>Path node</span><MenuSelect aria-label="Path node" value={pathNodeIndex} onChange={e=>{endContinuous(`path:${selectedElement.id}:nodes`);setSelectedPathNode(Number(e.target.value));}}>{editablePathNodes.map((n,i)=><option key={i} value={i}>Segment {n.segment+1} · {n.handle==='end'?'endpoint':n.handle==='c1'?'control 1':'control 2'}</option>)}</MenuSelect></label>
-                  <div className="two-column-fields">{(['x','y'] as const).map(axis=><NumberField key={axis} label={`Node ${axis.toUpperCase()}`} unit="px" value={editablePathNodes[pathNodeIndex].point[axis]} onChange={v=>changePathSegments(movePathNode(selectedElement.segments!,editablePathNodes[pathNodeIndex],{...editablePathNodes[pathNodeIndex].point,[axis]:v}))} onEditEnd={()=>endContinuous(`path:${selectedElement.id}:nodes`)}/>)}</div>
-                  <p className="section-note">Drag nodes or use arrows (Shift: 10 px). Short controls have offset grips; coordinates stay exact. Handles move independently.</p>
-                </>}
-              </div>}
-              {selectedElement.kind === 'polygon' && <div className="polygon-point-controls">
-                <div className="button-grid"><button disabled={selectedElement.locked} aria-pressed={polygonEditId === selectedElement.id} onClick={() => {
-                  pausePlayback(); setReframeMode(false); setPolygonError(''); setSelectedPolygonPoint(0);
-                  if (maskEditId) endContinuous(`mask:${maskEditId}:geometry`); setMaskEditId(null);
-                  endContinuous(`polygon:${selectedElement.id}:points`);
-                  setPolygonEditId(current => current === selectedElement.id ? null : selectedElement.id);
-                }}>{polygonEditId === selectedElement.id ? 'Done editing points' : 'Edit points'}</button><button disabled={selectedElement.locked||serverReadOnly} onClick={()=>{endContinuous(`polygon:${selectedElement.id}:points`);setSvgInput({elementId:selectedElement.id});}}>Replace from SVG</button></div>
-                {polygonEditId === selectedElement.id && <>
-                  <p className="section-note">Drag a handle or use arrow keys (Shift: 10 px). Double-click an edge to add a point. Coordinates are local to the polygon.</p>
-                  <table className="polygon-point-table"><thead><tr><th>Point</th><th>X</th><th>Y</th></tr></thead><tbody>{selectedElement.points?.map((point,index) => <tr key={index} className={polygonPointIndex === index ? 'is-selected' : ''}><th><button aria-label={`Select point ${index+1}`} aria-pressed={polygonPointIndex === index} onClick={() => {endContinuous(`polygon:${selectedElement.id}:points`);setSelectedPolygonPoint(index);}}>{index+1}</button></th>{(['x','y'] as const).map(axis => <td key={axis}><NumberField label={`Point ${index+1} ${axis.toUpperCase()}`} unit="px" step={0.01} value={point[axis]} onChange={value => {setSelectedPolygonPoint(index);changePolygonPoints(selectedElement.points!.map((p,i) => i === index ? {...p,[axis]:value} : p));}} onEditEnd={() => endContinuous(`polygon:${selectedElement.id}:points`)} /></td>)}</tr>)}</tbody></table>
-                  <div className="button-grid"><button disabled={polygonPointIndex === 0} onClick={() => reorderPolygonPoint(-1)}>Move earlier</button><button disabled={polygonPointIndex === selectedElement.points!.length-1} onClick={() => reorderPolygonPoint(1)}>Move later</button></div>
-                  <div className="button-grid"><button onClick={() => {
-                    const points = [...selectedElement.points!], a = points[polygonPointIndex], b = points[(polygonPointIndex+1)%points.length];
-                    endContinuous(`polygon:${selectedElement.id}:points`); points.splice(polygonPointIndex+1,0,{ x:(a.x+b.x)/2, y:(a.y+b.y)/2 });
-                    changePolygonPoints(points); setSelectedPolygonPoint(polygonPointIndex+1); endContinuous(`polygon:${selectedElement.id}:points`);
-                  }} aria-label="Add point after selected">Add after</button><button aria-label="Delete point" disabled={(selectedElement.points?.length ?? 0) <= 3} onClick={() => {
-                    endContinuous(`polygon:${selectedElement.id}:points`); changePolygonPoints(selectedElement.points!.filter((_,i) => i !== polygonPointIndex)); endContinuous(`polygon:${selectedElement.id}:points`);
-                  }}>Remove</button></div>
-                  {polygonError && <p className="section-note" role="alert">{polygonError} Edit was not applied.</p>}
-                </>}
-              </div>}
-              {selectedElement.closed !== false ? <>
-              <ColourField label="Fill" value={selectedElement.geometryAppearance.fill} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, fill: value } }), `geometry:${selectedElement.id}:fill`)} onEditEnd={() => endContinuous(`geometry:${selectedElement.id}:fill`)} />
-              <ColourField label="Mix fill" value={selectedElement.geometryAppearance.fillTo ?? selectedElement.geometryAppearance.fill} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, fillTo: value } }), `geometry:${selectedElement.id}:fillTo`)} onEditEnd={() => endContinuous(`geometry:${selectedElement.id}:fillTo`)} />
-              </> : <p className="section-note">Open paths use a stroke with no fill.</p>}
-              <ColourField label="Stroke" value={selectedElement.geometryAppearance.stroke} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, stroke: value } }), `geometry:${selectedElement.id}:stroke`)} onEditEnd={() => endContinuous(`geometry:${selectedElement.id}:stroke`)} />
-              <ColourField label="Mix stroke" value={selectedElement.geometryAppearance.strokeTo ?? selectedElement.geometryAppearance.stroke} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, strokeTo: value } }), `geometry:${selectedElement.id}:strokeTo`)} onEditEnd={() => endContinuous(`geometry:${selectedElement.id}:strokeTo`)} />
-              <ColourField label="Glow colour" value={selectedElement.geometryAppearance.glowColor ?? '#63e6d7'} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, glowColor: value } }), `geometry:${selectedElement.id}:glow`)} onEditEnd={() => endContinuous(`geometry:${selectedElement.id}:glow`)} />
-              <NumberField label="Stroke width" unit="px" value={selectedElement.geometryAppearance.strokeWidth} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, strokeWidth: Math.max(0, value) } }), `geometry:${selectedElement.id}:strokeWidth`)} onEditEnd={() => endContinuous(`geometry:${selectedElement.id}:strokeWidth`)} />
-              <div className="two-column-fields">
-                <label className="text-field"><span>Line join</span><MenuSelect value={selectedElement.geometryAppearance.lineJoin} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, lineJoin: event.target.value as 'miter' | 'round' | 'bevel' } }))}><option value="miter">Miter</option><option value="round">Round</option><option value="bevel">Bevel</option></MenuSelect></label>
-                <label className="text-field"><span>Line cap</span><MenuSelect value={selectedElement.geometryAppearance.lineCap} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, geometryAppearance: { ...element.geometryAppearance!, lineCap: event.target.value as 'butt' | 'round' | 'square' } }))}><option value="butt">Butt</option><option value="round">Round</option><option value="square">Square</option></MenuSelect></label>
-              </div>
-              {selectedElement.kind === 'filled-path' && <label className="text-field"><span>Fill rule</span><MenuSelect value={selectedElement.fillRule ?? 'nonzero'} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, fillRule: event.target.value as 'nonzero' | 'evenodd' }))}><option value="nonzero">Nonzero</option><option value="evenodd">Even-odd</option></MenuSelect></label>}
-            </section>}
-            {selectedElement.kind === 'audio' && selectedElement.audioAppearance && <section aria-label="Audio controls"><h3>Audio</h3>
-              <p className="section-note">Trim, volume and fades are edited in Audio Magnify. Choose replacements in Media.</p>
-              <div className="button-grid"><button onClick={openAudioMagnifier}>Magnify audio</button></div>
-              {!composition.audioEnabled && <p className="section-note">Sound is disabled for this older composition. Enable it in audio Magnify.</p>}
-            </section>}
-            {selectedElement.kind === 'video' && selectedElement.videoAppearance && <section><h3>Video</h3>
-              <div className="button-grid"><button onClick={openAudioMagnifier}>Magnify audio</button></div>
-              <ImageSourceField video value={selectedElement.videoAppearance.src} onCommit={src => updateSingle(selectedElement.id, element => ({ ...element, videoAppearance: { ...element.videoAppearance!, src } }))} />
-              <label className="text-field"><span>Fit</span><MenuSelect value={selectedElement.videoAppearance.fit} onChange={event => updateSingle(selectedElement.id, element => ({ ...element, videoAppearance: { ...element.videoAppearance!, fit: event.target.value as 'contain' | 'cover' } }))}><option value="contain">Contain</option><option value="cover">Cover</option></MenuSelect></label>
-              <NumberField label="Source start" unit="frames" value={selectedElement.videoAppearance.sourceStartFrame} onChange={value => updateSingle(selectedElement.id, element => ({ ...element, videoAppearance: { ...element.videoAppearance!, sourceStartFrame: Math.max(0, Math.round(value)) } }))} />
-              <NumberField label="Corner radius" unit="px" value={selectedElement.videoAppearance.radius} onChange={value => updateSingle(selectedElement.id, element => ({ ...element, videoAppearance: { ...element.videoAppearance!, radius: Math.max(0, value) } }))} />
-              <small>Source trim uses this composition’s frame rate. Manage sound in audio Magnify.</small>
-            </section>}
-            {selectedElement.kind === 'image' && selectedElement.imageAppearance && <section><h3>Image appearance</h3><ImageElementPreview element={selectedElement} /><NumberField label="Corner radius" unit="px" value={selectedElement.imageAppearance.radius} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, imageAppearance: { ...element.imageAppearance!, radius: Math.max(0, value) } }), `image:${selectedElement.id}:radius`)} onEditEnd={() => endContinuous(`image:${selectedElement.id}:radius`)} /><ColourField label="Glow colour" value={selectedElement.imageAppearance.glowColor ?? '#63e6d7'} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, imageAppearance: { ...element.imageAppearance!, glowColor: value } }), `image:${selectedElement.id}:glow`)} onEditEnd={() => endContinuous(`image:${selectedElement.id}:glow`)} /></section>}
-            {selectedElement.kind === 'path' && selectedElement.pathAppearance && <section>
-              <h3>Path appearance</h3>
-              <ColourField label="Stroke" value={selectedElement.pathAppearance.stroke} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, pathAppearance: { ...element.pathAppearance!, stroke: value } }), `path:${selectedElement.id}:stroke`)} onEditEnd={() => endContinuous(`path:${selectedElement.id}:stroke`)} />
-              <ColourField label="Mix stroke" value={selectedElement.pathAppearance.strokeTo ?? selectedElement.pathAppearance.stroke} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, pathAppearance: { ...element.pathAppearance!, strokeTo: value } }), `path:${selectedElement.id}:strokeTo`)} onEditEnd={() => endContinuous(`path:${selectedElement.id}:strokeTo`)} />
-              <ColourField label="Glow colour" value={selectedElement.pathAppearance.glowColor ?? '#63e6d7'} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, pathAppearance: { ...element.pathAppearance!, glowColor: value } }), `path:${selectedElement.id}:glow`)} onEditEnd={() => endContinuous(`path:${selectedElement.id}:glow`)} />
-              <NumberField label="Stroke width" unit="px" value={selectedElement.pathAppearance.strokeWidth} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, pathAppearance: { ...element.pathAppearance!, strokeWidth: Math.max(0, value) } }), `path:${selectedElement.id}:strokeWidth`)} onEditEnd={() => endContinuous(`path:${selectedElement.id}:strokeWidth`)} />
-            </section>}
-            {selectedPath && <section>
-              <h3>Motion path</h3>
-              <p className="section-note">The path geometry is shared by its visible route and any attached travelling elements.</p>
-              {(['start', 'control1', 'control2', 'end'] as const).map((point) => <div className="two-column-fields" key={point}><NumberField label={`${point} X`} unit="px" value={selectedPath[point].x} onChange={(value) => updatePathPoint(point, 'x', value)} /><NumberField label={`${point} Y`} unit="px" value={selectedPath[point].y} onChange={(value) => updatePathPoint(point, 'y', value)} /></div>)}
-            </section>}
-            {selectedElement.kind !== 'path' && (composition.paths?.length ?? 0) > 0 && <section>
-              <h3>Path attachment</h3>
-              <label className="text-field"><span>Follow path</span><MenuSelect value={selectedElement.motionPathId ?? ''} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, motionPathId: event.target.value || undefined, base: { ...element.base, pathProgress: event.target.value ? 1 : 0 } }))}><option value="">None</option>{composition.paths?.map((path) => <option key={path.id} value={path.id}>{path.name}</option>)}</MenuSelect></label>
-              <p className="section-note">Animate Path progress to move this element along the selected route.</p>
-            </section>}
-
-
-            {selectedElement.kind === 'text' && <TypographyControls key={selectedElement.id} element={selectedElement} frame={frame} disabled={serverReadOnly || selectedElement.locked} onChange={next => { const current=compositionRef.current; validateDocument({...current,elements:current.elements.map(element=>element.id===next.id?next:element)}); updateSingle(selectedElement.id, () => next, `typography:${selectedElement.id}`); }} onEditEnd={() => endContinuous(`typography:${selectedElement.id}`)} />}
-            {selectedElement.kind === 'text' && selectedElement.textAppearance && <section>
-              <h3>Typography</h3>
-              <label className="text-field"><span>Font</span><MenuSelect value={selectedElement.textAppearance.fontFamily} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, fontFamily: event.target.value } }))}><option>Timeless Sans</option><option>Timeless Serif</option><option>Hanken Grotesk</option><option>Roboto</option><option>Newsreader</option><option>Plus Jakarta Sans</option><option>Arial</option><option>Georgia</option></MenuSelect></label>
-              <label className="text-field"><span>Alignment</span><MenuSelect aria-label="Text alignment basis" value={selectedElement.textAppearance.alignment ?? 'layout'} onChange={(event) => updateSingle(selectedElement.id, element => ({ ...element, textAppearance: { ...element.textAppearance!, alignment: event.target.value as 'layout' | 'baseline' | 'visual', ...(event.target.value === 'baseline' ? { baseline: element.textAppearance!.baseline ?? element.base.height / 2 } : {}) } }))}><option value="layout">Line box (default)</option><option value="baseline">First baseline</option><option value="visual">Visible glyphs</option></MenuSelect></label>
-              {selectedElement.textAppearance.alignment === 'baseline' && <NumberField label="Baseline Y" unit="px" value={selectedElement.textAppearance.baseline!} onChange={value => updateSingle(selectedElement.id, element => ({ ...element, textAppearance: { ...element.textAppearance!, baseline: value } }), `text:${selectedElement.id}:baseline`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:baseline`)} />}
-              <label className="text-field"><span>Horizontal</span><MenuSelect aria-label="Text horizontal alignment" value={selectedElement.textAppearance.textAlign} onChange={event => updateSingle(selectedElement.id, element => ({ ...element, textAppearance: { ...element.textAppearance!, textAlign: event.target.value as 'left' | 'center' | 'right' } }))}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></MenuSelect></label>
-              <div className="two-column-fields"><NumberField label="Size" status={animatedStatus('fontSize')} unit="px" value={selectedElement.base.fontSize} onChange={(value) => setBase('fontSize', value)} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:fontSize`)} /><NumberField label="Weight" value={selectedElement.textAppearance.fontWeight} step={100} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, fontWeight: value } }), `text:${selectedElement.id}:weight`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:weight`)} /><NumberField label="Line height" value={selectedElement.textAppearance.lineHeight} step={0.05} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, lineHeight: value } }), `text:${selectedElement.id}:lineHeight`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:lineHeight`)} /><NumberField label="Letter spacing" status={animatedStatus('letterSpacing')} unit="px" value={selectedElement.base.letterSpacing} step={0.1} onChange={(value) => setBase('letterSpacing', value)} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:letterSpacing`)} /></div>
-              <ColourField label="Base colour" value={selectedElement.textAppearance.color} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, color: value } }), `text:${selectedElement.id}:colour`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:colour`)} />
-              <ColourField label="Mix colour" value={selectedElement.textAppearance.colorTo ?? selectedElement.textAppearance.color} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, colorTo: value } }), `text:${selectedElement.id}:colourTo`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:colourTo`)} />
-              <ColourField label="Glow colour" value={selectedElement.textAppearance.glowColor ?? '#63e6d7'} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, glowColor: value } }), `text:${selectedElement.id}:glow`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:glow`)} />
-            </section>}
-
-            {selectedElement.kind !== 'image' && selectedElement.kind !== 'video' && selectedElement.kind !== 'group' && selectedElement.kind !== 'audio' && <section className="colour-mix-control">
-              <h3>Colour mix</h3>
-              <NumberField label="Colour mix" status={animatedStatus('colorMix')} unit="%" value={editorValue('colorMix', selectedElement.base.colorMix ?? 0)} onChange={value => setBase('colorMix', documentValue('colorMix', value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:colorMix`)} />
-              <p className="section-note">0% uses the base colour. 100% uses the mix colour. Add a Colour mix transition to animate the change.</p>
-            </section>}
-
-            <details className="inspector-disclosure"><summary>Timing</summary>            <section>
-              <h3>Active range</h3>
-              {dormantTransitions > 0 && <p className="section-note" role="status">{dormantTransitions} transition{dormantTransitions === 1 ? '' : 's'} partly or wholly dormant outside the active range{selectedActiveRange!.start > selectedElement.inFrame || selectedActiveRange!.end < selectedElement.outFrame ? ' (including parent range)' : ''}.</p>}
-              <div className="two-column-fields"><NumberField label="From" unit="s" step={0.01} value={selectedElement.inFrame / composition.fps} onChange={value => isMediaClip(selectedElement) ? commitContinuous(`active-range:${selectedElement.id}:in`, current=>editMediaClip(current,selectedElement.id,'start',value*current.fps)) : updateSingle(selectedElement.id, element=>({...element,inFrame:Math.max(0,Math.min(element.outFrame-1,Math.round(value*composition.fps)))}),`active-range:${selectedElement.id}:in`)} onEditEnd={() => endContinuous(`active-range:${selectedElement.id}:in`)} /><NumberField label="Until" unit="s" step={0.01} value={selectedElement.outFrame / composition.fps} onChange={value => isMediaClip(selectedElement) ? commitContinuous(`active-range:${selectedElement.id}:out`, current=>editMediaClip(current,selectedElement.id,'end',value*current.fps)) : updateSingle(selectedElement.id, element=>({...element,outFrame:Math.min(composition.duration,Math.max(element.inFrame+1,Math.round(value*composition.fps)))}),`active-range:${selectedElement.id}:out`)} onEditEnd={() => endContinuous(`active-range:${selectedElement.id}:out`)} /></div>
-            </section></details>
-            {selectedElement.kind !== 'audio' && <><details className="inspector-disclosure" open={Boolean(transitionContext && selectedTransition?.elementId === selectedElement.id)}><summary>Motion & easing</summary>            <section>
-              <div className="add-transition"><MenuSelect value={motionProperty} onChange={(event) => setMotionProperty(event.target.value as AnimatableProperty)}>{Object.entries(propertyMeta).filter(([property]) => (!isPerspectiveProperty(property)||!!selectedElement.perspective)&&(!isMaskProperty(property as AnimatableProperty) || maskProperties(selectedElement).includes(property as keyof typeof maskPropertyFields))).map(([property, meta]) => <option key={property} value={property}>{meta.label}</option>)}{effectProperties(selectedElement).map(property => <option key={property} value={property}>{propertyMetadata(property, selectedElement).label}</option>)}</MenuSelect><button onClick={addTransition}>Add transition</button></div>
-              <div className="motion-facts">{selectedElement.tracks.map((track) => track.segments.map((segment) => <button key={segment.id} className={selectedTransition?.segmentId === segment.id ? 'is-selected' : ''} onClick={() => { setMagnifierOpen(false); setSelectedTransition({ elementId: selectedElement.id, property: track.property, segmentId: segment.id }); setMotionProperty(track.property); seek(segment.start); }}><i style={{ background: propertyMetadata(track.property, selectedElement).colour }} /><span><b>{propertyMetadata(track.property, selectedElement).label}</b><small>{formatProperty(track.property, segment.from)} → {formatProperty(track.property, segment.to)} · {((segment.end - segment.start) / composition.fps).toFixed(2)}s</small></span></button>))}</div>
-            </section>            {transitionContext && selectedTransition?.elementId === selectedElement.id && <section className="transition-editor">
-              <div className="transition-heading"><div><span>Selected transition</span><b>{propertyMetadata(selectedTransition.property, selectedElement).label}</b></div><button className="is-destructive" onClick={deleteTransition}>Delete</button></div>
-              <div className="animation-speed-controls"><span className="magnifier-frame-range">Frames <b>{transitionContext.segment.start} → {transitionContext.segment.end}</b></span><EasingPreset easing={transitionContext.segment.easing} onEasingChange={easing => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, easing }))} curve={transitionContext.segment.curve} disabled={serverReadOnly || selectedElement.locked} onChange={curve => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, curve, easing: undefined }))} onChangeEnd={() => endContinuous(`transition:${selectedTransition.segmentId}:curve`)} /></div>
-              <div className="two-column-fields">{([
-                ['Start frame', 'start'], ['End frame', 'end'], ['From', 'from'], ['To', 'to'],
-              ] as const).map(([label, field]) => {
-                const key = `transition:${selectedTransition.segmentId}:${field}`;
-                const isTime = field === 'start' || field === 'end';
-                const raw = transitionContext.segment[field];
-                const meta = propertyMetadata(selectedTransition.property, selectedElement), effectValue = !isTime && isEffectProperty(selectedTransition.property);
-                return <NumberField key={field} label={label} min={effectValue ? meta.min : undefined} max={effectValue ? meta.max : undefined} unit={isTime ? '' : meta.unit} step={isTime ? 1 : meta.step} value={isTime ? raw : editorValue(selectedTransition.property, raw)} onChange={(value) => editTransition(key, selectedTransition, (segment) => {
-                  if (field === 'start') return { ...segment, start: Math.max(0, Math.min(segment.end - 1, Math.round(value))) };
-                  if (field === 'end') return { ...segment, end: Math.min(composition.duration, Math.max(segment.start + 1, Math.round(value))) };
-                  return { ...segment, [field]: effectValue ? Math.min(meta.max, Math.max(meta.min, value)) : documentValue(selectedTransition.property, value) };
-                })} onEditEnd={() => endContinuous(key)} />;
-              })}</div>
-              {transitionError && <p className="section-note" role="alert">{transitionError}</p>}
-              {transitionOutsideRange(selectedActiveRange!, transitionContext.segment, composition.duration) && <p className="section-note" role="status">Dormant outside the active range. Isolated preview shows the transition independently of lifespan.</p>}
-              <AnimationSpeedEditor ref={inspectorSpeedRef} element={selectedElement} property={selectedTransition.property} segment={transitionContext.segment} frame={frame} onEasingChange={easing => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, easing }))} disabled={serverReadOnly || selectedElement.locked} onChange={curve => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, curve, easing: undefined }))} onChangeEnd={() => endContinuous(`transition:${selectedTransition.segmentId}:curve`)} />
-              <div className="transition-preview-heading"><span>Loop preview</span><div className="preview-mode-toggle"><button className={transitionPreviewMode === 'isolated' ? 'is-active' : ''} aria-pressed={transitionPreviewMode === 'isolated'} title="Hold other tracks at a visible value while this transition loops" onClick={() => setTransitionPreviewMode('isolated')}>Isolate</button><button className={transitionPreviewMode === 'blended' ? 'is-active' : ''} aria-pressed={transitionPreviewMode === 'blended'} title="Preview this interval with the object’s other animations included" onClick={() => setTransitionPreviewMode('blended')}>Blend</button></div></div>
-              <div className="transition-preview-speed"><span>Speed</span><input aria-label="Loop preview speed" type="range" min="0.2" max="4" step="0.1" value={transitionPreviewRate} onChange={(event) => setTransitionPreviewRate(Number(event.target.value))} /><output>{transitionPreviewRate.toFixed(1)}×</output></div>
-              <TransitionPreview composition={composition} selection={selectedTransition} mode={transitionPreviewMode} rate={transitionPreviewRate} />
-            </section>}
-            </details>
-            <details className="inspector-disclosure"><summary>Advanced transform</summary><section><div className="two-column-fields">
-
-              {(['scaleX','scaleY','rotationX','rotationY','skewX','skewY'] as AnimatableProperty[]).map(property => <NumberField key={property} label={propertyMetadata(property).label} status={animatedStatus(property)} unit={propertyMetadata(property).unit} step={propertyMetadata(property).step} value={editorValue(property,defaultProperty(selectedElement, property))} onChange={value => setBase(property,documentValue(property,value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:${property}`)} />)}
-            </div></section>            <section>
-              <h3>Expressive state</h3>
-              <div className="two-column-fields">{(['pathProgress', 'glow', 'blur', 'reveal'] as AnimatableProperty[]).map((property) => <NumberField key={property} label={propertyMetadata(property).label} status={animatedStatus(property)} unit={propertyMetadata(property).unit} step={propertyMetadata(property).step} value={editorValue(property, defaultProperty(selectedElement, property))} onChange={(value) => setBase(property, documentValue(property, value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:${property}`)} />)}</div>
-            </section></details></>}
-          </div>}
-          </fieldset>
+          <SelectionPanel rightPane={rightPane} serverReadOnly={serverReadOnly} selectedIds={selectedIds} alignSelection={alignSelection} nudge={nudge} composition={composition} setBase={setBase} selectedElement={selectedElement} updateSingle={updateSingle} endContinuous={endContinuous} animatedStatus={animatedStatus} fittingSize={fittingSize} fitSelectedContent={fitSelectedContent} selectedLayerCount={selectedLayerCount} selectedLayerPosition={selectedLayerPosition} commitContinuous={commitContinuous} perspectiveEditId={perspectiveEditId} commit={commit} setPerspectiveEditId={setPerspectiveEditId} pausePlayback={pausePlayback} setReframeMode={setReframeMode} finishPolygon={finishPolygon} maskEditId={maskEditId} setMaskEditId={setMaskEditId} pathEditId={pathEditId} setPathEditId={setPathEditId} setPerspectiveContentsId={setPerspectiveContentsId} motionProperty={motionProperty} setMotionProperty={setMotionProperty} selectedTransition={selectedTransition} setSelectedTransition={setSelectedTransition} frame={frame} maskEditing={maskEditing} finishMask={finishMask} hasNonUniformScaleAnimation={hasNonUniformScaleAnimation} pathEditing={pathEditing} finishPath={finishPath} setSelectedPathNode={setSelectedPathNode} editablePathNodes={editablePathNodes} pathNodeIndex={pathNodeIndex} changePathSegments={changePathSegments} polygonEditId={polygonEditId} setPolygonError={setPolygonError} setSelectedPolygonPoint={setSelectedPolygonPoint} setPolygonEditId={setPolygonEditId} setSvgInput={setSvgInput} polygonPointIndex={polygonPointIndex} changePolygonPoints={changePolygonPoints} reorderPolygonPoint={reorderPolygonPoint} polygonError={polygonError} openAudioMagnifier={openAudioMagnifier} selectedPath={selectedPath} updatePathPoint={updatePathPoint} compositionRef={compositionRef} dormantTransitions={dormantTransitions} selectedActiveRange={selectedActiveRange} transitionContext={transitionContext} addTransition={addTransition} setMagnifierOpen={setMagnifierOpen} seek={seek} deleteTransition={deleteTransition} editTransition={editTransition} transitionError={transitionError} inspectorSpeedRef={inspectorSpeedRef} transitionPreviewMode={transitionPreviewMode} setTransitionPreviewMode={setTransitionPreviewMode} transitionPreviewRate={transitionPreviewRate} setTransitionPreviewRate={setTransitionPreviewRate} />
         </aside>
 
         <Profiler id="timeline" onRender={recordTimelineRender}>
-        <section className="timeline-panel">
-          <div className="timeline-head">
-            <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Timeline</b><span>{composition.elements.length} objects</span></div>
-            <div className="timeline-object-actions">
-              <label className={`timeline-search ${timelineSearch ? 'has-query' : ''}`}>
-                <span aria-hidden="true">⌕</span>
-                <input
-                  type="search"
-                  value={timelineSearch}
-                  placeholder="Find names or text"
-                  aria-label="Search timeline element names and text content"
-                  onChange={(event) => setTimelineSearch(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter') return;
-                    event.preventDefault();
-                    jumpToTimelineMatch();
-                  }}
-                />
-                {timelineSearch && <output aria-live="polite">{timelineMatches.length}</output>}
-              </label>
-              <button onClick={undo} disabled={!canUndo}>Undo</button><button onClick={redo} disabled={!canRedo}>Redo</button>
-              <ActionMenu label="Insert" disabled={serverReadOnly} items={[
-                {label:'Text',onSelect:()=>addElement('text')},{label:'Shape',onSelect:()=>addElement('shape')},{label:'Polygon',onSelect:()=>addElement('polygon')},{label:'Filled path',onSelect:()=>addElement('filled-path')},{label:'SVG…',onSelect:()=>setSvgInput({})},
-                {label:'Image',onSelect:()=>addElement('image'),divider:true},{label:'Video',onSelect:()=>addElement('video')},{label:'Motion path',onSelect:()=>addElement('path'),divider:true},
-              ]} />
-              <ActionMenu label="Object actions" items={[
-                {label:'Jump to parent',onSelect:()=>selectedElement?.parentId&&selectElementFromCanvas(selectedElement.parentId),disabled:!selectedElement?.parentId},
-                {label:'Group',onSelect:groupSelection,disabled:serverReadOnly||selectedIds.length<2},{label:'Ungroup',onSelect:ungroupSelection,disabled:serverReadOnly||!canUngroup},
-                {label:'Forward',onSelect:()=>selectedElement&&moveLayer(selectedElement.id,'front'),disabled:serverReadOnly||!selectedElement,divider:true},{label:'Back',onSelect:()=>selectedElement&&moveLayer(selectedElement.id,'back'),disabled:serverReadOnly||!selectedElement},
-                {label:'Convert type…',onSelect:()=>{setInspectorOpen(true);setRightPane('inspector');setConvertOpen(true);},disabled:serverReadOnly||!selectedElement||selectedElement.kind==='group'},
-                {label:'Duplicate object',onSelect:duplicateElement,disabled:serverReadOnly||!selectedElement,divider:true},{label:'Duplicate motion',onSelect:duplicateTransition,disabled:serverReadOnly||!selectedTransition||!transitionContext},
-                {label:'Split clip at playhead',onSelect:splitSelectedMedia,disabled:serverReadOnly||!selectedElement||!isMediaClip(selectedElement)||selectedElement.locked||frame<=selectedElement.inFrame||frame>=selectedElement.outFrame},
-                {label:'Detach Audio',onSelect:()=>void detachSelectedAudio(),disabled:serverReadOnly||!selectedElement?.videoAppearance||selectedElement.locked||audioBusy},
-                {label:'Flash in preview',onSelect:()=>selectedElement&&flashElement(selectedElement.id),disabled:!selectedElement},
-                {label:'Delete object',onSelect:deleteSelection,disabled:serverReadOnly||!selectedIds.length,divider:true},
-              ]} />
-            </div>
-            <div className="timeline-tools">
-              <button className={'timeline-magnify-toggle '+(audioMagnifierOpen?'is-active':'')} aria-label="Magnify selected audio" aria-pressed={audioMagnifierOpen} disabled={!selectedElement||!isMediaClip(selectedElement)} onClick={()=>audioMagnifierOpen?closeAudioMagnifier():openAudioMagnifier()}>Audio</button>
-              <button className={'timeline-magnify-toggle ' + (magnifierOpen ? 'is-active' : '')} aria-label="Magnify selected animation" aria-pressed={magnifierOpen} disabled={!composition.elements.some(element => element.tracks.some(track => track.segments.length))} onClick={toggleMagnifier}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg>Magnify</button>
-              <button disabled={serverReadOnly} className={`timeline-snap-toggle ${timelineSnap ? 'is-active' : ''}`} aria-pressed={timelineSnap} title="Soft-snap transition edges to nearby boundaries and row drops" onClick={() => setTimelineSnap((value) => !value)}>Snap</button>
-              <div className="timeline-zoom"><span>Zoom</span><button aria-label="Zoom timeline out" onClick={() => setTimelineZoom((value) => Math.max(1, value - 0.25))}>−</button><b>{Math.round(timelineZoom * 100)}%</b><button aria-label="Zoom timeline in" onClick={() => setTimelineZoom((value) => Math.min(3, value + 0.25))}>+</button></div>
-            </div>
-          </div>
-          {audioMagnifierOpen && selectedElement && isMediaClip(selectedElement) && <AudioMagnifier ref={audioMagnifierRef} document={composition} element={selectedElement} frame={frame} disabled={serverReadOnly||server.projectBusy||playing||elementAncestry(composition,selectedElement).some(item=>item.locked)} busy={audioBusy} audition={audioAuditionId===selectedElement.id}
-            onSeek={seek} onMix={changeAudioMix} onSourceStart={value=>updateSingle(selectedElement.id,element=>element.audioAppearance?{...element,audioAppearance:{...element.audioAppearance,sourceStartFrame:value}}:{...element,videoAppearance:{...element.videoAppearance!,sourceStartFrame:value}})}
-            onSplit={splitSelectedMedia} onDetach={()=>void detachSelectedAudio()} onAudition={()=>setAudioAuditionId(current=>current===selectedElement.id?null:selectedElement.id)} onClose={closeAudioMagnifier}
-            onEnable={()=>void enableSelectedAudio()}/>}
-          <div ref={timelineScrollRef} className="timeline-scroll" hidden={audioMagnifierOpen || magnifierOpen && Boolean(transitionContext)} style={{ '--timeline-width': `${Math.round(900 * timelineZoom)}px` } as CSSProperties} onScroll={event => {
-            if (timelinePlayheadClipRef.current) timelinePlayheadClipRef.current.style.clipPath = `inset(0 0 0 ${event.currentTarget.scrollLeft}px)`;
-          }}>
-            <div className="timeline-content">
-            <div className="timeline-ruler"><span aria-hidden="true" /><div data-time-track onClick={seekFromTrack}>{Array.from({ length: 7 }, (_, index) => Math.round((composition.duration / 6) * index)).map((tick) => <i key={tick} style={{ left: `${tick / composition.duration * 100}%` }}><b>{(tick / composition.fps).toFixed(0)}s</b></i>)}<em ref={rulerPlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(900 * timelineZoom)}px)` }} /></div></div>
-            {timelineRows.map(({ element, depth, position }) => {
-              const selected = selectedIds.includes(element.id), collapsed = collapsedTimeline.has(element.id);
-              const lanes = collapsed ? [] : element.tracks.flatMap(track => track.segments.map(segment => ({ property: track.property, segment })));
-              const rowHeight = 36 + lanes.length * 22, visibleRange = visibleRanges.get(element.id);
-              const expandable = element.tracks.some(track => track.segments.length) || rows.some(row => row.element.parentId === element.id);
-              const searchMatch = timelineSearch.trim() !== '' && timelineMatches.some(match => match.id === element.id);
-              return <div key={element.id} data-element-row data-element-id={element.id} className={`timeline-object ${replacementPreviewIds.includes(element.id)?'is-ripple-target':''} ${selected ? 'is-expanded' : ''} ${transitionDropTargetId === element.id ? 'is-transition-target' : ''} ${searchMatch ? 'is-search-match' : ''} ${timelineSearch.trim() && !searchMatch ? 'is-search-muted' : ''}`}>
-                <div className="timeline-summary-row" style={{ height: rowHeight }}>
-                  <div className={`timeline-layer-cell ${layerDrop?.id === element.id ? `is-drop-${layerDrop.position}` : ''}`} {...layerDragHandlers(element)}>
-                    <div className="timeline-layer-header" style={{ paddingLeft: 10 + depth * 16 }}>
-                      <button className="timeline-disclosure" disabled={!expandable} aria-label={(collapsed ? 'Expand ' : 'Collapse ') + elementDisplayName(element.name) + ' timeline rows'} aria-expanded={!collapsed} onClick={() => setCollapsedTimeline(current => { const next = new Set(current); if (next.has(element.id)) next.delete(element.id); else next.add(element.id); return next; })}><svg viewBox="0 0 12 12" aria-hidden="true"><path d={collapsed ? 'm4 2 4 4-4 4' : 'm2 4 4 4 4-4'} /></svg></button>
-                      <button className="timeline-layer-select" onClick={event => selectElement(element.id, event.shiftKey || event.ctrlKey || event.metaKey)}><i>{elementIcon(element.kind)}</i><span>{elementDisplayName(element.name)}</span><small title={`Layer position ${position}`}>L{position}</small></button>
-                      <button className="timeline-flash" title="Flash this object in the preview" aria-label={`Flash ${elementDisplayName(element.name)} in preview`} onClick={() => flashElement(element.id)}><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M9 1 2 11h5l-1 8 8-11H9z" /></svg></button>
-                      <button disabled={serverReadOnly} className={element.visible ? '' : 'is-muted'} title={element.visible ? 'Hide in preview' : 'Show in preview'} aria-label={`${element.visible ? 'Hide' : 'Show'} ${elementDisplayName(element.name)} in preview`} onClick={() => updateSingle(element.id, item => ({ ...item, visible: !item.visible }))}><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 8s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z" /><circle cx="10" cy="8" r="2.5" />{!element.visible && <path d="m2 1 16 14" />}</svg></button>
-                      <button disabled={serverReadOnly} className={element.locked ? 'is-active' : ''} title={element.locked ? 'Unlock object' : 'Lock object'} aria-label={`${element.locked ? 'Unlock' : 'Lock'} ${elementDisplayName(element.name)}`} onClick={() => updateSingle(element.id, item => ({ ...item, locked: !item.locked }))}><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="3" y="9" width="10" height="9" rx="1" /><path d={element.locked ? 'M5 9V6a3 3 0 0 1 6 0v3' : 'M5 9V6a3 3 0 0 1 6 0'} /></svg></button>
-                    </div>
-                    <div className="timeline-property-labels">{lanes.map(({ property, segment }) => <button key={segment.id} style={{ paddingLeft: 44 + depth * 16, "--branch-offset": 28 + depth * 16 + "px" } as CSSProperties} onClick={() => { selectElement(element.id); setSelectedTransition({ elementId: element.id, property, segmentId: segment.id }); setMotionProperty(property); }}><i style={{ background: propertyMetadata(property).colour }} /><span>{animationLabel(property, element)}</span></button>)}</div>
-                  </div>
-                  <div className="timeline-track object-track-sheet" data-time-track>
-                    {visibleRange && <span className="timeline-visibility-fill" aria-label={'Active range for ' + elementDisplayName(element.name)} title={`Active: frames ${visibleRange.start}–${visibleRange.end} (end exclusive, including parent timing)`} style={{ left: visibleRange.start / composition.duration * 100 + '%', width: (visibleRange.end - visibleRange.start) / composition.duration * 100 + '%' }} />}
-                    <div className="object-time-header" onClick={event => { selectElement(element.id); seekFromTrack(event); }} />
-                    {isMediaClip(element) && <MediaClipBar document={composition} element={element} disabled={serverReadOnly||server.projectBusy||playing||elementAncestry(composition,element).some(item=>item.locked)} onSelect={()=>selectElement(element.id)} onChange={next=>commitContinuous(`media:${element.id}:range`,next)} onEnd={()=>endContinuous(`media:${element.id}:range`)} onMagnify={()=>{selectElement(element.id);setMagnifierOpen(false);setSelectedTransition(null);setAudioMagnifierOpen(true);}}/>}
-                    {lanes.map(({ property, segment }, index) => {
-                      const selection: SelectedTransition = { elementId: element.id, property, segmentId: segment.id };
-                      return <div key={segment.id} className="property-lane" style={{ top: 36 + index * 22 }} onClick={seekFromTrack}><AnimationBar element={element} property={property} segment={segment} range={{ start: 0, end: composition.duration }} selected={selectedTransition?.elementId === element.id && selectedTransition.segmentId === segment.id} dormant={transitionOutsideRange(activeRangeForElement(composition, element), segment, composition.duration)} disabled={serverReadOnly || element.locked} handlers={animationHandlers(selection)} /></div>;
-                    })}
-                  </div>
-                </div>
-              </div>;
-            })}
-            <div ref={timelinePlayheadClipRef} className="timeline-playhead" aria-hidden="true"><em ref={timelinePlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(900 * timelineZoom)}px)` }} /></div>
-            <div className="timeline-stack-end"><span>Back of stack</span></div>
-            </div>
-          </div>
-          {magnifierOpen && transitionContext && selectedTransition && <TimelineMagnifier ref={magnifierRef} key={selectedTransition.elementId + ':' + selectedTransition.segmentId} element={transitionContext.element} property={selectedTransition.property} segment={transitionContext.segment} duration={composition.duration} fps={composition.fps} frame={frame} disabled={serverReadOnly || transitionContext.element.locked} handlers={animationHandlers(selectedTransition)} onSeek={seek} onEasingChange={easing => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, easing }))} onCurveChange={curve => editTransition('transition:' + selectedTransition.segmentId + ':curve', selectedTransition, segment => ({ ...segment, curve, easing: undefined }))} onCurveEnd={() => endContinuous('transition:' + selectedTransition.segmentId + ':curve')} onShowInspector={showAnimationInInspector} onClose={() => { setMagnifierOpen(false); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Magnify selected animation"]')?.focus()); }} />}
-        </section>
+        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} undo={undo} canUndo={canUndo} redo={redo} canRedo={canRedo} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setInspectorOpen={setInspectorOpen} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
         </Profiler>
         <button ref={collapsedInspectorToggle} hidden={inspectorOpen} className="inspector-toggle inspector-restore" aria-label="Expand Inspector sidebar" title="Expand object panels" aria-expanded="false" onClick={() => { setInspectorOpen(true); requestAnimationFrame(() => inspectorToggle.current?.focus()); }}>{sidebarIcon(true)}</button>
-      </div>
-      {saveConflict && <div className="project-confirm-backdrop">
-        <section className="project-confirm-dialog" role="dialog" aria-modal="true">
-          <h2>Server project changed</h2>
-          <p>{recoveryUnavailable ? 'Browser recovery storage is unavailable. Export local JSON before leaving.' : 'Your unsent document is preserved in browser recovery storage.'} The server is now at revision {saveConflict.currentRevision}; Eddy will not merge or overwrite it automatically.</p>
-          <footer>
-            <button disabled={recoveryUnavailable} onClick={() => setProjectDataNotice({ tone: 'info', message: 'The local recovery copy remains stored in this browser.' })}>Keep local recovery copy</button>
-            <button onClick={exportProjectJson}>Export local version as JSON</button>
-            <button className="accent-button" onClick={() => window.location.reload()}>Reload server version</button>
-          </footer>
-        </section>
-      </div>}
-    </main>
+    </EditorShell>
   );
 };
