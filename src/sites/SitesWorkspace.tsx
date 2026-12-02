@@ -98,6 +98,7 @@ export function SitesWorkspace() {
   useEffect(() => { void run(async () => {
     const user = await api<{ id: string }>('/api/me'); setUserId(user.id);
     const params = new URLSearchParams(location.search);
+    initialView.current = params.get('view') === 'takes' ? 'takes' : 'tweak';
     const legacy = params.get('session');
     const projectId = params.get('project') ?? params.get('runs') ?? (legacy ? (await sessionApi<SessionView>(`sessions/${encodeURIComponent(legacy)}`)).projectId : null);
     if (projectId) {
@@ -187,8 +188,11 @@ export function SitesWorkspace() {
     } else load(value, replaceVisible);
   };
   const mayLeave = async () => mayChangeView || await confirmAction('Leave with unsaved changes? Check that browser recovery is available, or export local JSON before leaving.');
-  const open = async (id: string) => {
+  // The view a project opens in: Takes when a link or a take asks for it, else Tweak.
+  const initialView = useRef<'takes' | 'tweak'>('tweak');
+  const open = async (id: string, view: 'takes' | 'tweak' = 'tweak') => {
     if (!await mayLeave()) return;
+    initialView.current = view;
     void run(async () => {
       const value = await api<ServerWorkspace>(`/api/projects/${id}/workspace`);
       loadWithRecovery(value, userId);
@@ -347,6 +351,8 @@ export function SitesWorkspace() {
         setVisible(current => current?.kind === 'working' && current.value.document.id === document.id ? { ...current, value: update(current.value) } : current);
       },
       onExit: exit,
+      initialView: initialView.current,
+      onOpenProject: (id, view) => void open(id, view),
     }} /></Suspense>}
     {dialog && <section className="sites-dialog-backdrop"><div role="dialog" aria-modal="true" aria-labelledby="sites-dialog-title" className="sites-dialog sites-small-dialog">
       <h2 id="sites-dialog-title">New project</h2>

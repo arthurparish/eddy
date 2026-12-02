@@ -1,6 +1,7 @@
 import '../../src/styles.css';
 import '../../src/sites/sites.css';
 import '../../src/editor/editorShell.css';
+import '../../src/sites/takes.css';
 import './app.css';
 import { lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
