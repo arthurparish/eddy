@@ -75,7 +75,7 @@ export function Comparisons() {
   }, []);
   const open = async (id: string) => { sequence.current++; setBatch(null); setOutputs({}); ticket.current = null; setPlaying(false); setEnlarged(null); history.replaceState(null, '', `/?comparisons=${encodeURIComponent(id)}`); await refresh(id); };
   const prepare = async () => {
-    const split = comparisonSplit(splitText); if (!split) throw new Error('Group sizes must total nine.');
+    const split = comparisonSplit(splitText); if (!split) throw new Error('Group sizes must total 1–16.');
     let draft = current.current?.state === 'draft' ? current.current : null;
     draft ??= await request<Batch>('/api/comparisons', { requestId: requestId.current, name: definition.name }); setBatch(draft);
     const mapping = new Map<string, string>();

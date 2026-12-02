@@ -1,6 +1,6 @@
 // Layout fit: at full-window sizes the Projects, Tweak and Takes screens fill the viewport exactly (the document never scrolls
 // and no element in the app overflows), and at sidebar width (420 px) the editor keeps its canvas and transport in view
-// with Selection and Layers as tabs under them. Disposable D1/R2 data seeded with a synthetic nine-run comparison.
+// with Selection and Layers as tabs under them. Disposable D1/R2 data seeded with a synthetic sixteen-take round.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import http from 'node:http';
@@ -45,7 +45,8 @@ try {
   const field = (label: string, value: string) => page.evaluate(`(()=>{const label=Array.from(document.querySelectorAll('label')).find(e=>e.firstChild?.textContent===${JSON.stringify(label)});const input=label?.querySelector('input,textarea');const proto=input instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}))})()`);
   await page.goto({ url: origin + '/?comparisons', timeout: 30_000 }); await wait('document.body.innerText.includes("One brief. Nine results.")');
   await field('Shared brief', 'Create a synthetic motion study.');
-  await click('3 / 3 / 3'); await click('Prepare nine isolated runs');
+  // Sixteen takes: the most one round can have.
+  await field('Group sizes', '16'); await click('Prepare nine isolated runs');
   await wait('Array.from(document.querySelectorAll("button")).some(e=>e.textContent==="Copy batch handoff"&&!e.disabled)');
   const batchId = await page.evaluate('new URLSearchParams(location.search).get("comparisons")') as string;
   const ticket = await page.evaluate('window.siteTools.eddy_comparison_runner_ticket.execute({})');
@@ -65,7 +66,7 @@ try {
   const screens: [string, string, string][] = [
     ['Projects', '/', 'document.body.innerText.length>0 && !document.body.innerText.includes("Loading")'],
     ['Tweak', '/?project=' + encodeURIComponent(projectIds[0]), '!!document.querySelector(".editor-workspace .stage-viewport")'],
-    ['Takes', '/?project=' + encodeURIComponent(projectIds[0]) + '&view=takes', 'document.querySelectorAll(".take-tile .take-stage:has(> div)").length===9'],
+    ['Takes', '/?project=' + encodeURIComponent(projectIds[0]) + '&view=takes', 'document.querySelectorAll(".take-tile .take-stage:has(> div)").length===16'],
   ];
   const failures: string[] = [];
   for (const [name, route, ready] of screens) for (const [width, height] of [[1440, 820], [1920, 960], [1280, 720]]) {
@@ -73,8 +74,8 @@ try {
     await page.goto({ url: origin + route, timeout: 30_000 }); await wait(ready); await new Promise(r => setTimeout(r, 800));
     if (!await documentFits()) failures.push(`${name} ${width}×${height}: the document scrolls`);
     const over = await overflowing(); if (over.length) failures.push(`${name} ${width}×${height}: ${over.join('; ')}`);
-    // Every take of the nine-run round is fully visible at once.
-    if (name === 'Takes') { const hidden = await page.evaluate(`[...document.querySelectorAll('.take-card')].filter(e=>{const r=e.getBoundingClientRect(),a=document.querySelector('.takes-grid-area').getBoundingClientRect();return r.top<a.top||r.bottom>a.bottom+0.5||r.left<a.left||r.right>a.right+0.5}).length`) as number; if (hidden) failures.push(`Takes ${width}×${height}: ${hidden} of 9 takes are cut off`); }
+    // Every take of a sixteen-take round is fully visible at once.
+    if (name === 'Takes') { const hidden = await page.evaluate(`[...document.querySelectorAll('.take-card')].filter(e=>{const r=e.getBoundingClientRect(),a=document.querySelector('.takes-grid-area').getBoundingClientRect();return r.top<a.top||r.bottom>a.bottom+0.5||r.left<a.left||r.right>a.right+0.5}).length`) as number; if (hidden) failures.push(`Takes ${width}×${height}: ${hidden} of 16 takes are cut off`); }
   }
   // Sidebar width: canvas and transport stay in view; Selection and Layers are tabs under them.
   await page.setViewport({ width: 420, height: 900, deviceScaleFactor: 1 });
@@ -88,5 +89,5 @@ try {
   if (await shown('.editor-workspace > .inspector-panel') || !await shown('.editor-workspace > .timeline-panel')) failures.push('Tweak 420×900: the Layers tab does not show only the layer rows');
   if (!await inView('.editor-workspace .stage-viewport')) failures.push('Tweak 420×900: the canvas leaves the view on the Layers tab');
   assert.deepEqual(failures, [], failures.join('\n'));
-  console.log('PASS: Projects, Tweak and Takes (nine takes all in view) fill 1440×820, 1920×960 and 1280×720 with no document scroll and no overflowing element; at 420 px the canvas and transport stay in view and Selection/Layers switch as tabs.');
+  console.log('PASS: Projects, Tweak and Takes (sixteen takes all in view) fill 1440×820, 1920×960 and 1280×720 with no document scroll and no overflowing element; at 420 px the canvas and transport stay in view and Selection/Layers switch as tabs.');
 } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await browser.close({ silent: true }); await runtime.dispose(); await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
