@@ -26,6 +26,7 @@
     "sites:transport-check": "tsx scripts/ticket16-transport-check.ts",
     "comparison:headless": "node scripts/comparison-headless.mjs",
     "comparison:headless-check": "tsx scripts/comparison-headless-check.ts",
+    "take:tree-check": "tsx scripts/take-tree-check.ts",
     "comparison:review": "node scripts/comparison-review.mjs",
     "comparison:review-check": "node scripts/comparison-review-plan-check.mjs && tsx scripts/comparison-review-check.ts",
     "sites:activity-check": "tsx scripts/browser-activity-check.ts",

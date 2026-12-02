@@ -160,9 +160,8 @@ export class ComparisonStore {
     return { files, sourceHash: await hash(text), sessionId: parent.session_id, projectId: parent.project_id, prefix, assets: [...used] };
   }
   /** Copies the parent's used assets into the fork's project (reusing a copy made by an earlier attempt) and points the
-   *  pending session's starting source at the copies. */
+   *  pending session's starting source at the copies and at the fork's own project id. */
   private async copyForkAssets(seed: NonNullable<Awaited<ReturnType<ComparisonStore['forkSeed']>>>, sessionId: string, projectId: string) {
-    if (!seed.assets.length) return;
     const existing = await this.projects.listAssets(projectId), sources = await this.projects.listAssets(seed.projectId);
     let text = JSON.stringify(seed.files);
     for (const assetId of seed.assets) {
@@ -172,6 +171,8 @@ export class ComparisonStore {
       if (!url) { const source = await this.projects.getAsset(seed.projectId, assetId); url = (await this.projects.putAsset(projectId, filename, source.contentType, await source.object.arrayBuffer())).url; }
       text = text.replaceAll(projectAssetUrl(seed.projectId, assetId), url);
     }
+    // The fork is its own project: the parent's project id (the document id, any remaining references) becomes the fork's.
+    text = text.replaceAll(seed.projectId, projectId);
     this.authorize();
     await this.db.prepare("UPDATE source_snapshots SET files = ?, hash = ? WHERE session_id = ? AND revision = 0 AND EXISTS (SELECT 1 FROM composition_sessions WHERE id = ? AND status = 'pending')").bind(text, await hash(text), sessionId, sessionId).run();
   }

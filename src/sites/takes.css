@@ -12,7 +12,10 @@
 .take-status { margin: 0; color: #8f97a3; font-size: 12.5px; }
 .takes-grid-area { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; overflow: hidden; }
 .takes-round { flex: none; display: flex; align-items: baseline; gap: 8px; min-width: 0; height: 20px; white-space: nowrap; }
-.takes-round b { font-size: 13.5px; }
+.takes-rounds { display: flex; gap: 4px; min-width: 0; overflow: hidden; flex: none; max-width: 60%; }
+.sites-editor .takes-rounds button { display: inline-flex; align-items: baseline; gap: 5px; min-height: 0; padding: 1px 8px; border: 1px solid #262c35; border-radius: 6px; background: #14181e; color: #8f97a3; font: 600 12.5px/1.4 "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.sites-editor .takes-rounds button[aria-selected="true"] { border-color: #5ee3d3; color: #eceef1; }
+.takes-rounds small { color: #5f6672; font-size: 11px; }
 .takes-round q { min-width: 0; overflow: hidden; color: #8f97a3; font-size: 13px; text-overflow: ellipsis; quotes: "“" "”"; }
 .takes-round span { margin-left: auto; color: #8f97a3; font-size: 12px; }
 .takes-grid { flex: 1; min-height: 0; display: grid; gap: 8px; align-content: start; justify-content: center; }
@@ -34,10 +37,22 @@
 .takes-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .sites-editor .takes-actions button { min-height: 30px; padding: 4px 10px; border: 1px solid #262c35; border-radius: 7px; background: #1b2028; color: #eceef1; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
 .sites-editor .takes-actions button.sites-primary { border-color: #5ee3d3; background: #5ee3d3; color: #062421; }
+.takes-new { display: flex; flex-direction: column; gap: 7px; }
+.takes-new h3 { margin: 0; }
+.sites-editor .takes-new .editor-view-switch { display: flex; }
+.sites-editor .takes-new .editor-view-switch button { flex: 1; min-height: 26px; padding: 2px 6px; border: 1px solid #262c35; background: #14181e; color: #8f97a3; font: 600 12.5px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
+.sites-editor .takes-new .editor-view-switch button[aria-pressed="true"] { background: #1b2028; color: #eceef1; border-color: #343b46; }
+.sites-editor .takes-new textarea { box-sizing: border-box; width: 100%; resize: none; padding: 6px 8px; border: 1px solid #262c35; border-radius: 6px; background: #0e1116; color: #eceef1; font: 13px/1.35 "Hanken Grotesk", system-ui, sans-serif; }
+.takes-spread { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; gap: 8px; color: #8f97a3; font-size: 12.5px; }
+.takes-spread input { accent-color: #5ee3d3; min-width: 0; }
+.takes-count { display: inline-flex; align-items: center; gap: 6px; color: #8f97a3; font-size: 12.5px; }
+.sites-editor .takes-count select { min-height: 30px; padding: 2px 6px; border: 1px solid #262c35; border-radius: 6px; background: #1b2028; color: #eceef1; }
+.takes-actions { align-items: center; }
 .takes-brief { display: -webkit-box; margin: 0; overflow: hidden; color: #8f97a3; font-size: 13px; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
 .editor-shell.is-narrow .takes-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .editor-shell.is-narrow .takes-side { border-left: 0; border-top: 1px solid #262c35; }
-.editor-shell.is-narrow .takes-side > section:not(.takes-selected) { display: none; }
+.editor-shell.is-narrow .takes-side > section:not(.takes-selected):not(.takes-new) { display: none; }
+.editor-shell.is-narrow .takes-side { flex-direction: row; flex-wrap: wrap; }
 /* Named rather than :not(.takes-host): a universal key selector is matched against every element on each style recalc. */
 .editor-workspace.is-takes > .stage-panel, .editor-workspace.is-takes > .inspector-panel, .editor-workspace.is-takes > .timeline-panel, .editor-workspace.is-takes > .editor-tabs, .editor-workspace.is-takes > .editor-ask-dock { display: none !important; }
 .sites-editor .editor-workspace.is-takes > .takes-host { height: 100%; min-height: 0; }

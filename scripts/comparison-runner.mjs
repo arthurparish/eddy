@@ -20,7 +20,7 @@ async function readTicket() {
   } finally { if (raw) stdin.setRawMode(Boolean(priorRaw)); }
 }
 
-// Runs one prepared batch: nine isolated agent processes, each reaching only its own run through a loopback MCP bridge.
+// Runs one prepared batch (a round of 1–16 takes): one isolated agent process per take, each reaching only its own run through a loopback MCP bridge.
 export async function runComparison(ticket, { adapter, home, signal, log = console.log, skipAuth = false } = {}) {
   adapter ??= await loadAdapter();
   home ??= adapter.profileHome();
@@ -44,7 +44,7 @@ export async function runComparison(ticket, { adapter, home, signal, log = conso
       const result = await response.json(); if (!response.ok) throw Object.assign(new Error(result.error ?? `Eddy request failed (${response.status}).`), { status: response.status }); return result;
     };
     const manifest = await api(url + '/manifest', ticket.token);
-    if (manifest.runs.length !== 9 || new Set(manifest.runs.map(run => run.id)).size !== 9 || !Array.isArray(manifest.tools)) throw new Error('Invalid nine-run assignment.');
+    if (!manifest.runs.length || manifest.runs.length > 16 || new Set(manifest.runs.map(run => run.id)).size !== manifest.runs.length || !Array.isArray(manifest.tools)) throw new Error('Invalid round assignment: expected 1–16 distinct runs.');
     if (!skipAuth && adapter.status && !(await adapter.status(home)).signedIn) throw new Error(`The dedicated ${adapter.id} comparison profile needs a one-time sign-in. Run: node comparison-runner.mjs --login`);
     const described = await adapter.describe?.() ?? { runtime: adapter.id };
     // Resolve every assignment before launching any of them; reject unsupported settings up front.
@@ -59,7 +59,7 @@ export async function runComparison(ticket, { adapter, home, signal, log = conso
       const key = `${run.model}/${run.thinking}`;
       if (!qualified.has(key)) { qualified.set(key, await adapter.qualify({ tools: manifest.tools, model: run.model, thinking: run.thinking })); log(`Isolation qualified: ${key}`); }
     }
-    log(`Starting nine independent ${adapter.id} agents. Keep Eddy running so builds and previews have an executor.`);
+    log(`Starting ${manifest.runs.length} independent ${adapter.id} agents. Keep Eddy running so builds and previews have an executor.`);
     let monitoring = false;
     monitor = setInterval(async () => {
       if (monitoring || controller.signal.aborted) return; monitoring = true;
@@ -99,7 +99,7 @@ export async function runComparison(ticket, { adapter, home, signal, log = conso
     }));
     const failed = result.filter(entry => entry.status === 'rejected');
     for (const entry of failed) log(entry.reason.message);
-    log(`Batch finished: ${9 - failed.length} successful or previously terminal, ${failed.length} failed. Results remain in Eddy.`);
+    log(`Batch finished: ${manifest.runs.length - failed.length} successful or previously terminal, ${failed.length} failed. Results remain in Eddy.`);
     const cost = records.every(record => record.cost) ? { usd: records.reduce((sum, record) => sum + record.cost.usd, 0), basis: records[0]?.cost.basis } : null;
     return { adapter: adapter.id, runtime: described.runtime, policy, qualifications: Object.fromEntries(qualified), failed: failed.length, runs: records, cost };
   } finally { clearInterval(monitor); signal?.removeEventListener('abort', abort); await rm(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
