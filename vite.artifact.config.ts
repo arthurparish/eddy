@@ -16,7 +16,7 @@ const virtual: Record<string, () => string> = {
 };
 export default defineConfig(() => ({
   root: local('./artifact/app'), base: './', publicDir: false as const,
-  define: { __EDDY_BUILD__: JSON.stringify(new Date().toISOString()), __EDDY_CLIENT_BUILD_ID__: JSON.stringify(JSON.parse(read('dist/build-provenance.json')).clientBuildId), 'import.meta.env.VITE_REMOTION_LICENSE_KEY': 'undefined' },
+  define: { __EDDY_BUILD__: JSON.stringify(new Date().toISOString()), __EDDY_RELEASE__: JSON.stringify(process.env.EDDY_RELEASE ?? 'unreleased'), __EDDY_CLIENT_BUILD_ID__: JSON.stringify(JSON.parse(read('dist/build-provenance.json')).clientBuildId), 'import.meta.env.VITE_REMOTION_LICENSE_KEY': 'undefined' },
   resolve: { alias: [{ find: /^\.\/speechTranscription$/, replacement: local('artifact/app/unavailableTranscription.ts') }] },
   optimizeDeps: { esbuildOptions: { plugins: [mediaPreviewPlugin] } },
   plugins: [react(), {

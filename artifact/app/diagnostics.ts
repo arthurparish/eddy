@@ -9,4 +9,4 @@ export function watchPage() {
   addEventListener('error', event => note('uncaught ' + event.message)); addEventListener('unhandledrejection', event => note('rejected ' + show(event.reason)));
   document.addEventListener('securitypolicyviolation', event => { if (!/remotion.pro/.test(event.blockedURI)) note(`blocked ${event.violatedDirective} ${event.blockedURI}`); });
 }
-export const diagnostics = () => ({ build: __EDDY_BUILD__, visibility: document.visibilityState, focused: document.hasFocus(), path: location.pathname, executors, recent });
+export const diagnostics = () => ({ release: __EDDY_RELEASE__, build: __EDDY_BUILD__, visibility: document.visibilityState, focused: document.hasFocus(), path: location.pathname, executors, recent });

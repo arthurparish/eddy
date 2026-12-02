@@ -3,14 +3,38 @@
 Live page (private to its owner): https://claude.ai/artifact/FnVUE5DqepdkZnQ1TYHvFG
 
 The page runs Eddy's real Worker (`sites-worker/`), unmodified, in the browser: SQLite (sql.js) replaces D1 and an in-memory
-store replaces R2. Data is saved to the artifact's `db` (`eddy/state`, `objects`) and `assets`, so it follows the owner's
-account between devices and survives republishing. One page edits at a time; other views open read only.
+store replaces R2. Data is saved to the artifact's `db` and `assets`, so it follows the owner's account between devices and
+survives republishing. One page edits at a time; other views open read only.
+
+## Storage
+
+| Document | Holds |
+| --- | --- |
+| `projects/<projectId>` | One project: `version`, `title`, `parts` (asset ids of its gzipped rows), `savedAt`, `holder`, the previous three versions in `history`, `deleted: true` once its rows are gone |
+| `eddy/shared` | Store-wide rows (limits, maintenance, owner totals), versioned the same way |
+| `objects/<hash>` | One media object each |
+| `locks/<projectId>`, `locks/shared` | Short save leases (no body of interest) |
+| `eddy/meta` | `format: 2` once the store uses project documents |
+| `eddy/state` | The single snapshot used before 2 Dec 2026, kept as it was; `movedTo: "projects"` after conversion |
+| `eddy/page` | Heartbeat of the page answering the bridge (see below) |
+
+A page saves a project only if its `version` is still the one the page loaded: it takes the project's lease, reads the
+version, and writes `version + 1`. If another window or device saved first, the page stops saving, says so, and keeps its
+changes in the browser; a reload offers the saved copy or this browser's changes. Only projects whose rows changed are
+uploaded. Each unit records the migrations it was saved under, so an older unit loads and is migrated; a unit from a newer
+Eddy is refused. The page also stops saving when it loses the editing lease (a laptop that slept, a lost connection).
+A store still in the snapshot layout is converted by the editing page on its first save; the snapshot is left in place and
+its generation moves on, so a page still running older code stops saving instead of writing to it.
+
+Conversations must not write `projects/`, `eddy/shared`, `eddy/meta` or `locks/`; change projects through the bridge.
 
 ## Driving it from a conversation
 
 The page must be open in a browser or the Claude app. It may be hidden. Any Claude conversation signed in to the owner's
 account can use it, including cloud sessions, with the `ArtifactData` tool on the URL above.
 
+0. `get` `eddy/page`. If it is missing or its `at` is more than two minutes old, no Eddy page is open: requests wait
+   until one opens. Builds, renders and exports run only in an open page (it may be hidden); there is no server.
 1. `set` a document in collection `bridge` with a fresh `doc_id`:
    `{"op": "tool", "name": "create_session", "arguments": {…}, "status": "pending"}`
 2. `get` that document until `status` is `done`, then read `result`. `isError: true` means it failed and `result` says why.
@@ -28,17 +52,37 @@ account can use it, including cloud sessions, with the `ArtifactData` tool on th
 - `resultAsset` in an answer means it was too large for a document: read that asset.
 - A request holds 256 KiB. For more, upload a JSON file with the `Artifact` tool (`asset: true`) and send its id as
   `argumentsAsset`. `write_source` also accepts `keep: ["baseline.json"]` for unchanged files.
+- Add `"deadline": "<ISO time>"` to a request that is not worth running later: a page that finds it after the deadline
+  answers `expired: true` and runs nothing.
 - Delete finished `bridge` documents that hold a `claimToken`.
+- A build that waits for an executor says so (`waiting for browser`); one that expired before any page claimed it says
+  `expired before any browser executor picked it up`. Calling the tool again starts a fresh attempt.
 
-## Build, check, publish
+## Build, check, release
 
-    npm run build && npm run artifact:build
-    node scripts/artifact-page-check.mjs <project.eddy.json>
+    npm run artifact:build
+    npm run artifact:storage-check [store.sqlite]
+    npm run artifact:page-check [project.eddy.json]
     node scripts/artifact-media-agent-check.mjs <clip.mp4> <sound.wav>
 
-The checks run the page under the content policy recorded from a live artifact. Publish `artifact/page.html` with the
-files in `dist-artifact/`, plus `dist/client/source-compiler.js` served as `source-compiler.txt`. Pass the URL above to
-update in place; omit `capabilities` to keep the stored ones.
+The checks run the page under the content policy recorded from a live artifact.
+
+Release only from `artifact-app`, after changes arrive there through a pull request:
+
+    git checkout artifact-app && git pull
+    npm run artifact:release -- --push
+
+The script refuses a dirty tree, another branch, or a commit origin does not hold; runs the typecheck, executor, storage
+and page checks; builds with the release name embedded (the `status` op and `eddy/page` report it); tags
+`artifact-YYYY-MM-DD.N`; and writes `.cache/artifact-release/<tag>/manifest.json`. A conversation then publishes with the
+Artifact tool using that manifest's `url`, `file_path` (`page.html`), `files` and `capabilities`. The capabilities come from
+`artifact/capabilities.json`, which declares the database access rules: every path the page writes is admin-only. Pass them
+whenever they change (a full declaration); otherwise omit `capabilities` to keep the stored ones.
+
+## Project backups
+
+Back up each project's JSON with the bridge op `export_project` (one per project), read the asset with the Artifact tool,
+and commit the file as `backups/projects/<projectId>.eddy.json` on the `project-backups` branch.
 
 ## Not available in the artifact
 
@@ -48,6 +92,5 @@ model answered. Effort is low, medium or high.
 
 ## Getting the source in a cloud conversation
 
-The artifact carries a copy of this repository's files (no Git history) at `source/eddy-source.tar.gz.b64.txt`. Read that
-path with the `Artifact` tool, then `base64 -d <saved file> | tar xz`. Run `npm ci`, then the commands above. It is a
-snapshot: republish it after changing the source.
+The source is the private repository `arthurparish/eddy` (`artifact-app` is what the artifact runs). The copy published
+in the artifact at `source/eddy-source.tar.gz.b64.txt` is an outdated snapshot from 1 Dec 2026.

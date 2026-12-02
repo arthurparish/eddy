@@ -56,7 +56,7 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
   let beating = false;
   const beat = () => {
     if (!writable() || beating) return; beating = true;
-    void db.doc('eddy/page').set({ answering: true, at: new Date().toISOString(), everySeconds: beatMs / 1000, visibility: document.visibilityState, build: __EDDY_BUILD__, running: running.size })
+    void db.doc('eddy/page').set({ answering: true, at: new Date().toISOString(), everySeconds: beatMs / 1000, visibility: document.visibilityState, release: __EDDY_RELEASE__, build: __EDDY_BUILD__, running: running.size })
       .catch(() => {}).finally(() => { beating = false; });
   };
   beat(); steadyInterval(beat, beatMs);
