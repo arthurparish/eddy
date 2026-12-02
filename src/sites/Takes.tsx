@@ -151,6 +151,10 @@ export function Takes({ projectId, composition, onTweak }: { projectId: string; 
         <div className="takes-actions"><label className="takes-count">Takes<select value={count} aria-label="Number of takes" onChange={event => setCount(Number(event.target.value))}>{Array.from({ length: maxTakes }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>
           <button type="button" className="sites-primary" disabled={busy || !(kind === 'fork' && canFork) && !set && !ask.trim()} onClick={() => { setBusy(true); setError(''); setNotice(''); void generate().catch(fail).finally(() => setBusy(false)); }}>{busy ? 'Preparing…' : `Generate ${count}`}</button></div>
         {notice && <p className="take-status" role="status">{notice}</p>}
+        {/* Takes not started yet: run them here (artifact) or name the runner (standalone). */}
+        {round?.state === 'ready' && !busy && round.runs.some(run => run.status === 'pending' && !run.error) && (runHere
+          ? <button type="button" onClick={() => start(round.id)}>Run waiting takes here</button>
+          : !notice && <p className="take-status">To build the waiting takes, run from the Eddy site folder: <code>node scripts/comparison-runner.mjs --batch {round.id}</code></p>)}
       </section>
       {!set && set !== undefined && <p className="take-status">This project has one take. Generate more from scratch to start a set.</p>}
     </aside>
