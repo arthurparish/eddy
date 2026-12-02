@@ -30,6 +30,8 @@ try {
   assert.equal((await bridge('tools')).length, 23); step('conversation bridge lists 23 tools');
   assert.equal(viewer.docs.get('eddy/page')?.answering, true); step('the answering page announces itself in eddy/page');
   await assert.rejects(bridge('status', { deadline: new Date(Date.now() - 1000).toISOString() }), /before its deadline/); step('a request past its deadline is answered as expired, not run');
+  // Live updates stop arriving (a listener the store ended, or a throttled hidden page): requests are still answered.
+  await page.evaluate('window.__eddyDeafListeners = true'); assert.ok((await bridge('status', {}, 60_000)).release); await page.evaluate('window.__eddyDeafListeners = false'); step('answers requests when live updates stop arriving');
   let projectId;
   if (projectFile) { projectId = (await bridge('import_project', { arguments: { path: 'projects/kept.eddy.json' } })).projectId; await wait(page, 'document.body.innerText.includes("kept") || document.querySelectorAll("[class*=project]").length > 0', 'library refresh'); step('imports a real project'); }
   else {

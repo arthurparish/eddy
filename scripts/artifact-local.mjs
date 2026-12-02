@@ -13,7 +13,7 @@ const shim = `<script>(() => {
   const doc = p => ({ id: p.split('/').at(-1), path: p, get: async () => snap(await call('get', { path: p })), set: async data => { if (JSON.stringify(data).length > 262144) throw Object.assign(new Error('too big'), { code: 'invalid_argument' }); await call('set', { path: p, data }); }, delete: () => call('del', { path: p }), acquire: o => call('acquire', { path: p, ...o }) });
   const collection = (p, where = []) => ({ doc: id => doc(p + '/' + id), where: (f, o, v) => collection(p, [...where, [f, o, v]]), limit: () => collection(p, where),
     get: async () => { const docs = (await call('list', { path: p, where })).map(snap); return { docs, size: docs.length, empty: !docs.length }; },
-    onSnapshot(f) { let last = ''; const t = setInterval(async () => { const s = await this.get(), k = JSON.stringify(s.docs.map(d => [d.id, d.data()])); if (k !== last) { last = k; f(s); } }, 300); return () => clearInterval(t); } });
+    onSnapshot(f) { let last = ''; const t = setInterval(async () => { if (window.__eddyDeafListeners) return; const s = await this.get(), k = JSON.stringify(s.docs.map(d => [d.id, d.data()])); if (k !== last) { last = k; f(s); } }, 300); return () => clearInterval(t); } });
   window.__saved = [];
   const caps = { db: { doc, collection }, assets: { upload: async (blob, o) => { if (blob.size > 20971520) throw Object.assign(new Error('too large'), { code: 'too_large' }); return (await fetch('/mock/upload', { method: 'POST', headers: { 'x-type': o?.type ?? blob.type }, body: blob })).json(); }, delete: id => call('unblob', { id }) },
     downloads: { save: async r => { window.__saved.push({ filename: r.filename, size: r.data.size, data: r.data }); return { status: 'saved' }; } } };
