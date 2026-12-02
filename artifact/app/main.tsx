@@ -14,6 +14,7 @@ import { Persistence, type SaveState } from './persistence';
 import { ask, installHost, nav, offerFile, onNavigate, toast } from './host';
 import { authorComposition, runComparisonHere, sessionCaller, type ToolResult } from './agent';
 import { startBridge } from './bridge';
+import './handoff';
 import { diagnostics, executorState, watchPage } from './diagnostics';
 import { installBackground, steadyInterval } from './background';
 import { SitesWorkspace } from '../../src/sites/SitesWorkspace';

@@ -9,6 +9,8 @@ import { completeWebRendererLayers, webRendererEntry } from './scripts/web-rende
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const read = (path: string) => readFileSync(local(path), 'utf8');
+// The published artifact this build is for; agent request prompts point at it. Override with EDDY_ARTIFACT_URL.
+const artifactUrl = process.env.EDDY_ARTIFACT_URL || 'https://claude.ai/artifact/FnVUE5DqepdkZnQ1TYHvFG';
 const virtual: Record<string, () => string> = {
   'virtual:eddy-sql-wasm': () => `export default ${JSON.stringify(readFileSync(local('node_modules/sql.js/dist/sql-wasm.wasm')).toString('base64'))}`,
   'virtual:eddy-migrations': () => `export default ${JSON.stringify(JSON.parse(read('drizzle/meta/_journal.json')).entries.map((entry: { tag: string }) => ({ tag: entry.tag, sql: read(`drizzle/${entry.tag}.sql`) })))}`,
@@ -16,7 +18,7 @@ const virtual: Record<string, () => string> = {
 };
 export default defineConfig(() => ({
   root: local('./artifact/app'), base: './', publicDir: false as const,
-  define: { __EDDY_BUILD__: JSON.stringify(new Date().toISOString()), __EDDY_CLIENT_BUILD_ID__: JSON.stringify(JSON.parse(read('dist/build-provenance.json')).clientBuildId), 'import.meta.env.VITE_REMOTION_LICENSE_KEY': 'undefined' },
+  define: { __EDDY_BUILD__: JSON.stringify(new Date().toISOString()), __EDDY_ARTIFACT_URL__: JSON.stringify(artifactUrl), __EDDY_CLIENT_BUILD_ID__: JSON.stringify(JSON.parse(read('dist/build-provenance.json')).clientBuildId), 'import.meta.env.VITE_REMOTION_LICENSE_KEY': 'undefined' },
   resolve: { alias: [{ find: /^\.\/speechTranscription$/, replacement: local('artifact/app/unavailableTranscription.ts') }] },
   optimizeDeps: { esbuildOptions: { plugins: [mediaPreviewPlugin] } },
   plugins: [react(), {

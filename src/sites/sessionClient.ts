@@ -10,6 +10,9 @@ export async function sessionApi<T>(path: string, data?: unknown, token?: string
 }
 export function projectLink(id: string) { return `${location.origin}/?project=${encodeURIComponent(id)}`; }
 export function handoff(session: SessionView) {
+  // A host that is not the local server (the Claude artifact) supplies its own instructions for reaching Eddy.
+  const hosted = (globalThis as { __eddyHandoff?: (session: SessionView) => string }).__eddyHandoff?.(session);
+  if (hosted) return hosted;
   return `Open ${projectLink(session.projectId)} in the browser. Resolve the project's current run (request run: ${session.id}). Use eddy_read_context for the request, project context, current source and composition contract. Edit the saved source with the local Eddy MCP tools and inspect rendered work as appropriate. Query capabilities when needed. eddy_complete builds the latest saved source and publishes it. Follow-up revisions stay in this project.\n\nRequest: ${session.request}`;
 }
 type SiteTool = { name: string; description: string; inputSchema: Record<string, unknown>; annotations?: { readOnlyHint: boolean }; execute: (input: any) => Promise<unknown> };

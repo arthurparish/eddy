@@ -24,6 +24,9 @@ try {
   let page = await newPage();
   await wait(page, 'document.body.innerText.includes("New project")', 'library');
   step('opens to the library with no server');
+  const prompt = await page.evaluate(`globalThis.__eddyHandoff?.({ id: 'run-1', projectId: 'project-1', request: 'Make a title card.' }) ?? ''`);
+  assert.match(prompt, /claude\.ai\/artifact\//); assert.match(prompt, /ArtifactData/); assert.match(prompt, /"sessionId":"run-1"/);
+  assert.doesNotMatch(prompt, /local Eddy MCP|claudeusercontent/); step('agent request prompt names the artifact bridge, not a local server');
   assert.equal((await bridge('tools')).length, 23); step('conversation bridge lists 23 tools');
   let projectId;
   if (projectFile) { projectId = (await bridge('import_project', { arguments: { path: 'projects/kept.eddy.json' } })).projectId; await wait(page, 'document.body.innerText.includes("kept") || document.querySelectorAll("[class*=project]").length > 0', 'library refresh'); step('imports a real project'); }
