@@ -83,7 +83,7 @@ try {
   await type('Top right X','2');await wait("!!document.querySelector('.stage-viewport [data-media-error]')");await saved(doc=>doc.elements[0].perspective.topRight.x===2);await undo();await saved(doc=>doc.elements[0].perspective.topRight.x===180);await wait(ready);checks.push('Docked error recovers through actual corner correction and Undo; frame 17 and selected Inspector retained');
   await click('Play');await wait("Number(document.querySelector('[aria-label=\"Current frame\"]').value)>17");await click('Pause');checks.push('Recovered Player reconnects transport and playback listeners');
   await shot('recovered-editor');
-  await wait(menuItem('Audio & speech…'));await page.evaluate("document.querySelector('.script-segment details').open=true");
+  await wait(menuItem('Audio & speech…'));await wait("!!document.querySelector('.script-segment details')");await page.evaluate("document.querySelector('.script-segment details').open=true");
   await type('Segment 1 inFrame','5');await saved(doc=>doc.script.segments[0].range.inFrame===5);await undo();await saved(doc=>doc.script.segments[0].range.inFrame===0);
   await type('Segment 1 outFrame','50');await saved(doc=>doc.script.segments[0].range.outFrame===50);await undo();await saved(doc=>doc.script.segments[0].range.outFrame===30);checks.push('Script range fields apply complete values with one Undo');
   // The actual detached preview receives document corrections over its existing channel.

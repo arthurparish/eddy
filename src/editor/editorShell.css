@@ -1,8 +1,9 @@
-/* The editor's frame. It lays itself out by its own width (a container query), so the same rules serve a full window,
-   the standalone app and the artifact in the Claude sidebar.
+/* The editor's frame. It lays itself out by its own width, so the same rules serve a full window, the standalone app
+   and the artifact in the Claude sidebar. EditorShell measures that width and sets is-wide / is-narrow / is-compact:
+   a CSS container query would do the same, but its containment made every playback frame re-lay out the editor.
    At 860 px or more: canvas | 284 px selection panel over layer rows | agent dock, filling the window exactly.
    Below 860 px: canvas and transport fixed at the top, Selection and Layers as tabs under them. */
-.sites-editor.editor-shell { min-width: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; container: editor / inline-size; border: 0; border-radius: 0; }
+.sites-editor.editor-shell { min-width: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; border: 0; border-radius: 0; }
 .sites-project-state ~ .sites-editor.editor-shell { height: calc(100dvh - 64px); }
 
 .editor-titlebar { flex: 0 0 46px; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 9px; border-bottom: 1px solid #262c35; background: #101318; }
@@ -36,7 +37,7 @@
 .sites-editor .editor-export > button { background: #5ee3d3; border-color: #5ee3d3; color: #062421; }
 
 .editor-popover { position: relative; }
-.editor-popover-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: min(340px, calc(100cqw - 18px)); max-height: calc(100dvh - 70px); overflow: auto; padding: 4px 0; border: 1px solid #39404b; border-radius: 9px; background: #1b2028; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.editor-popover-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: min(340px, calc(100vw - 18px)); max-height: calc(100dvh - 70px); overflow: auto; padding: 4px 0; border: 1px solid #39404b; border-radius: 9px; background: #1b2028; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .editor-popover-panel[hidden] { display: none; }
 .sites-editor .editor-popover-panel .control-section { border-top: 0; padding: 10px 12px; }
 .sites-editor .editor-export-panel { padding: 12px; }
@@ -71,35 +72,33 @@
 .sites-editor .editor-ask-dock .sites-revision-form h2 { margin: 0; font-size: 13px; }
 .sites-editor .editor-ask-dock .sites-revision-form textarea { min-height: 0; height: 56px; resize: none; }
 
-@container editor (min-width: 860px) {
-  .sites-editor .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(180px, 46.75dvh, 442px); grid-template-areas: "stage inspector" "timeline dock"; }
-  .sites-editor .editor-workspace > .inspector-panel { border-left: 1px solid #262c35; }
-  .editor-ask-dock { border-left: 1px solid #262c35; }
-}
+.sites-editor.is-wide .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(180px, 46.75dvh, 442px); grid-template-areas: "stage inspector" "timeline dock"; }
+.sites-editor.is-wide .editor-workspace > .inspector-panel { border-left: 1px solid #262c35; }
+.editor-shell.is-wide .editor-ask-dock { border-left: 1px solid #262c35; }
 
-@container editor (max-width: 859px) {
-  .editor-wide-only, .editor-brand { display: none !important; }
-  .sites-editor .editor-title .workspace-status.is-saved { display: none; }
-  .editor-titlebar { gap: 5px; padding-inline: 6px; }
-  .sites-editor .editor-title .workspace-status small, .sites-editor .editor-title .project-view-status { display: none; }
-  .sites-editor .editor-actions > button, .sites-editor .editor-popover > button, .sites-editor .editor-actions .action-menu > button, .sites-editor .editor-view-switch button { padding-inline: 7px; }
-  .sites-editor .editor-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(200px, 44%) auto minmax(0, 1fr) auto; grid-template-areas: "stage" "tabs" "content" "dock"; }
-  .sites-editor .editor-workspace > .inspector-panel, .sites-editor .editor-workspace > .timeline-panel { grid-area: content; border-left: 0; }
-  .sites-editor .editor-workspace.is-tab-inspector > .timeline-panel, .sites-editor .editor-workspace.is-tab-layers > .inspector-panel { display: none; }
-  .editor-tabs { display: flex; gap: 6px; padding: 6px 9px; border-top: 1px solid #262c35; background: #101318; }
-  .sites-editor .editor-tabs button { flex: 1; min-height: 28px; border: 1px solid #262c35; border-radius: 6px; background: transparent; color: #8f97a3; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
-  .sites-editor .editor-tabs button[aria-selected="true"] { border-color: #5ee3d3; background: rgba(94,227,211,.12); color: #eceef1; }
-  .editor-ask-dock { max-height: 160px; }
-}
+.editor-shell.is-narrow .editor-wide-only, .editor-shell.is-narrow .editor-brand { display: none !important; }
+.sites-editor.is-narrow .editor-title .workspace-status.is-saved { display: none; }
+.editor-shell.is-narrow .editor-titlebar { gap: 5px; padding-inline: 6px; }
+.sites-editor.is-narrow .editor-title .workspace-status small, .sites-editor.is-narrow .editor-title .project-view-status { display: none; }
+.sites-editor.is-narrow .editor-actions > button, .sites-editor.is-narrow .editor-popover > button, .sites-editor.is-narrow .editor-actions .action-menu > button, .sites-editor.is-narrow .editor-view-switch button { padding-inline: 7px; }
+.sites-editor.is-narrow .editor-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(200px, 44%) auto minmax(0, 1fr) auto; grid-template-areas: "stage" "tabs" "content" "dock"; }
+.sites-editor.is-narrow .editor-workspace > .inspector-panel, .sites-editor.is-narrow .editor-workspace > .timeline-panel { grid-area: content; border-left: 0; }
+.sites-editor.is-narrow .editor-workspace.is-tab-inspector > .timeline-panel, .sites-editor.is-narrow .editor-workspace.is-tab-layers > .inspector-panel { display: none; }
+.editor-shell.is-narrow .editor-tabs { display: flex; gap: 6px; padding: 6px 9px; border-top: 1px solid #262c35; background: #101318; }
+.sites-editor.is-narrow .editor-tabs button { flex: 1; min-height: 28px; border: 1px solid #262c35; border-radius: 6px; background: transparent; color: #8f97a3; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
+.sites-editor.is-narrow .editor-tabs button[aria-selected="true"] { border-color: #5ee3d3; background: rgba(94,227,211,.12); color: #eceef1; }
+.editor-shell.is-narrow .editor-ask-dock { max-height: 160px; }
 
-@container editor (max-width: 560px) {
-  .sites-editor .editor-workspace .transport { grid-template-columns: 44px 54px minmax(0, 1fr) 84px 52px; gap: 4px; padding: 6px; }
-  .sites-editor .editor-workspace .transport-frame-control, .sites-editor .editor-workspace .transport-connection { display: none; }
-  .sites-editor .editor-workspace .transport-scrubber { grid-column: 1 / -1; grid-row: 1; }
-}
+.sites-editor.is-compact .editor-workspace .transport { grid-template-columns: 44px 54px minmax(0, 1fr) 84px 52px; gap: 4px; padding: 6px; }
+.sites-editor.is-compact .editor-workspace .transport-frame-control, .sites-editor.is-compact .editor-workspace .transport-connection { display: none; }
+.sites-editor.is-compact .editor-workspace .transport-scrubber { grid-column: 1 / -1; grid-row: 1; }
 
 /* The 284 px selection panel: curve-editor headings shorten their title before their readouts. */
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-heading { gap: 4px; }
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-heading h3 { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sites-editor .editor-workspace > .inspector-panel .animation-speed-readouts { flex-shrink: 0; gap: 4px; }
 .editor-loading { height: 100dvh; background: #0b0d10; }
+
+/* The timeline gets its own compositing layer. Fitted to its panel, all of its bars are in view, and without the layer
+   every playback frame repainted them (editor:browser-check measured 13 transport updates a second at 500 objects). */
+.sites-editor .editor-workspace .timeline-content { will-change: transform; }
