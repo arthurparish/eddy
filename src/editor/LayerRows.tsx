@@ -65,6 +65,7 @@ export type LayerRowsProps = {
   serverReadOnly: boolean;
   addElement: (kind: "text" | "shape" | "polygon" | "filled-path" | "image" | "video" | "audio" | "path", source?: { url: string; name: string; audio?: boolean; durationSeconds?: number; }) => void;
   setSvgInput: React.Dispatch<React.SetStateAction<{ elementId?: string; } | null>>;
+  openMedia: () => void;
   selectedElement: CompositionElement | undefined;
   selectElementFromCanvas: (id: string, additive?: boolean) => void;
   groupSelection: () => void;
@@ -130,7 +131,7 @@ export type LayerRowsProps = {
   showAnimationInInspector: () => void;
 };
 
-export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, timelineBase, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => {
+export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, openMedia, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, timelineBase, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => {
   const rangeBarActions = useRef<RangeBarActions>(null!);
   rangeBarActions.current = { select: id => selectElement(id), change: (id, update) => updateSingle(id, update, `active-range:${id}:bar`), end: id => endContinuous(`active-range:${id}:bar`) };
   return (
@@ -159,6 +160,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
         <ActionMenu label="Insert" disabled={serverReadOnly} items={[
           {label:'Text',onSelect:()=>addElement('text')},{label:'Shape',onSelect:()=>addElement('shape')},{label:'Polygon',onSelect:()=>addElement('polygon')},{label:'Filled path',onSelect:()=>addElement('filled-path')},{label:'SVG…',onSelect:()=>setSvgInput({})},
           {label:'Image',onSelect:()=>addElement('image'),divider:true},{label:'Video',onSelect:()=>addElement('video')},{label:'Motion path',onSelect:()=>addElement('path'),divider:true},
+          {label:'Media library…',onSelect:openMedia,divider:true},
         ]} />
         <ActionMenu label="Object actions" items={[
           {label:'Jump to parent',onSelect:()=>selectedElement?.parentId&&selectElementFromCanvas(selectedElement.parentId),disabled:!selectedElement?.parentId},

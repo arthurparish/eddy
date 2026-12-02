@@ -21,6 +21,7 @@
     "sites:workspace-check": "tsx scripts/workspace-browser-check.ts",
     "sites:save-recovery-check": "tsx scripts/workspace-save-recovery-check.ts",
     "sites:media-panel-check": "tsx scripts/project-media-browser-check.ts",
+    "sites:model-defaults-check": "tsx scripts/model-defaults-browser-check.ts",
     "sites:executor-check": "tsx scripts/executor-lifecycle-check.ts && tsx scripts/executor-client-check.ts",
     "sites:executor-browser-check": "tsx scripts/executor-browser-check.ts",
     "sites:transport-check": "tsx scripts/ticket16-transport-check.ts",

@@ -4,6 +4,25 @@ import { extractVideoAudio, inspectMedia, type VideoImportMode } from '../editor
 import { followingClips, isMediaClip } from '../editor/mediaClips';
 
 import { canReplaceMedia, mediaKind, mediaUsage, type MediaAsset as Asset, type EditorMediaContext } from '../editor/mediaActions';
+// A file in another of the owner's projects (GET /api/assets). Using it copies it into this project first, so each
+// project keeps owning its media; the other project is never changed.
+type OwnerAsset = Asset & { project_id: string; project_title: string; url: string };
+type Scope = 'project' | 'all';
+const isAudio = (type: string) => type.startsWith('audio/');
+
+// A card's picture: the image itself, a video's frame at 0.5 s, or a glyph for audio. Loaded only once the card is near
+// the visible part of the list, so a large library costs nothing until it is browsed.
+function MediaThumb({ asset, url }: { asset: Asset; url: string }) {
+  const host = useRef<HTMLSpanElement>(null); const [near, setNear] = useState(false); const [failed, setFailed] = useState(false);
+  useEffect(() => { const element = host.current; if (!element || near) return; const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) setNear(true); }, { rootMargin: '200px' }); observer.observe(element); return () => observer.disconnect(); }, [near]);
+  const glyph = asset.content_type.startsWith('video/') ? '▶' : isAudio(asset.content_type) ? '♪' : '▧';
+  return <span ref={host} className="media-thumb" aria-hidden="true">
+    {near && !failed && asset.content_type.startsWith('image/') ? <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
+      : near && !failed && asset.content_type === 'video/mp4' ? <video src={url + '#t=0.5'} muted playsInline preload="metadata" tabIndex={-1} onError={() => setFailed(true)} />
+      : <i className="media-file-icon">{glyph}</i>}
+    {typeof asset.metadata?.durationSeconds === 'number' && <em>{asset.metadata.durationSeconds.toFixed(1)} s</em>}
+  </span>;
+}
 const mediaType = (type: string) => ({ 'image/png': 'PNG image', 'image/jpeg': 'JPEG image', 'image/webp': 'WebP image', 'video/mp4': 'MP4 video' }[type] ?? type);
 const sizeLabel = (bytes: number) => bytes < 1000 ? `${bytes} B` : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / (bytes < 1_000_000 ? 1000 : 1_000_000))} ${bytes < 1_000_000 ? 'KB' : 'MB'}`;
 
@@ -20,6 +39,9 @@ export function ProjectMedia({ projectId, open, readOnly, uploadAsset, document,
   const [filename, setFilename] = useState('');
   const [type, setType] = useState('all');
   const [selection, setSelection] = useState('');
+  const [scope, setScope] = useState<Scope>('project');
+  const [others, setOthers] = useState<OwnerAsset[] | null>(null);
+  const [copying, setCopying] = useState(false);
   const [previewFailed, setPreviewFailed] = useState(false);
   const [pendingUpload, setPendingUpload] = useState<{file:File;mode:VideoImportMode;url?:string} | null>(null);
   const [shiftFollowing, setShiftFollowing] = useState(false);
@@ -58,11 +80,40 @@ export function ProjectMedia({ projectId, open, readOnly, uploadAsset, document,
     void refresh(controller.signal);
     return () => controller.abort();
   }, [open, projectId]);
-  const filtered = assets.filter(asset => asset.filename.toLocaleLowerCase().includes(filename.toLocaleLowerCase()) && (type === 'all' || asset.content_type.startsWith(`${type}/`)));
-  const selected = filtered.find(asset => asset.id === selection);
+  const loadOthers = async (signal?: AbortSignal) => {
+    setError('');
+    try {
+      const response = await fetch('/api/assets', { signal }); const value = await response.json();
+      if (!response.ok) throw new Error(value.error ?? 'Could not load media from your other projects.');
+      if (!signal?.aborted) setOthers((value as OwnerAsset[]).filter(asset => asset.project_id !== projectId));
+    } catch (e) { if (!signal?.aborted) setError(e instanceof Error ? e.message : 'Could not load media from your other projects.'); }
+  };
+  useEffect(() => {
+    if (!open || scope !== 'all') return;
+    const controller = new AbortController(); void loadOthers(controller.signal); return () => controller.abort();
+  }, [open, scope, projectId]);
+  const matches = (asset: Asset) => asset.filename.toLocaleLowerCase().includes(filename.toLocaleLowerCase()) && (type === 'all' || asset.content_type.startsWith(`${type}/`));
+  const filtered = assets.filter(matches);
+  const filteredOthers = (others ?? []).filter(matches);
+  const selected = scope === 'project' ? filtered.find(asset => asset.id === selection) : undefined;
+  const foreign = scope === 'all' ? filteredOthers.find(asset => asset.id === selection) : undefined;
   const selectedUrl=selected ? `${path}/${encodeURIComponent(selected.id)}` : '';
   const usage=selected ? mediaUsage(document,selectedUrl) : null;
-  useEffect(() => setPreviewFailed(false), [selected?.id, open]);
+  useEffect(() => setPreviewFailed(false), [selected?.id, foreign?.id, open]);
+  // Copies a file from another project into this one (the source is unchanged), then optionally inserts it.
+  const copyForeign = async (insert: boolean) => {
+    if (!foreign || readOnly || copying) return;
+    setCopying(true); setError(''); setNotice('');
+    try {
+      const response = await fetch(`${path}/copy`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: foreign.project_id, assetId: foreign.id }) });
+      const copied = await response.json(); if (!response.ok) throw new Error(copied.error ?? 'Could not copy this file into the project.');
+      await refresh();
+      if (insert) latest.current.onInsert(copied as Asset, `${path}/${encodeURIComponent(copied.id)}`);
+      setNotice(insert ? `Copied “${foreign.filename}” into this project and inserted it.` : `Copied “${foreign.filename}” into this project.`);
+      if (!insert) { setScope('project'); setSelection(copied.id); }
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setCopying(false); }
+  };
   const upload = async (file: File, mode: VideoImportMode = 'video-only', savedUrl?: string) => {
     if (readOnly || uploading) return;
     setUploading(true); setError(''); setNotice('');
@@ -132,13 +183,17 @@ export function ProjectMedia({ projectId, open, readOnly, uploadAsset, document,
   useEffect(() => { onReplacementPreview?.(open ? followers.map(item=>item.id) : []); }, [open,selection,shiftFollowing,document,selectedElement?.id]);
   return <section aria-labelledby="sites-media-title" className="sites-media-panel">
     <header className="media-library-heading"><h2 id="sites-media-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3ZM3 7V4h7l2 3" /></svg>Media library</h2>
+      <div className="media-scope" role="tablist" aria-label="Media scope">
+        <button type="button" role="tab" aria-selected={scope === 'project'} onClick={() => { setScope('project'); setSelection(''); }}>This project</button>
+        <button type="button" role="tab" aria-selected={scope === 'all'} onClick={() => { setScope('all'); setSelection(''); }}>All projects</button>
+      </div>
       <button className="media-refresh" aria-label="Refresh media" title="Refresh media library" disabled={loading || uploading} onClick={() => void refresh()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6" /></svg><span>Refresh media</span></button>
     </header>
-    <button className="media-upload" disabled={readOnly || uploading || loading} onClick={() => input.current?.click()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5" /></svg>{uploading ? 'Uploading…' : 'Upload media…'}</button>
     <div className="sites-media-controls">
       <label>Find media<input aria-label="Find media by filename" placeholder="Search filenames" type="search" value={filename} onChange={event => setFilename(event.target.value)} /></label>
       <label>Media type<MenuSelect value={type} onChange={event => setType(event.target.value)}><option value="all">All media</option><option value="image">Images</option><option value="video">Videos</option><option value="audio">Audio</option></MenuSelect></label>
       <input ref={input} aria-label="Upload Project media" type="file" hidden accept="image/png,image/jpeg,image/webp,video/mp4,audio/wav,audio/mpeg,audio/mp4,.wav,.mp3,.m4a" disabled={readOnly || uploading || loading} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void prepareUpload(file); }} />
+      <button className="media-upload" disabled={readOnly || uploading || loading} onClick={() => input.current?.click()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5" /></svg>{uploading ? 'Uploading…' : 'Upload media…'}</button>
     </div>
     <small>PNG, JPEG or WebP up to 10 MB; MP4 up to 100 MB; WAV, MP3 or AAC M4A up to 32 MB.</small>
     {pendingUpload && <section ref={importPanel} aria-label="Video import options" className="audio-import-options">
@@ -151,12 +206,24 @@ export function ProjectMedia({ projectId, open, readOnly, uploadAsset, document,
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error} Your existing media remains listed. Use Refresh media to retry loading.</p>}
     {loading && <p role="status">Loading Project media…</p>}
-    {loaded && <p className="sites-media-count" role="status">{filtered.length} of {assets.length} files</p>}
-    {loaded && !assets.length && <p>The media library is empty. Select Upload media to add a file.</p>}
-    {assets.length > 0 && !filtered.length && <p>No loaded media matches these filters.</p>}
+    {scope === 'project' && loaded && <p className="sites-media-count" role="status">{filtered.length} of {assets.length} files</p>}
+    {scope === 'project' && loaded && !assets.length && <p>The media library is empty. Select Upload media to add a file.</p>}
+    {scope === 'project' && assets.length > 0 && !filtered.length && <p>No loaded media matches these filters.</p>}
+    {scope === 'all' && (others === null ? <p role="status">Loading media from your other projects…</p> : <p className="sites-media-count" role="status">{filteredOthers.length} of {others.length} files in other projects</p>)}
+    {scope === 'all' && others !== null && !others.length && <p>Your other projects have no media yet.</p>}
+    {copying && <p role="status">Copying into this project…</p>}
     <div className="sites-media-content">
 
-      <section className="sites-media-preview" aria-label="Media preview">{selected ? <>
+      <section className="sites-media-preview" aria-label="Media preview">{foreign ? <>
+        <h3>{foreign.filename}</h3>
+        <dl><dt>Project</dt><dd>{foreign.project_title}</dd><dt>Type</dt><dd>{mediaType(foreign.content_type)}</dd><dt>Size</dt><dd>{foreign.size.toLocaleString()} bytes</dd><dt>Uploaded</dt><dd><time dateTime={foreign.created_at}>{new Date(foreign.created_at).toLocaleString()}</time></dd></dl>
+        {previewFailed ? <p>Preview unavailable. The file’s metadata remains available.</p> : foreign.content_type.startsWith('image/') ? <img key={foreign.id} src={foreign.url} alt={foreign.filename} onError={() => setPreviewFailed(true)} /> : foreign.content_type === 'video/mp4' ? <video key={foreign.id} src={foreign.url} controls playsInline preload="metadata" tabIndex={0} onError={() => setPreviewFailed(true)} /> : isAudio(foreign.content_type) ? <audio key={foreign.id} src={foreign.url} controls preload="metadata" onError={() => setPreviewFailed(true)} /> : <p>This media type has no browser preview.</p>}
+        <p>Using this file copies it into this project; “{foreign.project_title}” keeps its own copy unchanged.</p>
+        <div className="media-asset-actions">
+          {!readOnly && mediaKind(foreign) && <button disabled={copying || uploading} onClick={() => void copyForeign(true)}>Copy into project &amp; insert</button>}
+          {!readOnly && <button disabled={copying || uploading} onClick={() => void copyForeign(false)}>Copy into project</button>}
+        </div>
+      </> : selected ? <>
         <h3>{selected.filename}</h3>
         <dl><dt>Type</dt><dd>{mediaType(selected.content_type)}</dd><dt>Size</dt><dd>{selected.size.toLocaleString()} bytes</dd><dt>Uploaded</dt><dd><time dateTime={selected.created_at}>{new Date(selected.created_at).toLocaleString()}</time></dd></dl>
         {previewFailed ? <p>Preview unavailable. The file’s metadata remains available.</p> : selected.content_type.startsWith('image/') ? <img key={selected.id} src={`${path}/${encodeURIComponent(selected.id)}`} alt={selected.filename} onError={() => setPreviewFailed(true)} /> : selected.content_type === 'video/mp4' ? <video key={selected.id} src={`${path}/${encodeURIComponent(selected.id)}`} controls playsInline preload="metadata" tabIndex={0} onError={() => setPreviewFailed(true)} /> : selected.content_type.startsWith('audio/') ? <audio key={selected.id} src={selectedUrl} controls preload="metadata" onError={()=>setPreviewFailed(true)}/> : <p>This media type has no browser preview.</p>}
@@ -173,9 +240,12 @@ export function ProjectMedia({ projectId, open, readOnly, uploadAsset, document,
           {!usage.elements.length && !usage.scriptSegments.length && !usage.background && <p>Unused in this composition.</p>}
         </details>}
       </> : <p>Select a file to preview.</p>}</section>
-      <ul className="sites-media-list" aria-label="Loaded Project media">{filtered.map(asset => <li key={asset.id}><button aria-pressed={selection === asset.id} onClick={() => setSelection(asset.id)}>
-        <i className="media-file-icon" aria-hidden="true">{asset.content_type.startsWith('video/') ? '▶' : asset.content_type.startsWith('audio/') ? '♪' : '▧'}</i><b>{asset.filename}</b><span>{mediaType(asset.content_type)} · <span title={`${asset.size.toLocaleString()} bytes`}>{sizeLabel(asset.size)}</span></span><time dateTime={asset.created_at}>Uploaded {new Date(asset.created_at).toLocaleString()}</time>
+      {scope === 'project' ? <ul className="sites-media-list" aria-label="Loaded Project media">{filtered.map(asset => <li key={asset.id}><button aria-pressed={selection === asset.id} onClick={() => setSelection(asset.id)}>
+        <MediaThumb asset={asset} url={`${path}/${encodeURIComponent(asset.id)}`} /><b>{asset.filename}</b><span>{mediaType(asset.content_type)} · <span title={`${asset.size.toLocaleString()} bytes`}>{sizeLabel(asset.size)}</span></span><time dateTime={asset.created_at}>Uploaded {new Date(asset.created_at).toLocaleString()}</time>
       </button></li>)}</ul>
+      : <ul className="sites-media-list" aria-label="Media in your other projects">{filteredOthers.map(asset => <li key={asset.project_id + '/' + asset.id}><button aria-pressed={selection === asset.id} onClick={() => setSelection(asset.id)}>
+        <MediaThumb asset={asset} url={asset.url} /><b>{asset.filename}</b><span>{asset.project_title} · <span title={`${asset.size.toLocaleString()} bytes`}>{sizeLabel(asset.size)}</span></span><time dateTime={asset.created_at}>Uploaded {new Date(asset.created_at).toLocaleString()}</time>
+      </button></li>)}</ul>}
     </div>
   </section>;
 }
