@@ -24,6 +24,9 @@ try {
   let page = await newPage();
   await wait(page, 'document.body.innerText.includes("New project")', 'library');
   step('opens to the library with no server');
+  const prompt = await page.evaluate(`globalThis.__eddyHandoff?.({ id: 'run-1', projectId: 'project-1', request: 'Make a title card.' }) ?? ''`);
+  assert.match(prompt, /claude\.ai\/artifact\//); assert.match(prompt, /ArtifactData/); assert.match(prompt, /"sessionId":"run-1"/);
+  assert.doesNotMatch(prompt, /local Eddy MCP|claudeusercontent/); step('agent request prompt names the artifact bridge, not a local server');
   assert.equal((await bridge('tools')).length, 23); step('conversation bridge lists 23 tools');
   assert.equal(viewer.docs.get('eddy/page')?.answering, true); step('the answering page announces itself in eddy/page');
   await assert.rejects(bridge('status', { deadline: new Date(Date.now() - 1000).toISOString() }), /before its deadline/); step('a request past its deadline is answered as expired, not run');

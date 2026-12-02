@@ -2,6 +2,7 @@
 
 These instructions apply to engineering work in this repository. Read agent/composition-contract.md when changing agent behavior.
 
+- Eddy also runs as a Claude artifact (docs/claude-artifact.md). A project link on `*.claudeusercontent.com` or `claude.ai/artifact/…` is that artifact, not a local server: drive it through the artifact's `bridge` collection with the ArtifactData tool. The `eddy` MCP server in `.mcp.json` (127.0.0.1:4174) exists only where `npm start` is running; in a cloud session it is expected to fail to connect.
 - Eddy runs locally through `npm start` (scripts/standalone.mjs) for one configured owner (`EDDY_LOCAL_OWNER`). Do not reintroduce provider-specific sign-in or OAuth; any future remote access belongs in a neutral layer in front of, or alongside, that owner.
 - Local projects and uploads persist together under `runtime-data/` by default. Preserve both storage bindings and the D1 migration history; add migrations rather than editing applied ones. Use disposable data when testing.
 - Preserve the editable CompositionDocument contract in src/editor/document.ts and current editor/agent behavior.
