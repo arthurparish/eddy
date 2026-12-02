@@ -60,6 +60,9 @@
 .editor-ask-dock { grid-area: dock; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: auto; border-top: 1px solid #262c35; background: #14181e; }
 .editor-tabs { grid-area: tabs; display: none; }
 
+/* The timeline fits its panel at zoom 1 (App measures the space beside the labels). */
+.sites-editor .editor-workspace .timeline-scroll { --timeline-end-space: 16px; }
+
 /* Agent dock: the run card and the ask form, compact. */
 .sites-editor .editor-ask-dock .sites-agent-activity { border-top: 0; padding: 10px; }
 .sites-editor .editor-ask-dock .sites-revision-form { display: grid; gap: 6px; margin: 0; padding: 10px; border: 0; border-radius: 0; background: transparent; }

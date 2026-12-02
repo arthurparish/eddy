@@ -221,7 +221,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const [previewPlaybackRate, setPreviewPlaybackRate] = useState<PreviewPlaybackRate>(readPreviewPlaybackRate);
   const [detached, setDetached] = useState(() => Boolean(detachedPreviewRuntime.popup && !detachedPreviewRuntime.popup.closed && detachedPreviewRuntime.sessionId));
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [timelineZoom, setTimelineZoom] = useState(1.5);
+  const [timelineZoom, setTimelineZoom] = useState(1);
   const [timelineSnap, setTimelineSnap] = useState(false);
   const [magnifierOpen, setMagnifierOpen] = useState(false);
   const [audioMagnifierOpen, setAudioMagnifierOpen] = useState(false);
@@ -244,6 +244,16 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const stageRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<Window | null>(detachedPreviewRuntime.popup);
   const timelineScrollRef = useRef<HTMLDivElement | null>(null);
+  // At zoom 1 the timeline fits its panel: the track's base width is the space beside the label column, measured.
+  const [timelineBase, setTimelineBase] = useState(900);
+  useLayoutEffect(() => {
+    const scroll = timelineScrollRef.current; if (!scroll) return;
+    const measure = () => {
+      const style = getComputedStyle(scroll), label = parseFloat(style.getPropertyValue('--timeline-label-width')) || 0, end = parseFloat(style.getPropertyValue('--timeline-end-space')) || 0;
+      const width = Math.floor(scroll.clientWidth - label - end); if (width > 0) setTimelineBase(Math.max(240, width));
+    };
+    measure(); const observer = new ResizeObserver(measure); observer.observe(scroll); return () => observer.disconnect();
+  }, []);
   const timelinePlayheadRef = useRef<HTMLElement | null>(null);
   const timelinePlayheadClipRef = useRef<HTMLDivElement | null>(null);
   const rulerPlayheadRef = useRef<HTMLElement | null>(null);
@@ -290,13 +300,13 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     if (transportFrameRef.current && document.activeElement !== transportFrameRef.current) transportFrameRef.current.value = String(next);
     if (transportTimeRef.current && document.activeElement !== transportTimeRef.current) transportTimeRef.current.value = (next / composition.fps).toFixed(2);
     if (transportScrubberRef.current) transportScrubberRef.current.value = String(next);
-    const transform = `translateX(${next / composition.duration * Math.round(900 * timelineZoom)}px)`;
+    const transform = `translateX(${next / composition.duration * Math.round(timelineBase * timelineZoom)}px)`;
     if (timelinePlayheadRef.current) timelinePlayheadRef.current.style.transform = transform;
     if (rulerPlayheadRef.current) rulerPlayheadRef.current.style.transform = transform;
     magnifierRef.current?.paintFrame(next);
     audioMagnifierRef.current?.paintFrame(next);
     inspectorSpeedRef.current?.paintFrame(next);
-  }, [composition.duration, composition.fps, timelineZoom]);
+  }, [composition.duration, composition.fps, timelineZoom, timelineBase]);
   const updateFrame = useCallback((next: number) => {
     frameRef.current = next;
     markDiagnostic('playerSeekRequests');
@@ -1726,7 +1736,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         </aside>
 
         <Profiler id="timeline" onRender={recordTimelineRender}>
-        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
+        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} timelineBase={timelineBase} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
         </Profiler>
         <section className="editor-ask-dock" aria-label="Agent">{activity}</section>
     </EditorShell>

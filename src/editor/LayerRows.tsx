@@ -49,6 +49,7 @@ export type LayerRowsProps = {
   setTimelineSnap: React.Dispatch<React.SetStateAction<boolean>>;
   setTimelineZoom: React.Dispatch<React.SetStateAction<number>>;
   timelineZoom: number;
+  timelineBase: number;
   audioMagnifierRef: React.RefObject<AudioMagnifierHandle>;
   server: EditorServerProps;
   playing: boolean;
@@ -85,7 +86,7 @@ export type LayerRowsProps = {
   showAnimationInInspector: () => void;
 };
 
-export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => (
+export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, timelineBase, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => (
   <section className="timeline-panel">
     <div className="timeline-head">
       <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Timeline</b><span>{composition.elements.length} objects</span></div>
@@ -134,11 +135,11 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
       onSeek={seek} onMix={changeAudioMix} onSourceStart={value=>updateSingle(selectedElement.id,element=>element.audioAppearance?{...element,audioAppearance:{...element.audioAppearance,sourceStartFrame:value}}:{...element,videoAppearance:{...element.videoAppearance!,sourceStartFrame:value}})}
       onSplit={splitSelectedMedia} onDetach={()=>void detachSelectedAudio()} onAudition={()=>setAudioAuditionId(current=>current===selectedElement.id?null:selectedElement.id)} onClose={closeAudioMagnifier}
       onEnable={()=>void enableSelectedAudio()}/>}
-    <div ref={timelineScrollRef} className="timeline-scroll" hidden={audioMagnifierOpen || magnifierOpen && Boolean(transitionContext)} style={{ '--timeline-width': `${Math.round(900 * timelineZoom)}px` } as CSSProperties} onScroll={event => {
+    <div ref={timelineScrollRef} className="timeline-scroll" hidden={audioMagnifierOpen || magnifierOpen && Boolean(transitionContext)} style={{ '--timeline-width': `${Math.round(timelineBase * timelineZoom)}px` } as CSSProperties} onScroll={event => {
       if (timelinePlayheadClipRef.current) timelinePlayheadClipRef.current.style.clipPath = `inset(0 0 0 ${event.currentTarget.scrollLeft}px)`;
     }}>
       <div className="timeline-content">
-      <div className="timeline-ruler"><span aria-hidden="true" /><div data-time-track onClick={seekFromTrack}>{Array.from({ length: 7 }, (_, index) => Math.round((composition.duration / 6) * index)).map((tick) => <i key={tick} style={{ left: `${tick / composition.duration * 100}%` }}><b>{(tick / composition.fps).toFixed(0)}s</b></i>)}<em ref={rulerPlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(900 * timelineZoom)}px)` }} /></div></div>
+      <div className="timeline-ruler"><span aria-hidden="true" /><div data-time-track onClick={seekFromTrack}>{Array.from({ length: 7 }, (_, index) => Math.round((composition.duration / 6) * index)).map((tick) => <i key={tick} style={{ left: `${tick / composition.duration * 100}%` }}><b>{(tick / composition.fps).toFixed(0)}s</b></i>)}<em ref={rulerPlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(timelineBase * timelineZoom)}px)` }} /></div></div>
       {timelineRows.map(({ element, depth, position }) => {
         const selected = selectedIds.includes(element.id), collapsed = collapsedTimeline.has(element.id);
         const lanes = collapsed ? [] : element.tracks.flatMap(track => track.segments.map(segment => ({ property: track.property, segment })));
@@ -172,7 +173,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
           </div>
         </div>;
       })}
-      <div ref={timelinePlayheadClipRef} className="timeline-playhead" aria-hidden="true"><em ref={timelinePlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(900 * timelineZoom)}px)` }} /></div>
+      <div ref={timelinePlayheadClipRef} className="timeline-playhead" aria-hidden="true"><em ref={timelinePlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(timelineBase * timelineZoom)}px)` }} /></div>
       <div className="timeline-stack-end"><span>Back of stack</span></div>
       </div>
     </div>
