@@ -272,14 +272,15 @@ try {
   assert.deepEqual(await layerOrder(),originalLayerOrder);
   assert.equal(Number(await page.evaluate("document.querySelector('[aria-label=\"Layer position\"]').value")),originalLayerPosition);
   await page.setViewport({width:1920,height:1080,deviceScaleFactor:1});
-  const timelineLayout=await page.evaluate("(()=>{const timeline=document.querySelector('.timeline-panel').getBoundingClientRect(),head=document.querySelector('.timeline-head').getBoundingClientRect();const controls=[...document.querySelectorAll('.timeline-head > div:first-child,.timeline-head button')].map(e=>e.getBoundingClientRect());return {height:timeline.height,head:head.height,centres:controls.map(r=>r.top+r.height/2),rail:!!document.querySelector('.inspector-rail')}})()");
-  assert.ok(Math.abs(timelineLayout.height-442)<1,JSON.stringify(timelineLayout));
+  const timelineLayout=await page.evaluate("(()=>{const timeline=document.querySelector('.timeline-panel').getBoundingClientRect(),head=document.querySelector('.timeline-head').getBoundingClientRect();const controls=[...document.querySelectorAll('.timeline-head > div:first-child,.timeline-head button')].map(e=>e.getBoundingClientRect());return {height:timeline.height,workspace:document.querySelector('.editor-workspace').getBoundingClientRect().height,head:head.height,centres:controls.map(r=>r.top+r.height/2),rail:!!document.querySelector('.inspector-rail')}})()");
+  // Layer rows default to 30% of the workspace (plus the one-row agent bar beside their lower part), leaving the canvas the rest.
+  assert.ok(timelineLayout.height/timelineLayout.workspace>=0.28&&timelineLayout.height/timelineLayout.workspace<=0.4,JSON.stringify(timelineLayout));
   assert.ok(timelineLayout.head<60,JSON.stringify(timelineLayout));
   assert.ok(Math.max(...timelineLayout.centres)-Math.min(...timelineLayout.centres)<2,JSON.stringify(timelineLayout));
   assert.equal(timelineLayout.rail,false);
   await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
   assert.ok(await page.evaluate("document.querySelector('.timeline-head').getBoundingClientRect().height<60"),'Laptop toolbar fits on one row.');
-  console.log('PASS unique Layout layer positions, timeline row drag/drop, keyboard move and undo/redo, 442px timeline and one-row desktop controls');
+  console.log('PASS unique Layout layer positions, timeline row drag/drop, keyboard move and undo/redo, layer rows at their default 30% share and one-row desktop controls');
   console.log('PASS delayed A/B detail race, selected-run export, modal focus return and desktop/laptop viewport checks');
   await click('Insert'); await click('Text', "document.querySelector('.action-menu[aria-label=Insert]')");
   await wait("document.querySelector('.workspace-status b').textContent==='Saved'");

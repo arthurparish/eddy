@@ -31,7 +31,12 @@ const server = http.createServer(async (incoming, outgoing) => {
 let projectIds: string[] = [];
 const adapter = syntheticAdapter({ sourceFor: (projectId: string) => {
   const document = syntheticDocument(projectId); document.name = 'Synthetic take';
-  document.background = ['#193d40', '#352652', '#54311e'][Math.max(0, projectIds.indexOf(projectId)) % 3];
+  const index = Math.max(0, projectIds.indexOf(projectId));
+  document.background = ['#193d40', '#352652', '#54311e'][index % 3];
+  // Takes 2 and 3 are square and portrait, so the canvas-size check covers every common shape.
+  if (index === 1) { document.width = 900; document.height = 900; } else if (index === 2) { document.width = 1080; document.height = 1920; }
+  // Take 4 has 120 layers, more rows than the layer panel can show, which must scroll inside it and leave the canvas alone.
+  else if (index === 3) { document.width = 900; document.height = 900; document.elements = Array.from({ length: 120 }, (_, n) => ({ ...document.elements[0], id: `layer-${n}`, name: `Layer ${n + 1}` })); }
   return sourceForDocument(document);
 } });
 try {
@@ -74,6 +79,14 @@ try {
     await page.goto({ url: origin + route, timeout: 30_000 }); await wait(ready); await new Promise(r => setTimeout(r, 800));
     if (!await documentFits()) failures.push(`${name} ${width}×${height}: the document scrolls`);
     const over = await overflowing(); if (over.length) failures.push(`${name} ${width}×${height}: ${over.join('; ')}`);
+    // The canvas is as large as its stage allows: the composition fills at least 90% of the stage's limiting dimension,
+    // and the stage takes at least 55% of the workspace height (layer rows and transport take the rest).
+    if (name === 'Tweak') for (const [shape, id] of [['16:9', projectIds[0]], ['1:1', projectIds[1]], ['9:16', projectIds[2]], ['1:1 with 120 layers', projectIds[3]]] as const) {
+      if (shape !== '16:9') { await page.goto({ url: origin + '/?project=' + encodeURIComponent(id), timeout: 30_000 }); await wait(ready); await new Promise(r => setTimeout(r, 800)); }
+      const fit = await page.evaluate(`(()=>{const v=document.querySelector('.editor-workspace .stage-viewport').getBoundingClientRect(),a=document.querySelector('.editor-workspace .stage-viewport .preview-aspect').getBoundingClientRect(),w=document.querySelector('.editor-workspace').getBoundingClientRect();return {fill:Math.max(a.width/v.width,a.height/v.height),share:v.height/w.height,canvas:Math.round(a.width)+'×'+Math.round(a.height)}})()`) as { fill: number; share: number; canvas: string };
+      if (fit.fill < 0.9) failures.push(`Tweak ${width}×${height} ${shape}: the canvas (${fit.canvas}) fills only ${Math.round(fit.fill * 100)}% of its stage`);
+      if (fit.share < 0.55) failures.push(`Tweak ${width}×${height} ${shape}: the stage is only ${Math.round(fit.share * 100)}% of the workspace height`);
+    }
     // Every take of a sixteen-take round is fully visible at once.
     if (name === 'Takes') { const hidden = await page.evaluate(`[...document.querySelectorAll('.take-card')].filter(e=>{const r=e.getBoundingClientRect(),a=document.querySelector('.takes-grid-area').getBoundingClientRect();return r.top<a.top||r.bottom>a.bottom+0.5||r.left<a.left||r.right>a.right+0.5}).length`) as number; if (hidden) failures.push(`Takes ${width}×${height}: ${hidden} of 16 takes are cut off`); }
   }
@@ -89,5 +102,5 @@ try {
   if (await shown('.editor-workspace > .inspector-panel') || !await shown('.editor-workspace > .timeline-panel')) failures.push('Tweak 420×900: the Layers tab does not show only the layer rows');
   if (!await inView('.editor-workspace .stage-viewport')) failures.push('Tweak 420×900: the canvas leaves the view on the Layers tab');
   assert.deepEqual(failures, [], failures.join('\n'));
-  console.log('PASS: Projects, Tweak and Takes (sixteen takes all in view) fill 1440×820, 1920×960 and 1280×720 with no document scroll and no overflowing element; at 420 px the canvas and transport stay in view and Selection/Layers switch as tabs.');
+  console.log('PASS: the Tweak canvas fills its stage (16:9, 1:1, 9:16 and 120 layers) and the stage takes most of the workspace; Projects, Tweak and Takes (sixteen takes all in view) fill 1440×820, 1920×960 and 1280×720 with no document scroll and no overflowing element; at 420 px the canvas and transport stay in view and Selection/Layers switch as tabs.');
 } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await browser.close({ silent: true }); await runtime.dispose(); await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
