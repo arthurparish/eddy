@@ -3,13 +3,15 @@
 // Documents are owner/editor-only (declared access rules) and one page at a time answers.
 import type { ToolResult } from './agent';
 import { steadyInterval } from './background';
+import { note } from './diagnostics';
 
 type Handlers = { tool(name: string, args: Record<string, unknown>): Promise<ToolResult>; tools(): Promise<unknown>; exportMp4(input: any): Promise<{ blob: Blob; detail: object }>; exportProject(input: any): Promise<object>; importProject(input: any): Promise<object>; open(input: any): Promise<object>; changed(): void; status(): Promise<object> };
 // Answers keep the request's op and name only: the arguments may hold claim tokens and whole source trees.
 const beatMs = 60_000;
 const brief = (request: any) => ({ op: request.op ?? null, ...(request.name ? { name: request.name } : {}) });
 export function startBridge(db: any, assets: any, handlers: Handlers, writable: () => boolean) {
-  const running = new Set<string>();
+  // `finished` keeps a request answered here from running again when a stale read still shows it pending.
+  const running = new Set<string>(), finished = new Set<string>();
   const store = async (blob: Blob, type: string) => (await assets.upload(blob, { type })).id as string;
   const reply = async (id: string, request: any, body: any) => {
     // Documents hold 256 KiB; larger answers become an asset the conversation can read by id.
@@ -49,7 +51,7 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
       else if (request.op === 'open') await reply(id, request, { result: await handlers.open(args) });
       else throw new Error(`Unknown op ${request.op}. Use tools, status, tool, open, export_mp4, export_project or import_project.`);
     } catch (error: any) { await reply(id, request, { isError: true, result: [{ type: 'text', text: String(error?.message ?? error) }] }).catch(() => {}); }
-    finally { stop(); running.delete(id); }
+    finally { stop(); finished.add(id); running.delete(id); }
   };
   // Conversations read eddy/page to tell whether any page is answering: `at` older than two beats means none is,
   // and requests will wait until a page opens. Only the answering (editing) page writes it.
@@ -60,14 +62,24 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
       .catch(() => {}).finally(() => { beating = false; });
   };
   beat(); steadyInterval(beat, beatMs);
-  return db.collection('bridge').where('status', '==', 'pending').limit(20).onSnapshot((snapshot: any) => {
+  const consider = (docs: any[]) => {
     if (!writable()) return;
-    for (const doc of snapshot.docs) {
-      if (running.has(doc.id)) continue;
+    for (const doc of docs) {
+      if (running.has(doc.id) || finished.has(doc.id)) continue;
       const request = structuredClone(doc.data());
+      if (request.status !== 'pending') continue;
       // A request may say how long it is worth running; a page opened later answers it as expired instead.
-      if (request.deadline && Date.parse(request.deadline) < Date.now()) { running.add(doc.id); void reply(doc.id, request, { isError: true, expired: true, result: [{ type: 'text', text: `No Eddy page picked this up before its deadline (${request.deadline}). Nothing was run.` }] }).finally(() => running.delete(doc.id)); continue; }
+      if (request.deadline && Date.parse(request.deadline) < Date.now()) { running.add(doc.id); void reply(doc.id, request, { isError: true, expired: true, result: [{ type: 'text', text: `No Eddy page picked this up before its deadline (${request.deadline}). Nothing was run.` }] }).finally(() => { finished.add(doc.id); running.delete(doc.id); }); continue; }
       void execute(doc.id, request);
     }
-  }, () => {});
+  };
+  const pending = () => db.collection('bridge').where('status', '==', 'pending').limit(20);
+  // A listener can end for good (the store stops answering, an `unavailable` error); subscribe again rather than go
+  // deaf while the heartbeat says the page is answering.
+  let stop = () => {};
+  const listen = () => { stop = pending().onSnapshot((snapshot: any) => consider(snapshot.docs), (error: any) => { note(`bridge listener ended: ${error?.code ?? error}`); setTimeout(listen, 5_000); }); };
+  listen();
+  // Realtime delivery can also fall back to slow refreshes in a hidden page; a direct read catches anything missed.
+  steadyInterval(() => { if (writable()) void pending().get().then((snapshot: any) => consider(snapshot.docs)).catch(() => {}); }, 20_000);
+  return () => stop();
 }
