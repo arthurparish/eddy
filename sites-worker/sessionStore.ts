@@ -57,7 +57,7 @@ export class CompositionSessionStore {
   async list(projectId?: string, before: string | null = null) {
     return listSessionSummaries(this.db, this.owner, projectId, before);
   }
-  async create(input: Partial<ProjectContext> & { projectId?: string; title?: string; request?: string; expectedRevision?: number; expectedCommittedRevision?: number | null; workingState?: 'commit' | 'preserve' | 'discard'; requestId?: string; benchmark?: boolean }) {
+  async create(input: Partial<ProjectContext> & { projectId?: string; title?: string; request?: string; expectedRevision?: number; expectedCommittedRevision?: number | null; workingState?: 'commit' | 'preserve' | 'discard'; requestId?: string; benchmark?: boolean }, internal: { seedSource?: Record<string, string> } = {}) {
     const request = string(input.request, 30_000, 'a composition request');
     const creationRequestHash = await hash(JSON.stringify(Object.fromEntries(Object.entries(input).filter(([key]) => key !== 'requestId').sort(([a], [b]) => a.localeCompare(b)))));
     const requestKey = input.requestId !== undefined ? string(input.requestId, 200, 'a request identity') : creationRequestHash;
@@ -86,7 +86,8 @@ export class CompositionSessionStore {
     const base = project ? project.revision + (promote || working?.workingDirty && input.workingState === 'discard' ? 1 : 0) : 0;
     const committed = promote ? base : project?.committed_revision ?? null;
     const data: SessionData = { ...context, request, benchmark: input.benchmark === true, startedAt: now(), baseProjectRevision: base || null, committedBaselineRevision: committed, baseWorkingRevision: working?.workingRevision ?? null, preserveWorking: !!working?.workingDirty && input.workingState === 'preserve', creationRequestHash, sourceRevision: 0, buildId: null, builtSourceRevision: null };
-    const files = promote ? sourceForDocument(workspace!.document) : workspace?.sourceFiles ?? sourceForDocument(workspace?.document ?? blankDocument(projectId, title));
+    // A fork's new project starts from its parent take's saved source (internal only; never from request input).
+    const files = promote ? sourceForDocument(workspace!.document) : workspace?.sourceFiles ?? (!project && internal.seedSource ? internal.seedSource : sourceForDocument(workspace?.document ?? blankDocument(projectId, title)));
     if (workspace) validateDocument(workspace.document);
     try { validateSourceFiles(files); }
     catch (error) { throw new StoreError(400, `This project has unsupported source: ${String(error)} Choose a supported revision or import its document as a new project.`); }

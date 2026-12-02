@@ -162,7 +162,35 @@ try {
     const schema = (database: any) => database.prepare("SELECT name, sql FROM sqlite_master WHERE type IN ('table', 'index', 'trigger') ORDER BY name").all().then((result: any) => result.results.map((row: any) => ({ ...row, sql: row.sql?.replace(/\s+/g, ' ').trim() ?? null })));
     assert.deepEqual(await schema(await runtime.getD1Database('DB')), await schema(freshDb), 'Upgraded and fresh databases must have identical runtime schema.');
   } finally { await fresh.dispose(); }
-  console.log('Sites migration checks passed: populated historical, 0008 and 0014 upgrades, C/W/R and compact transport preservation, protected benchmark defaults, unidentified cleanup preservation, idempotent restart, fresh bootstrap and runtime schema agreement.');
+  // 0019 take tree: a batch saved before it becomes a scratch round of its own set, and accounting stays balanced, so
+  // deleting that batch afterwards returns the owner's D1 bytes to what they were before it was inserted.
+  {
+    let treeBefore = 0;
+    const treeDirectory = await mkdtemp(path.join(os.tmpdir(), 'eddy-sites-take-tree-')), migrations = path.join(treeDirectory, 'migrations'), persist = path.join(treeDirectory, 'store');
+    try {
+      await cp('drizzle', migrations, { recursive: true });
+      const journal = JSON.parse(await readFile(path.join(migrations, 'meta/_journal.json'), 'utf8'));
+      await writeFile(path.join(migrations, 'meta/_journal.json'), JSON.stringify({ ...journal, entries: journal.entries.filter((entry: any) => entry.idx <= 18) }));
+      let tree: any = await sitesRuntime(persist, migrations);
+      try {
+        const db = await tree.getD1Database('DB');
+        await db.prepare("INSERT INTO projects (id, owner_id, title, revision, mutation_id, updated_at, is_benchmark) VALUES ('tree-assets', 'alice', 'Comparison reference assets', 0, 'tree', '2026-11-01', 1)").run();
+        const usage = async () => (await db.prepare("SELECT d1_bytes FROM storage_usage WHERE scope = 'owner' AND id = 'alice'").first())?.d1_bytes ?? 0;
+        treeBefore = await usage();
+        await db.prepare("INSERT INTO comparison_batches (id, owner_id, creator_email, request_id, name, state, definition, assets_project_id, application, created_at) VALUES ('tree-batch', 'alice', 'alice@example.test', 'tree-request-0000000', 'Saved before 0019', 'draft', '{}', 'tree-assets', '{}', '2026-11-01')").run();
+        assert.ok(await usage() > treeBefore, 'A 0018 batch is accounted.');
+      } finally { await tree.dispose(); }
+      tree = await sitesRuntime(persist, 'drizzle');
+      try {
+        const db = await tree.getD1Database('DB');
+        assert.deepEqual({ ...await db.prepare("SELECT set_id, kind, parent_run_id, direction, spread FROM comparison_batches WHERE id = 'tree-batch'").first() }, { set_id: 'tree-batch', kind: 'scratch', parent_run_id: null, direction: null, spread: null }, 'Existing batches migrate as scratch rounds of their own set.');
+        await db.prepare("DELETE FROM comparison_batches WHERE id = 'tree-batch'").run();
+        assert.equal((await db.prepare("SELECT d1_bytes FROM storage_usage WHERE scope = 'owner' AND id = 'alice'").first())?.d1_bytes, treeBefore, '0019 accounting balances for batches saved before it.');
+        assert.ok(await db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'owner_preferences'").first(), '0019 adds owner_preferences.');
+      } finally { await tree.dispose(); }
+    } finally { await rm(treeDirectory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
+  }
+  console.log('Sites migration checks passed: populated historical, 0008 and 0014 upgrades, C/W/R and compact transport preservation, protected benchmark defaults, unidentified cleanup preservation, idempotent restart, fresh bootstrap, runtime schema agreement and the 0019 take-tree backfill with balanced accounting.');
 } finally {
   await close();
   await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });

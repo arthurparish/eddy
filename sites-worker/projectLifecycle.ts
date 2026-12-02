@@ -19,6 +19,8 @@ export async function deleteProject(db: D1Database, bucket: R2Bucket, owner: str
           (SELECT json_group_array(id) FROM composition_sessions WHERE project_id = p.id), 'pending', ?
         FROM projects p WHERE p.id = ? AND p.owner_id = ? AND p.deleted_at IS NULL AND p.execution_revoked_at IS NULL AND p.is_benchmark = 0
           AND NOT EXISTS (SELECT 1 FROM benchmark_runs WHERE project_id = p.id)
+          -- A take in a set is kept until whole-set deletion exists: its comparison run still references the project.
+          AND NOT EXISTS (SELECT 1 FROM comparison_runs WHERE project_id = p.id)
           AND NOT EXISTS (SELECT 1 FROM composition_sessions WHERE project_id = p.id AND json_extract(data, '$.benchmark') = 1)
           AND NOT EXISTS (SELECT 1 FROM revisions r WHERE r.project_id <> p.id AND (r.source_session_id IN (SELECT id FROM composition_sessions WHERE project_id = p.id) OR r.document_build_id IN (SELECT b.id FROM composition_builds b JOIN composition_sessions s ON s.id = b.session_id WHERE s.project_id = p.id)))`)
         .bind(crypto.randomUUID(), new Date().toISOString(), id, owner).run();

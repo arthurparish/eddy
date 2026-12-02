@@ -25,7 +25,7 @@ export function startHeadlessExecutor({ origin, pollMs = 3_000, lingerMs = 10 * 
     for (const batch of await read('/api/comparisons')) {
       if (batch.state !== 'ready') continue;
       const detail = await read(`/api/comparisons/${encodeURIComponent(batch.id)}`);
-      if (detail.runs.some(run => run.status === 'active' && !run.error)) active.add(`/?comparisons=${encodeURIComponent(batch.id)}`);
+      if (detail.runs.some(run => run.status === 'active' && !run.error)) active.add(`/?comparisons=${encodeURIComponent(batch.id)}&view=batch`);
     }
     return active;
   };

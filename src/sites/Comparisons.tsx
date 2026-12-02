@@ -63,18 +63,19 @@ export function Comparisons() {
   const changed = () => { if (refreshTimer.current || !current.current) return; refreshTimer.current = setTimeout(() => { refreshTimer.current = null; if (current.current) void refresh(current.current.id).catch(e => setError(String(e))); }, 200); };
   const act = async (work: () => Promise<void>) => { setBusy(true); setError(''); setNotice(''); try { await work(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   useEffect(() => {
-    void list().catch(e => setError(String(e))); const id = new URLSearchParams(location.search).get('comparisons');
+    void list().catch(e => setError(String(e))); const params = new URLSearchParams(location.search), id = params.get('comparisons');
     // A saved comparison with runs opens as its project's Takes view (the starred take's project, else the first run's).
+    // `&view=batch` keeps the batch page itself, which hosts the batch's browser executor and the evidence harnesses.
     if (id) void request<Batch>(`/api/comparisons/${id}`).then(found => {
       const run = found.runs.find(item => item.favourite) ?? [...found.runs].sort((a, b) => a.slot - b.slot)[0];
-      if (run) followLink(`/?project=${encodeURIComponent(run.project_id)}&view=takes`); else return refresh(id);
+      if (run && params.get('view') !== 'batch') followLink(`/?project=${encodeURIComponent(run.project_id)}&view=takes`); else return refresh(id);
     }).catch(e => setError(String(e)));
     const timer = setInterval(() => { const active = current.current; if (document.visibilityState === 'visible' && active?.state === 'ready' && active.runs.some(run => ['pending', 'active'].includes(run.status) && !run.error)) void refresh(active.id).catch(e => setError(String(e))); }, 5000);
     return () => { sequence.current++; clearInterval(timer); if (refreshTimer.current) clearTimeout(refreshTimer.current); };
   }, []);
   const open = async (id: string) => { sequence.current++; setBatch(null); setOutputs({}); ticket.current = null; setPlaying(false); setEnlarged(null); history.replaceState(null, '', `/?comparisons=${encodeURIComponent(id)}`); await refresh(id); };
   const prepare = async () => {
-    const split = comparisonSplit(splitText); if (!split) throw new Error('Group sizes must total nine.');
+    const split = comparisonSplit(splitText); if (!split) throw new Error('Group sizes must total 1–16.');
     let draft = current.current?.state === 'draft' ? current.current : null;
     draft ??= await request<Batch>('/api/comparisons', { requestId: requestId.current, name: definition.name }); setBatch(draft);
     const mapping = new Map<string, string>();
