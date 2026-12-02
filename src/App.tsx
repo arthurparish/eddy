@@ -120,6 +120,9 @@ import { ProjectSettings } from './editor/ProjectSettings';
 import { SelectionPanel } from './editor/SelectionPanel';
 import { LayerRows } from './editor/LayerRows';
 import { EditorShell } from './editor/EditorShell';
+import { Popover } from './editor/Popover';
+import { EditorDialog } from './editor/EditorDialog';
+import { AppMenu, followLink } from './editor/AppMenu';
 import { ColourField, ImageElementPreview, ImageSourceField, NumberField, ShapeElementPreview, TextContentField } from './editor/InspectorFields';
 
 export type { EditorPreviewHandle, ServerWorkspace } from './editor/editorTypes';
@@ -200,13 +203,9 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const [motionProperty, setMotionProperty] = useState<AnimatableProperty>('opacity');
   const [transitionPreviewMode, setTransitionPreviewMode] = useState<TransitionPreviewMode>('isolated');
   const [transitionPreviewRate, setTransitionPreviewRate] = useState(1);
-  const [projectOpen, setProjectOpen] = useState(true);
-  const [inspectorOpen, setInspectorOpen] = useState(true);
   const [rightPane, setRightPane] = useState<'inspector' | 'layers'>('inspector');
-  const inspectorToggle = useRef<HTMLButtonElement>(null);
-  const collapsedInspectorToggle = useRef<HTMLButtonElement>(null);
-  const [projectPane, setProjectPane] = useState<'project' | 'media' | 'script' | 'agent' | 'history'>(server.agentActive ? 'agent' : 'project');
-  useEffect(() => { if (server.agentActive) { setProjectPane('agent'); setProjectOpen(true); server.onPaneChange('agent'); } }, [server.agentActive]);
+  // Dialogs that replaced the left rail's panes. Their content stays mounted while closed.
+  const [dialog, setDialog] = useState<'versions' | 'media' | 'audio' | null>(null);
   const [canvasZoom, setCanvasZoom] = useState('fit');
   const [reframeMode, setReframeMode] = useState(false);
   const [centreWorking, setCentreWorking] = useState(false);
@@ -414,11 +413,11 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     elementId: polygonEditId, selectedPoint: polygonPointIndex, onSelectPoint: setSelectedPolygonPoint,
     onChangePoints: changePolygonPoints, onChangeEnd: () => endContinuous(`polygon:${polygonEditId}:points`), onError: setPolygonError,
   } : undefined, [polygonEditId, selectedElement?.id, selectedElement?.locked, serverReadOnly, polygonPointIndex, changePolygonPoints, endContinuous]);
-  useEffect(() => { if (polygonEditId) { setInspectorOpen(true); setRightPane('inspector'); } }, [polygonEditId]);
+  useEffect(() => { if (polygonEditId) setRightPane('inspector'); }, [polygonEditId]);
   useEffect(()=>{if(perspectiveEditId && (serverReadOnly||selectedIds.length!==1||selectedIds[0]!==perspectiveEditId||getElement(composition,perspectiveEditId)?.locked||!getElement(composition,perspectiveEditId)?.perspective?.enabled)){endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);}if(perspectiveContentsId&&!getElement(composition,perspectiveContentsId))setPerspectiveContentsId(null);},[selectedIds,perspectiveEditId,perspectiveContentsId,composition,serverReadOnly]);
   useEffect(()=>{if(!perspectiveEditId&&!perspectiveContentsId)return;const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();if(perspectiveEditId)endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);setPerspectiveContentsId(null);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[perspectiveEditId,perspectiveContentsId]);
   useEffect(()=>{if(maskEditId||pathEditId||polygonEditId||reframeMode){if(perspectiveEditId)endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);setPerspectiveContentsId(null);}},[maskEditId,pathEditId,polygonEditId,reframeMode]);
-  useEffect(() => { if (selectedTransition) { setInspectorOpen(true); setRightPane('inspector'); } }, [selectedTransition?.segmentId]);
+  useEffect(() => { if (selectedTransition) setRightPane('inspector'); }, [selectedTransition?.segmentId]);
   const finishPolygon = () => { if (polygonEditId) endContinuous(`polygon:${polygonEditId}:points`); setPolygonEditId(null); };
   useEffect(() => {
     if (!polygonEditing || !selectedElement?.points) return;
@@ -443,15 +442,11 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     [points[next],points[polygonPointIndex]] = [points[polygonPointIndex],points[next]];
     endContinuous(`polygon:${selectedElement.id}:points`); changePolygonPoints(points); setSelectedPolygonPoint(next); endContinuous(`polygon:${selectedElement.id}:points`);
   };
-  const openProjectPane = (pane: typeof projectPane) => {
-    if (projectOpen && projectPane === pane) { setProjectOpen(false); return; }
-    setProjectPane(pane); setProjectOpen(true); server.onPaneChange(pane); if (pane === 'history') server.onShowHistory();
+  const openDialog = (kind: 'versions' | 'media' | 'audio') => {
+    setDialog(kind); server.onPaneChange(kind === 'versions' ? 'history' : kind === 'audio' ? 'script' : 'media'); if (kind === 'versions') server.onShowHistory();
   };
-  const closeObjectPane = () => { setInspectorOpen(false); requestAnimationFrame(() => collapsedInspectorToggle.current?.focus()); };
-  const openObjectPane = (pane: typeof rightPane) => {
-    if (inspectorOpen && rightPane === pane) { closeObjectPane(); return; }
-    setRightPane(pane); setInspectorOpen(true);
-  };
+  const closeDialog = () => { setDialog(null); server.onPaneChange('project'); };
+  const saveVersion = () => { void server.onCreateCheckpoint?.().then(() => { setProjectDataNotice({ tone: 'success', message: 'History checkpoint ready.' }); openDialog('versions'); }).catch(error => setProjectDataNotice({ tone: 'error', message: String(error) })); };
   const selectedPath = selectedElement?.motionPathId ? composition.paths?.find((path) => path.id === selectedElement.motionPathId) : undefined;
   const transitionContext = findSegment(composition, selectedTransition);
   const selectedActiveRange = selectedElement ? activeRangeForElement(composition, selectedElement) : undefined;
@@ -899,7 +894,6 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         path.forEach(ancestor => next.delete(ancestor.id));
         return next;
       });
-      setInspectorOpen(true);
       setRightPane('inspector');
       requestAnimationFrame(() => scrollTimelineToElement(id));
     }
@@ -1454,7 +1448,6 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     setSelectedIds([selectedTransition.elementId]);
     setMotionProperty(selectedTransition.property);
     setRightPane('inspector');
-    setInspectorOpen(true);
     setMagnifierOpen(false);
     requestAnimationFrame(() => {
       const editor = document.querySelector<HTMLElement>('.transition-editor');
@@ -1584,10 +1577,56 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     polygonEditing: undefined,
   }), [composition, detached, audioAuditionId, highlightedId, selectedIds, polygonEditing]);
 
-  const sidebarIcon = (right = false) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={`M3 4h18v16H3ZM${right ? 15 : 9} 4v16`} /></svg>;
-  const paneIcons = {script:'M5 3h14v18H5ZM8 7h8M8 11h8M8 15h5',project:'M4 7h16M4 17h16M8 4v6M16 14v6',media:'M3 5h18v14H3ZM4 17l6-6 4 4 3-3 4 5',agent:'M5 6h14v12H5ZM9 10h.1M15 10h.1M9 14h6M12 3v3',history:'M4 6v5h5M5 10a8 8 0 1 1 0 7M12 7v5l3 2'};
   return (
-    <EditorShell server={server} projectOpen={projectOpen} setProjectOpen={setProjectOpen} sidebarIcon={sidebarIcon} projectPane={projectPane} openProjectPane={openProjectPane} paneIcons={paneIcons} saveState={saveState} readOnly={serverReadOnly} workspaceClassName={`studio-workspace ${projectPane === 'media' ? 'media-open' : projectPane === 'script' ? 'script-open' : ''} ${projectOpen ? '' : 'project-collapsed'} ${inspectorOpen ? '' : 'inspector-collapsed'}`}
+    <EditorShell readOnly={serverReadOnly} workspaceClassName={`studio-workspace editor-workspace is-tab-${rightPane}`} onExit={server.onExit}
+      title={<>
+        <input key={canonicalProjectTitle} className="project-title" defaultValue={canonicalProjectTitle} disabled={serverReadOnly} maxLength={200} aria-label="Project name" title="Rename project" onBlur={(event) => {
+          const name = event.currentTarget.value.trim();
+          event.currentTarget.value = name || canonicalProjectTitle;
+          if (name && name !== canonicalProjectTitle) commit((current) => ({ ...current, name }));
+        }} onKeyDown={(event) => {
+          if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.value = canonicalProjectTitle; event.currentTarget.blur(); }
+          if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
+        }} />
+        <div
+          className={`workspace-status is-${saveState.kind}`}
+          role="status"
+          title={[
+            saveState.detail,
+            navigator.onLine ? 'Server connection online' : 'Server connection offline',
+            serverReadOnly ? 'Read-only workspace' : 'Editable workspace',
+          ].filter(Boolean).join('\n')}
+        >
+          <b>{server.agentActive ? 'Agent changes · Editing paused' : saveState.kind === 'saved' ? serverReadOnly ? 'Read only' : 'Saved' : saveState.label}</b>
+          {saveState.kind === 'server-error' && <small>{saveState.detail}</small>}
+          {recoveryUnavailable && <small role="alert">Browser recovery storage is unavailable. Keep this tab open until saved, or export local JSON.</small>}
+          {['network', 'server-error'].includes(saveState.kind) && <button onClick={() => setSaveAttempt((attempt) => attempt + 1)}>Retry save</button>}
+
+        </div>
+        {server.viewStatus}
+      </>}
+      actions={<>
+        <button type="button" className="editor-icon-button" aria-label="Undo" title="Undo (⌘Z)" onClick={undo} disabled={!canUndo}>↶</button>
+        <button type="button" className="editor-icon-button" aria-label="Redo" title="Redo (⇧⌘Z)" onClick={redo} disabled={!canRedo}>↷</button>
+        <Popover className="editor-settings" accessibleLabel="Project settings" label={<><span aria-hidden="true">⚙</span><span className="editor-wide-only"> {composition.width}×{composition.height} · {composition.fps}fps · {+(composition.duration / composition.fps).toFixed(2)}s</span></>}>
+          <ProjectSettings serverReadOnly={serverReadOnly} resolutionName={resolutionName} commit={commit} composition={composition} commitContinuous={commitContinuous} endContinuous={endContinuous} reframeMode={reframeMode} playingRef={playingRef} pausePlayback={pausePlayback} setReframeMode={setReframeMode} centreWorking={centreWorking} centreCamera={centreCamera} canvasZoom={canvasZoom} setCanvasZoom={setCanvasZoom} />
+        </Popover>
+        <span className="editor-view-switch" role="group" aria-label="View"><button type="button" disabled title="The takes grid arrives in a later update">Takes</button><button type="button" aria-pressed="true">Tweak</button></span>
+        <button type="button" className="editor-wide-only" disabled={serverReadOnly || server.projectBusy || saveState.kind !== 'saved' || !server.onCreateCheckpoint} onClick={saveVersion}>Save version</button>
+        <Popover className="editor-export" panelClassName="editor-export-panel" accessibleLabel="Export MP4 options" title="Export MP4" label="Export">{server.exportPanel}</Popover>
+        <AppMenu items={[
+          { label: 'Back to Projects', onSelect: server.onExit, divider: false },
+          { label: 'Versions…', disabled: saveState.kind !== 'saved' || server.projectBusy, onSelect: () => openDialog('versions'), divider: true },
+          { label: 'Save version', disabled: serverReadOnly || server.projectBusy || saveState.kind !== 'saved' || !server.onCreateCheckpoint, onSelect: saveVersion },
+          { label: 'Media library…', onSelect: () => openDialog('media') },
+          { label: 'Import JSON…', onSelect: server.onImportProject, divider: true },
+          { label: 'Export JSON', onSelect: () => void exportProjectJson() },
+          { label: 'New project…', onSelect: server.onNewProject },
+          { label: detached ? 'Dock preview' : 'Detach preview', onSelect: detached ? closeDetachedPreview : detachPreview, divider: true },
+          { label: 'Audio & speech…', onSelect: () => openDialog('audio') },
+          { label: 'Model defaults & benchmark…', onSelect: () => followLink('/?comparisons') },
+        ]} />
+      </>}
       before={<>
           {svgInput && <SvgImportDialog replace={!!svgInput.elementId} onClose={()=>setSvgInput(null)} onApply={geometry=>{
             if(serverReadOnly||server.projectBusy)throw new Error('This composition is currently read only.');
@@ -1596,6 +1635,16 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
           }}/>}
       </>}
       after={<>
+          <EditorDialog open={dialog === 'versions'} title="Versions" onClose={closeDialog} className="editor-versions-dialog">{server.historyPanel}</EditorDialog>
+          <EditorDialog open={dialog === 'media'} title="Media library" onClose={closeDialog} className="editor-media-dialog">{typeof server.mediaPanel === 'function' ? server.mediaPanel({
+              document:composition,selectedElement,
+              onInsert:(asset,url)=>{const kind=mediaKind(asset);if(kind)addElement(kind,{url,name:asset.filename,audio:asset.metadata?.importMode==='with-audio',durationSeconds:asset.metadata?.durationSeconds});},
+              onReplace:(asset,url,shift,duration)=>{if(serverReadOnly||server.projectBusy||!selectedElement)return;if(elementAncestry(composition,selectedElement).some(item=>item.locked))throw new Error('Unlock this clip and its group before replacing media.');const replaced=updateElement(composition,selectedElement.id,item=>replaceElementMedia(item,asset,url));const next=shift&&duration?rippleReplacement(replaced,selectedElement.id,duration*composition.fps):replaced;commit(next);setReplacementPreviewIds([]);},
+              onReplacementPreview:ids=>setReplacementPreviewIds(previous=>previous.join('|')===ids.join('|')?previous:ids),
+              onSelectElement:id=>{setSelectedIds([id]);setRightPane('inspector');},
+            }) : server.mediaPanel}</EditorDialog>
+          <EditorDialog open={dialog === 'audio'} title="Audio & speech" onClose={closeDialog} className="editor-audio-dialog"><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={dialog === 'audio'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></EditorDialog>
+          {projectDataNotice && <p className={`project-data-notice editor-notice is-${projectDataNotice.tone}`} role={projectDataNotice.tone === 'error' ? 'alert' : 'status'}>{projectDataNotice.message}<button type="button" aria-label="Dismiss" onClick={() => setProjectDataNotice(null)}>✕</button></p>}
           {saveConflict && <div className="project-confirm-backdrop">
             <section className="project-confirm-dialog" role="dialog" aria-modal="true">
               <h2>Server project changed</h2>
@@ -1657,92 +1706,29 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
           <Transport playing={playing} pausePlayback={pausePlayback} startPlayback={startPlayback} seek={seek} transportFrameRef={transportFrameRef} composition={composition} frame={frame} transportTimeRef={transportTimeRef} transportScrubberRef={transportScrubberRef} beginScrubberDrag={beginScrubberDrag} scrubberDraggingRef={scrubberDraggingRef} previewScrubberFrame={previewScrubberFrame} finishScrubberDrag={finishScrubberDrag} previewPlaybackRate={previewPlaybackRate} setPreviewPlaybackRate={setPreviewPlaybackRate} detached={detached} closeDetachedPreview={closeDetachedPreview} detachPreview={detachPreview} />
         </section>
 
-        <section className="control-panel" hidden={!projectOpen}>
-          <header className="control-panel-header">
-            <input key={canonicalProjectTitle} className="project-title" defaultValue={canonicalProjectTitle} disabled={serverReadOnly} maxLength={200} aria-label="Project name" title="Rename project" onBlur={(event) => {
-              const name = event.currentTarget.value.trim();
-              event.currentTarget.value = name || canonicalProjectTitle;
-              if (name && name !== canonicalProjectTitle) commit((current) => ({ ...current, name }));
-            }} onKeyDown={(event) => {
-              if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.value = canonicalProjectTitle; event.currentTarget.blur(); }
-              if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
-            }} />
-            <div
-              className={`workspace-status is-${saveState.kind}`}
-              role="status"
-              title={[
-                saveState.detail,
-                navigator.onLine ? 'Server connection online' : 'Server connection offline',
-                serverReadOnly ? 'Read-only workspace' : 'Editable workspace',
-              ].filter(Boolean).join('\n')}
-            >
-              <b>{server.agentActive ? 'Agent changes · Editing paused' : saveState.kind === 'saved' ? serverReadOnly ? 'Read only' : 'Saved' : saveState.label}</b>
-              {saveState.kind === 'server-error' && <small>{saveState.detail}</small>}
-              {recoveryUnavailable && <small role="alert">Browser recovery storage is unavailable. Keep this tab open until saved, or export local JSON.</small>}
-              {['network', 'server-error'].includes(saveState.kind) && <button onClick={() => setSaveAttempt((attempt) => attempt + 1)}>Retry save</button>}
 
-            </div>
-            {server.viewStatus}
-          </header>
-          <div className="control-panel-body">
-            <ProjectSettings projectPane={projectPane} server={server} exportProjectJson={exportProjectJson} serverReadOnly={serverReadOnly} saveState={saveState} setProjectDataNotice={setProjectDataNotice} setProjectPane={setProjectPane} setProjectOpen={setProjectOpen} projectDataNotice={projectDataNotice} resolutionName={resolutionName} commit={commit} composition={composition} commitContinuous={commitContinuous} endContinuous={endContinuous} reframeMode={reframeMode} playingRef={playingRef} pausePlayback={pausePlayback} setReframeMode={setReframeMode} centreWorking={centreWorking} centreCamera={centreCamera} canvasZoom={canvasZoom} setCanvasZoom={setCanvasZoom} />
-            <div hidden={projectPane !== 'script'}><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={projectOpen && projectPane === 'script'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></div>
-            <div hidden={projectPane !== 'media'}>{typeof server.mediaPanel === 'function' ? server.mediaPanel({
-              document:composition,selectedElement,
-              onInsert:(asset,url)=>{const kind=mediaKind(asset);if(kind)addElement(kind,{url,name:asset.filename,audio:asset.metadata?.importMode==='with-audio',durationSeconds:asset.metadata?.durationSeconds});},
-              onReplace:(asset,url,shift,duration)=>{if(serverReadOnly||server.projectBusy||!selectedElement)return;if(elementAncestry(composition,selectedElement).some(item=>item.locked))throw new Error('Unlock this clip and its group before replacing media.');const replaced=updateElement(composition,selectedElement.id,item=>replaceElementMedia(item,asset,url));const next=shift&&duration?rippleReplacement(replaced,selectedElement.id,duration*composition.fps):replaced;commit(next);setReplacementPreviewIds([]);},
-              onReplacementPreview:ids=>setReplacementPreviewIds(previous=>previous.join('|')===ids.join('|')?previous:ids),
-              onSelectElement:id=>{setSelectedIds([id]);setInspectorOpen(true);setRightPane('inspector');},
-            }) : server.mediaPanel}</div>
-            <div hidden={projectPane !== 'agent'}>{activity}</div>
-            <div hidden={projectPane !== 'history'}>{server.historyPanel}</div>
-          </div>
-        </section>
+        <div className="editor-tabs" role="tablist" aria-label="Editor panels">
+          <button id="selection-tab" role="tab" aria-selected={rightPane === 'inspector'} aria-controls="object-inspector-panel" onClick={() => setRightPane('inspector')}>Selection</button>
+          <button id="layers-tab" role="tab" aria-selected={rightPane === 'layers'} aria-controls="timeline-panel" onClick={() => setRightPane('layers')}>Layers</button>
+        </div>
+        <aside id="object-inspector-panel" className="inspector-panel">
+          <div className="panel-title inspector-heading"><b>Selection</b><span>{selectedElement?.kind ?? `${rows.length} objects`}</span></div>
+          {convertOpen && selectedElement && <div className="convert-element-control"><label className="text-field"><span>Convert type</span><MenuSelect aria-label="Convert type" value={selectedElement.kind} onChange={event => convertElement(event.target.value as ConvertibleKind)}>{(['text','shape','polygon','filled-path','image','path'] as ConvertibleKind[]).map(kind => <option key={kind} value={kind}>{kind}</option>)}</MenuSelect></label><button onClick={() => setConvertOpen(false)}>Cancel conversion</button></div>}
 
-        <aside className="inspector-panel" hidden={!inspectorOpen}>
-          <div className="panel-title inspector-heading">
-            <div className="inspector-tabs" role="tablist" aria-label="Object panels" onKeyDown={event => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === 'Home' ? 'inspector' : event.key === 'End' ? 'layers' : rightPane === 'inspector' ? 'layers' : 'inspector';
-              setRightPane(next);
-              event.currentTarget.querySelector<HTMLButtonElement>(`#${next}-tab`)?.focus();
-            }}>
-              <button id="inspector-tab" role="tab" aria-selected={rightPane === 'inspector'} aria-controls="object-inspector" tabIndex={rightPane === 'inspector' ? 0 : -1} onClick={() => openObjectPane('inspector')}>Inspector</button>
-              <button id="layers-tab" role="tab" aria-selected={rightPane === 'layers'} aria-controls="object-layers" tabIndex={rightPane === 'layers' ? 0 : -1} onClick={() => openObjectPane('layers')}>Layers</button>
-            </div>
-            <span>{rightPane === 'inspector' ? selectedElement?.kind : `${rows.length} objects`}</span>
-            <button ref={inspectorToggle} className="inspector-toggle" aria-label="Collapse Inspector sidebar" title="Collapse object panels" aria-expanded="true" onClick={closeObjectPane}>{sidebarIcon(true)}</button>
-          </div>
-          <div id="object-layers" className="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden={rightPane !== 'layers'}>
-            <div className="layers-order-heading"><span>Front</span><span>Position</span></div>
-            <ol aria-label="Layers from front to back">{rows.map(({element, depth, position}) => <li key={element.id} data-layer-id={element.id} className={layerDrop?.id === element.id ? `is-drop-${layerDrop.position}` : ''} {...layerDragHandlers(element)}>
-              <button aria-pressed={selectedIds.includes(element.id)} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title={`${elementDisplayName(element.name)}${element.visible ? '' : ' — hidden'}${element.locked ? ' — locked' : ''}. Drag to reorder within this group. Alt+Up/Down moves one position.`} style={{paddingLeft: 12 + depth * 16}} onClick={event => selectElement(element.id, event.shiftKey || event.ctrlKey || event.metaKey)} onKeyDown={event => {
-                if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-                event.preventDefault(); moveLayer(element.id, event.key === 'ArrowUp' ? 'front' : 'back');
-              }}>
-                <i className="layer-drag-handle" aria-hidden="true">⋮⋮</i><i aria-hidden="true">{elementIcon(element.kind)}</i><span>{elementDisplayName(element.name)}<small>{element.kind}{element.visible ? '' : ' · Hidden'}{element.locked ? ' · Locked' : ''}</small></span><b aria-label={`Layer position ${position}`}>{position}</b>
-              </button>
-            </li>)}</ol>
-            <p className="layers-back">Back</p>
-            {!rows.length && <p>Insert an object in the timeline.</p>}
-          </div>
-          {rightPane === 'inspector' && convertOpen && selectedElement && <div className="convert-element-control"><label className="text-field"><span>Convert type</span><MenuSelect aria-label="Convert type" value={selectedElement.kind} onChange={event => convertElement(event.target.value as ConvertibleKind)}>{(['text','shape','polygon','filled-path','image','path'] as ConvertibleKind[]).map(kind => <option key={kind} value={kind}>{kind}</option>)}</MenuSelect></label><button onClick={() => setConvertOpen(false)}>Cancel conversion</button></div>}
-
-          {rightPane === 'inspector' && selectedElement && (selectedElement.parentId || selectedElement.kind === 'group') && <nav className="object-hierarchy" aria-label="Object hierarchy">
+          {selectedElement && (selectedElement.parentId || selectedElement.kind === 'group') && <nav className="object-hierarchy" aria-label="Object hierarchy">
             <b>Object hierarchy</b>
             {elementAncestry(composition, selectedElement).map(element => <button key={element.id} data-select-element={element.id} aria-current={element.id === selectedElement.id ? 'true' : undefined}
               title={elementDisplayName(element.name)} onClick={() => selectElementFromCanvas(element.id)}>{elementIcon(element.kind)} {elementDisplayName(element.name)}</button>)}
             <small>Alt-click the canvas to select a painted child.</small>
           </nav>}
 
-          <SelectionPanel rightPane={rightPane} serverReadOnly={serverReadOnly} selectedIds={selectedIds} alignSelection={alignSelection} nudge={nudge} composition={composition} setBase={setBase} selectedElement={selectedElement} updateSingle={updateSingle} endContinuous={endContinuous} animatedStatus={animatedStatus} fittingSize={fittingSize} fitSelectedContent={fitSelectedContent} selectedLayerCount={selectedLayerCount} selectedLayerPosition={selectedLayerPosition} commitContinuous={commitContinuous} perspectiveEditId={perspectiveEditId} commit={commit} setPerspectiveEditId={setPerspectiveEditId} pausePlayback={pausePlayback} setReframeMode={setReframeMode} finishPolygon={finishPolygon} maskEditId={maskEditId} setMaskEditId={setMaskEditId} pathEditId={pathEditId} setPathEditId={setPathEditId} setPerspectiveContentsId={setPerspectiveContentsId} motionProperty={motionProperty} setMotionProperty={setMotionProperty} selectedTransition={selectedTransition} setSelectedTransition={setSelectedTransition} frame={frame} maskEditing={maskEditing} finishMask={finishMask} hasNonUniformScaleAnimation={hasNonUniformScaleAnimation} pathEditing={pathEditing} finishPath={finishPath} setSelectedPathNode={setSelectedPathNode} editablePathNodes={editablePathNodes} pathNodeIndex={pathNodeIndex} changePathSegments={changePathSegments} polygonEditId={polygonEditId} setPolygonError={setPolygonError} setSelectedPolygonPoint={setSelectedPolygonPoint} setPolygonEditId={setPolygonEditId} setSvgInput={setSvgInput} polygonPointIndex={polygonPointIndex} changePolygonPoints={changePolygonPoints} reorderPolygonPoint={reorderPolygonPoint} polygonError={polygonError} openAudioMagnifier={openAudioMagnifier} selectedPath={selectedPath} updatePathPoint={updatePathPoint} compositionRef={compositionRef} dormantTransitions={dormantTransitions} selectedActiveRange={selectedActiveRange} transitionContext={transitionContext} addTransition={addTransition} setMagnifierOpen={setMagnifierOpen} seek={seek} deleteTransition={deleteTransition} editTransition={editTransition} transitionError={transitionError} inspectorSpeedRef={inspectorSpeedRef} transitionPreviewMode={transitionPreviewMode} setTransitionPreviewMode={setTransitionPreviewMode} transitionPreviewRate={transitionPreviewRate} setTransitionPreviewRate={setTransitionPreviewRate} />
+          <SelectionPanel rightPane="inspector" serverReadOnly={serverReadOnly} selectedIds={selectedIds} alignSelection={alignSelection} nudge={nudge} composition={composition} setBase={setBase} selectedElement={selectedElement} updateSingle={updateSingle} endContinuous={endContinuous} animatedStatus={animatedStatus} fittingSize={fittingSize} fitSelectedContent={fitSelectedContent} selectedLayerCount={selectedLayerCount} selectedLayerPosition={selectedLayerPosition} commitContinuous={commitContinuous} perspectiveEditId={perspectiveEditId} commit={commit} setPerspectiveEditId={setPerspectiveEditId} pausePlayback={pausePlayback} setReframeMode={setReframeMode} finishPolygon={finishPolygon} maskEditId={maskEditId} setMaskEditId={setMaskEditId} pathEditId={pathEditId} setPathEditId={setPathEditId} setPerspectiveContentsId={setPerspectiveContentsId} motionProperty={motionProperty} setMotionProperty={setMotionProperty} selectedTransition={selectedTransition} setSelectedTransition={setSelectedTransition} frame={frame} maskEditing={maskEditing} finishMask={finishMask} hasNonUniformScaleAnimation={hasNonUniformScaleAnimation} pathEditing={pathEditing} finishPath={finishPath} setSelectedPathNode={setSelectedPathNode} editablePathNodes={editablePathNodes} pathNodeIndex={pathNodeIndex} changePathSegments={changePathSegments} polygonEditId={polygonEditId} setPolygonError={setPolygonError} setSelectedPolygonPoint={setSelectedPolygonPoint} setPolygonEditId={setPolygonEditId} setSvgInput={setSvgInput} polygonPointIndex={polygonPointIndex} changePolygonPoints={changePolygonPoints} reorderPolygonPoint={reorderPolygonPoint} polygonError={polygonError} openAudioMagnifier={openAudioMagnifier} selectedPath={selectedPath} updatePathPoint={updatePathPoint} compositionRef={compositionRef} dormantTransitions={dormantTransitions} selectedActiveRange={selectedActiveRange} transitionContext={transitionContext} addTransition={addTransition} setMagnifierOpen={setMagnifierOpen} seek={seek} deleteTransition={deleteTransition} editTransition={editTransition} transitionError={transitionError} inspectorSpeedRef={inspectorSpeedRef} transitionPreviewMode={transitionPreviewMode} setTransitionPreviewMode={setTransitionPreviewMode} transitionPreviewRate={transitionPreviewRate} setTransitionPreviewRate={setTransitionPreviewRate} />
         </aside>
 
         <Profiler id="timeline" onRender={recordTimelineRender}>
-        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} undo={undo} canUndo={canUndo} redo={redo} canRedo={canRedo} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setInspectorOpen={setInspectorOpen} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
+        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
         </Profiler>
-        <button ref={collapsedInspectorToggle} hidden={inspectorOpen} className="inspector-toggle inspector-restore" aria-label="Expand Inspector sidebar" title="Expand object panels" aria-expanded="false" onClick={() => { setInspectorOpen(true); requestAnimationFrame(() => inspectorToggle.current?.focus()); }}>{sidebarIcon(true)}</button>
+        <section className="editor-ask-dock" aria-label="Agent">{activity}</section>
     </EditorShell>
   );
 };

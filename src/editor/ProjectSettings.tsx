@@ -1,8 +1,5 @@
-import type { EditorServerProps } from './editorTypes';
-import type { SaveState } from './editorTypes';
 import type { HistoryUpdate } from './useEditorHistory';
 import type * as React from 'react';
-import { ActionMenu } from './ActionMenu';
 import { MenuSelect } from './MenuSelect';
 import { resizedComposition } from './editorViewModel';
 import { NumericInput } from './NumericInput';
@@ -11,15 +8,7 @@ import type { CompositionDocument } from './document';
 import type { MutableRefObject } from 'react';
 
 export type ProjectSettingsProps = {
-  projectPane: "project" | "media" | "script" | "agent" | "history";
-  server: EditorServerProps;
-  exportProjectJson: () => Promise<void>;
   serverReadOnly: boolean;
-  saveState: SaveState;
-  setProjectDataNotice: React.Dispatch<React.SetStateAction<{ tone: "info" | "success" | "error"; message: string; } | null>>;
-  setProjectPane: React.Dispatch<React.SetStateAction<"project" | "media" | "script" | "agent" | "history">>;
-  setProjectOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  projectDataNotice: { tone: "info" | "success" | "error"; message: string; } | null;
   resolutionName: string;
   commit: (next: HistoryUpdate<CompositionDocument>) => void;
   composition: CompositionDocument;
@@ -35,15 +24,8 @@ export type ProjectSettingsProps = {
   setCanvasZoom: React.Dispatch<React.SetStateAction<string>>;
 };
 
-export const ProjectSettings = ({ projectPane, server, exportProjectJson, serverReadOnly, saveState, setProjectDataNotice, setProjectPane, setProjectOpen, projectDataNotice, resolutionName, commit, composition, commitContinuous, endContinuous, reframeMode, playingRef, pausePlayback, setReframeMode, centreWorking, centreCamera, canvasZoom, setCanvasZoom }: ProjectSettingsProps) => (
-  <div hidden={projectPane !== 'project'}>
-    <div className="project-pane-heading"><h2>Project</h2><ActionMenu label="File" items={[
-      {label:'New project…',onSelect:server.onNewProject},
-      {label:'Import JSON…',onSelect:server.onImportProject},
-      {label:'Export JSON',onSelect:exportProjectJson,divider:true},
-      {label:'Create History Checkpoint',disabled:serverReadOnly||server.projectBusy||saveState.kind!=='saved',divider:true,onSelect:()=>{void server.onCreateCheckpoint?.().then(()=>{setProjectDataNotice({tone:'success',message:'History checkpoint ready.'});setProjectPane('history');setProjectOpen(true);server.onPaneChange('history');}).catch(error=>setProjectDataNotice({tone:'error',message:String(error)}));}},
-    ]} /></div>
-    {projectDataNotice && <p className={`project-data-notice is-${projectDataNotice.tone}`} role={projectDataNotice.tone === 'error' ? 'alert' : 'status'}>{projectDataNotice.message}</p>}
+export const ProjectSettings = ({ serverReadOnly, resolutionName, commit, composition, commitContinuous, endContinuous, reframeMode, playingRef, pausePlayback, setReframeMode, centreWorking, centreCamera, canvasZoom, setCanvasZoom }: ProjectSettingsProps) => (
+  <div className="project-settings">
   <section className="control-section">
     <h2>Canvas</h2>
     <div className="canvas-resolution">
@@ -64,6 +46,5 @@ export const ProjectSettings = ({ projectPane, server, exportProjectJson, server
       <NumberField label="Duration" unit="s" step={0.01} value={composition.duration/composition.fps} onChange={value => { const duration=Math.round(value*composition.fps); if(duration >= 1 && duration <= 1_000_000) commitContinuous('canvas:duration',current => ({...current,duration})); }} onEditEnd={() => endContinuous('canvas:duration')} />
     </fieldset></section>
     <section className="control-section"><h2>View</h2><label className="text-field"><span>Canvas zoom</span><MenuSelect aria-label="Canvas zoom" value={canvasZoom} onChange={event => setCanvasZoom(event.target.value)}><option value="fit">Fit composition</option><option value="100">100%</option><option value="50">50%</option><option value="25">25%</option></MenuSelect></label></section>
-    <section className="control-section"><h2>Export</h2>{server.exportPanel}</section>
   </div>
 );

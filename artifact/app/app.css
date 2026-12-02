@@ -17,3 +17,6 @@ html, body { height: 100%; background: #06080e; color-scheme: dark; }
 .eddy-toast.is-error { border-color: #7a3a2e; }
 #eddy-detached { position: fixed; inset: 0; z-index: 60; background: #06080e; overflow: auto; }
 .eddy-close-preview { position: absolute; top: 10px; right: 12px; z-index: 2; font: 12px system-ui, sans-serif; color: #e6e8ec; background: #20262f; border: 1px solid #343c49; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+/* Keep the status above the editor's agent dock (bottom right at 860 px or more, bottom row below that). */
+@media (min-width: 860px) { .eddy-status { left: auto; right: 12px; transform: none; max-width: 260px; bottom: calc(clamp(180px, (100dvh - 46px) * .38, 360px) + 10px); } }
+@media (max-width: 859px) { .eddy-status { bottom: 170px; } }

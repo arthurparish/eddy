@@ -18,10 +18,6 @@ export type LayerRowsProps = {
   setTimelineSearch: React.Dispatch<React.SetStateAction<string>>;
   jumpToTimelineMatch: () => void;
   timelineMatches: CompositionElement[];
-  undo: () => void;
-  canUndo: boolean;
-  redo: () => void;
-  canRedo: boolean;
   serverReadOnly: boolean;
   addElement: (kind: "text" | "shape" | "polygon" | "filled-path" | "image" | "video" | "audio" | "path", source?: { url: string; name: string; audio?: boolean; durationSeconds?: number; }) => void;
   setSvgInput: React.Dispatch<React.SetStateAction<{ elementId?: string; } | null>>;
@@ -32,7 +28,6 @@ export type LayerRowsProps = {
   ungroupSelection: () => void;
   canUngroup: boolean;
   moveLayer: (id: string, direction: "front" | "back") => void;
-  setInspectorOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setRightPane: React.Dispatch<React.SetStateAction<"inspector" | "layers">>;
   setConvertOpen: React.Dispatch<React.SetStateAction<boolean>>;
   duplicateElement: () => void;
@@ -90,7 +85,7 @@ export type LayerRowsProps = {
   showAnimationInInspector: () => void;
 };
 
-export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, undo, canUndo, redo, canRedo, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setInspectorOpen, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => (
+export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => (
   <section className="timeline-panel">
     <div className="timeline-head">
       <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Timeline</b><span>{composition.elements.length} objects</span></div>
@@ -111,7 +106,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
           />
           {timelineSearch && <output aria-live="polite">{timelineMatches.length}</output>}
         </label>
-        <button onClick={undo} disabled={!canUndo}>Undo</button><button onClick={redo} disabled={!canRedo}>Redo</button>
+        
         <ActionMenu label="Insert" disabled={serverReadOnly} items={[
           {label:'Text',onSelect:()=>addElement('text')},{label:'Shape',onSelect:()=>addElement('shape')},{label:'Polygon',onSelect:()=>addElement('polygon')},{label:'Filled path',onSelect:()=>addElement('filled-path')},{label:'SVG…',onSelect:()=>setSvgInput({})},
           {label:'Image',onSelect:()=>addElement('image'),divider:true},{label:'Video',onSelect:()=>addElement('video')},{label:'Motion path',onSelect:()=>addElement('path'),divider:true},
@@ -120,7 +115,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
           {label:'Jump to parent',onSelect:()=>selectedElement?.parentId&&selectElementFromCanvas(selectedElement.parentId),disabled:!selectedElement?.parentId},
           {label:'Group',onSelect:groupSelection,disabled:serverReadOnly||selectedIds.length<2},{label:'Ungroup',onSelect:ungroupSelection,disabled:serverReadOnly||!canUngroup},
           {label:'Forward',onSelect:()=>selectedElement&&moveLayer(selectedElement.id,'front'),disabled:serverReadOnly||!selectedElement,divider:true},{label:'Back',onSelect:()=>selectedElement&&moveLayer(selectedElement.id,'back'),disabled:serverReadOnly||!selectedElement},
-          {label:'Convert type…',onSelect:()=>{setInspectorOpen(true);setRightPane('inspector');setConvertOpen(true);},disabled:serverReadOnly||!selectedElement||selectedElement.kind==='group'},
+          {label:'Convert type…',onSelect:()=>{setRightPane('inspector');setConvertOpen(true);},disabled:serverReadOnly||!selectedElement||selectedElement.kind==='group'},
           {label:'Duplicate object',onSelect:duplicateElement,disabled:serverReadOnly||!selectedElement,divider:true},{label:'Duplicate motion',onSelect:duplicateTransition,disabled:serverReadOnly||!selectedTransition||!transitionContext},
           {label:'Split clip at playhead',onSelect:splitSelectedMedia,disabled:serverReadOnly||!selectedElement||!isMediaClip(selectedElement)||selectedElement.locked||frame<=selectedElement.inFrame||frame>=selectedElement.outFrame},
           {label:'Detach Audio',onSelect:()=>void detachSelectedAudio(),disabled:serverReadOnly||!selectedElement?.videoAppearance||selectedElement.locked||audioBusy},
@@ -155,7 +150,10 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
             <div className={`timeline-layer-cell ${layerDrop?.id === element.id ? `is-drop-${layerDrop.position}` : ''}`} {...layerDragHandlers(element)}>
               <div className="timeline-layer-header" style={{ paddingLeft: 10 + depth * 16 }}>
                 <button className="timeline-disclosure" disabled={!expandable} aria-label={(collapsed ? 'Expand ' : 'Collapse ') + elementDisplayName(element.name) + ' timeline rows'} aria-expanded={!collapsed} onClick={() => setCollapsedTimeline(current => { const next = new Set(current); if (next.has(element.id)) next.delete(element.id); else next.add(element.id); return next; })}><svg viewBox="0 0 12 12" aria-hidden="true"><path d={collapsed ? 'm4 2 4 4-4 4' : 'm2 4 4 4 4-4'} /></svg></button>
-                <button className="timeline-layer-select" onClick={event => selectElement(element.id, event.shiftKey || event.ctrlKey || event.metaKey)}><i>{elementIcon(element.kind)}</i><span>{elementDisplayName(element.name)}</span><small title={`Layer position ${position}`}>L{position}</small></button>
+                <button className="timeline-layer-select" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" onClick={event => selectElement(element.id, event.shiftKey || event.ctrlKey || event.metaKey)} onKeyDown={event => {
+                  if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                  event.preventDefault(); moveLayer(element.id, event.key === 'ArrowUp' ? 'front' : 'back');
+                }}><i>{elementIcon(element.kind)}</i><span>{elementDisplayName(element.name)}</span><small title={`Layer position ${position}`}>L{position}</small></button>
                 <button className="timeline-flash" title="Flash this object in the preview" aria-label={`Flash ${elementDisplayName(element.name)} in preview`} onClick={() => flashElement(element.id)}><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M9 1 2 11h5l-1 8 8-11H9z" /></svg></button>
                 <button disabled={serverReadOnly} className={element.visible ? '' : 'is-muted'} title={element.visible ? 'Hide in preview' : 'Show in preview'} aria-label={`${element.visible ? 'Hide' : 'Show'} ${elementDisplayName(element.name)} in preview`} onClick={() => updateSingle(element.id, item => ({ ...item, visible: !item.visible }))}><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 8s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z" /><circle cx="10" cy="8" r="2.5" />{!element.visible && <path d="m2 1 16 14" />}</svg></button>
                 <button disabled={serverReadOnly} className={element.locked ? 'is-active' : ''} title={element.locked ? 'Unlock object' : 'Lock object'} aria-label={`${element.locked ? 'Unlock' : 'Lock'} ${elementDisplayName(element.name)}`} onClick={() => updateSingle(element.id, item => ({ ...item, locked: !item.locked }))}><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="3" y="9" width="10" height="9" rx="1" /><path d={element.locked ? 'M5 9V6a3 3 0 0 1 6 0v3' : 'M5 9V6a3 3 0 0 1 6 0'} /></svg></button>
