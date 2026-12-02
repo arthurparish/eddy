@@ -10,7 +10,7 @@ import { propertyMetadata, type SelectedTransition, transitionOutsideRange, acti
 import { animationLabel, AnimationBar, TimelineMagnifier, type AnimationHandlers, type TimelineMagnifierHandle } from './TimelineAnimation';
 import { MediaClipBar } from './MediaClipBar';
 import { ActiveRangeBar, type RangeBarActions } from './ActiveRangeBar';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { EditorServerProps } from './editorTypes';
 import type { HistoryUpdate } from './useEditorHistory';
 
@@ -26,6 +26,34 @@ export const rulerTicks = (duration: number, fps: number, width: number) => {
     ticks.push({ frame, label: isMajor ? `${Number(at.toFixed(2))}s` : null });
   }
   return ticks;
+};
+
+// The layer rows' height in the full-window layout, set by dragging the handle on their top edge (or ↑/↓ while it has focus),
+// remembered per browser. CSS clamps it to 120 px – 65% of the workspace; without a stored value the rows take 30%.
+const TIMELINE_HEIGHT_KEY = 'eddy.timelineHeight';
+const workspaceOf = (element: Element | null) => element?.closest<HTMLElement>('.editor-workspace') ?? null;
+const setTimelineHeight = (workspace: HTMLElement, height: number | null) => {
+  if (height === null) workspace.style.removeProperty('--timeline-height');
+  else workspace.style.setProperty('--timeline-height', `${Math.round(height)}px`);
+  try { if (height === null) localStorage.removeItem(TIMELINE_HEIGHT_KEY); else localStorage.setItem(TIMELINE_HEIGHT_KEY, String(Math.round(height))); } catch { /* storage unavailable: the height lasts until reload */ }
+};
+const timelineRowHeight = (workspace: HTMLElement) => parseFloat(getComputedStyle(workspace).gridTemplateRows.split(' ')[1] ?? '') || 0;
+const clampTimelineHeight = (workspace: HTMLElement, height: number) => Math.max(120, Math.min(height, workspace.clientHeight * 0.65));
+
+const TimelineResizeHandle = () => {
+  const handle = useRef<HTMLDivElement>(null), drag = useRef<{ y: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const workspace = workspaceOf(handle.current); if (!workspace) return;
+    let stored: string | null = null; try { stored = localStorage.getItem(TIMELINE_HEIGHT_KEY); } catch { /* none */ }
+    if (stored && /^\d+$/.test(stored)) workspace.style.setProperty('--timeline-height', `${stored}px`);
+  }, []);
+  const resizeTo = (height: number) => { const workspace = workspaceOf(handle.current); if (workspace) setTimelineHeight(workspace, clampTimelineHeight(workspace, height)); };
+  return <div ref={handle} className="timeline-resize" role="separator" aria-orientation="horizontal" aria-label="Resize layers" title="Drag to resize the layers; double-click to reset" tabIndex={0}
+    onPointerDown={event => { const workspace = workspaceOf(handle.current); if (event.button !== 0 || !workspace) return; event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); drag.current = { y: event.clientY, height: timelineRowHeight(workspace) }; }}
+    onPointerMove={event => { if (drag.current) resizeTo(drag.current.height + drag.current.y - event.clientY); }}
+    onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+    onDoubleClick={() => { const workspace = workspaceOf(handle.current); if (workspace) setTimelineHeight(workspace, null); }}
+    onKeyDown={event => { const workspace = workspaceOf(handle.current); if (!workspace || !['ArrowUp', 'ArrowDown'].includes(event.key)) return; event.preventDefault(); resizeTo(timelineRowHeight(workspace) + (event.key === 'ArrowUp' ? 24 : -24)); }} />;
 };
 
 export type LayerRowsProps = {
@@ -107,8 +135,9 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
   rangeBarActions.current = { select: id => selectElement(id), change: (id, update) => updateSingle(id, update, `active-range:${id}:bar`), end: id => endContinuous(`active-range:${id}:bar`) };
   return (
   <section className="timeline-panel">
+    <TimelineResizeHandle />
     <div className="timeline-head">
-      <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Timeline</b><span>{composition.elements.length} objects</span></div>
+      <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Layers</b><span>{composition.elements.length} objects</span></div>
       <div className="timeline-object-actions">
         <label className={`timeline-search ${timelineSearch ? 'has-query' : ''}`}>
           <span aria-hidden="true">⌕</span>
