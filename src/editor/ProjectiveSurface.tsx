@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import * as WebRenderer from '@remotion/web-renderer';
 import { useDelayRender } from 'remotion';
 import { perspectiveHomography, type CompositionDocument, type CompositionElement, type ElementPerspective } from './document';
 import { assertPerspectiveSurface, projectiveBounds, rasterPerspective, reservePerspectiveFrame, type PerspectiveBounds } from './perspectiveRaster';
@@ -32,7 +31,8 @@ export function ProjectiveSurface({composition,element,frame,width,height,perspe
     target.dataset.projectiveReady='false';
     const job=async()=>{
       abort.signal.throwIfAborted();
-      const capture=(WebRenderer as unknown as {eddyCapturePerspectiveLocalLayer?:Capture}).eddyCapturePerspectiveLocalLayer;
+      // Loaded on first use, so the page bundle does not carry the web renderer.
+      const capture=((await import('@remotion/web-renderer')) as unknown as {eddyCapturePerspectiveLocalLayer?:Capture}).eddyCapturePerspectiveLocalLayer;
       if(!capture)throw new Error('The qualified perspective compositor is unavailable. Rebuild the Site.');
       const deadline=performance.now()+15_000;
       while(waiting()) {

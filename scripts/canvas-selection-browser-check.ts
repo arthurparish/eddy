@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -154,7 +156,7 @@ try {
   await tap('painted-child');
   assert.deepEqual(await selected(), ['masked-object'], 'Canvas selection stops at the projected object boundary instead of selecting its deepest painted child.');
   assert.equal(await page.evaluate('document.querySelector("[data-element-id=scene] .timeline-disclosure").getAttribute("aria-expanded")'), 'true', 'Canvas selection reveals the chosen object in a collapsed timeline.');
-  assert.equal(await page.evaluate('document.querySelector("#inspector-tab").getAttribute("aria-selected")'), 'true');
+  assert.equal(await page.evaluate('document.querySelector("#selection-tab").getAttribute("aria-selected")'), 'true');
   await tap('painted-child', 1);
   assert.deepEqual(await selected(), ['painted-child'], 'Alt-click explicitly selects the painted child.');
   for (const id of ['artwork', 'masked-object', 'scene']) {

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -69,18 +71,13 @@ try {
   await wait("[...document.querySelectorAll('.sites-composition button')].some(b=>b.textContent==='Refresh'&&!b.disabled)");
   await page.evaluate("window.handoffShell=document.querySelector('.studio-shell')");
   const stableUrl = await page.evaluate('location.href');
-  check('new agent project opens the handoff controls', await page.evaluate("document.querySelector('[aria-label=\"Agent controls\"]').getAttribute('aria-expanded')==='true'&&document.querySelector('.sites-composition').checkVisibility()"));
+  check('new agent project opens the handoff controls', await page.evaluate("!!document.querySelector('.editor-ask-dock .sites-composition')?.checkVisibility()"));
   await wait("!!window.copiedHandoff&&document.querySelector('.sites-composition').textContent.includes('Request copied.')");
   check('new project creates and copies the request in one action', await page.evaluate("document.querySelector('.agent-handoff button.agent-panel-secondary').textContent==='Copy again'&&!document.querySelector('.sites-revision-form')&&!!document.querySelector('.agent-run-controls .agent-panel-danger')"));
   check('handoff copy includes the current project and run', await page.evaluate("window.copiedHandoff.includes(new URL(location.href).searchParams.get('project'))&&window.copiedHandoff.includes('eddy_read_context')"));
-  await page.evaluate("document.querySelector('.agent-handoff .action-menu-trigger').click()");
-  await wait("[...document.querySelectorAll('[role=option]')].some(option=>option.textContent==='ChatGPT')");
-  await page.evaluate("[...document.querySelectorAll('[role=option]')].find(option=>option.textContent==='ChatGPT').click()");
-  await wait("document.querySelector('.agent-handoff .agent-panel-hint').textContent.includes('ChatGPT with @Eddy selected')");
-  check('changing agent app clears the old copy confirmation', await page.evaluate("document.querySelector('.agent-handoff button.agent-panel-primary')?.textContent==='Copy request'"));
-  await click('Copy request');
-  await wait("window.copiedHandoff.startsWith('@Eddy')");
-  check('ChatGPT handoff uses the selected destination', true);
+  // The handoff has one destination since the standalone baseline removed the ChatGPT/Codex chooser.
+  await click('Copy again');
+  check('repeat copy keeps one saved request', await page.evaluate("document.querySelector('.agent-handoff button.agent-panel-secondary')?.textContent==='Copy again'"));
   await capture('agent-panel-pending');
   let session = await page.evaluate('window.siteTools.eddy_session_status.execute({})');
   const projectId = session.projectId, route = '/api/composition/sessions/' + session.id;
@@ -132,7 +129,7 @@ try {
   await wait("!document.querySelector('.sites-editor')&&!!window.siteTools.eddy_create_session");
   const created = await page.evaluate("window.siteTools.eddy_create_session.execute({title:'Tool-created project',request:'A new editable animation',requestId:'tool-created-handoff'})");
   await wait("!!window.siteTools.eddy_session_status&&!!document.querySelector('.sites-editor')");
-  check('tool-created new projects open the same handoff controls', await page.evaluate("document.querySelector('[aria-label=\"Agent controls\"]').getAttribute('aria-expanded')==='true'"));
+  check('tool-created new projects open the same handoff controls', await page.evaluate("!!document.querySelector('.editor-ask-dock .sites-composition')?.checkVisibility()"));
   const nextDocument = { ...syntheticDocument(created.session.projectId), name: 'Tool-created live build', background: '#234567' };
   const tool = async (name: string, data: unknown = {}) => {
     await wait("[...document.querySelectorAll('.sites-composition button')].some(b=>b.textContent==='Refresh'&&!b.disabled)");

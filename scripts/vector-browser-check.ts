@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import {mkdtemp,mkdir,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -30,8 +32,8 @@ try{
   await click('Insert');await click('SVG…');await input('[aria-label="SVG markup"]',markup);await wait("!!document.querySelector('[aria-label=\"Validated SVG preview\"]')");for(const [width,height]of [[1440,900],[1920,1080]]){await page.setViewport({width,height,deviceScaleFactor:1});await page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await snapshot('import-dialog-'+width);}await page.setViewport({width:1440,height:900,deviceScaleFactor:1});await click('Insert SVG',"document.querySelector('.svg-import-dialog')");await saved();
   let doc=(await workspace()).document;assert.deepEqual(doc.elements.map((e:any)=>e.kind),['group','shape','filled-path','polygon']);const groupId=doc.elements[0].id,curveId=doc.elements[2].id;
   assert.ok(doc.elements.slice(1).every((e:any)=>e.parentId===groupId));assert.equal(doc.elements[0].base.width,240);checks.push('Compound insert creates native group and independently editable children at natural size');
-  await page.evaluate("document.getElementById('layers-tab').click()");await wait(`!!document.querySelector('[data-layer-id="${curveId}"]')`);for(const [width,height]of [[1440,900],[1920,1080]]){await page.setViewport({width,height,deviceScaleFactor:1});await page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await snapshot('layers-'+width);}await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
-  const select=async(id:string)=>{await page.evaluate("if(document.getElementById('layers-tab').getAttribute('aria-selected')!=='true')document.getElementById('layers-tab').click()");await wait(`!!document.querySelector('[data-layer-id="${id}"] button')`);await page.evaluate(`document.querySelector('[data-layer-id="${id}"] button').click()`);await page.evaluate("document.getElementById('inspector-tab').click()");};
+  await wait(`!!document.querySelector('[data-element-row][data-element-id="${curveId}"] .timeline-layer-select')`);for(const [width,height]of [[1440,900],[1920,1080]]){await page.setViewport({width,height,deviceScaleFactor:1});await page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await snapshot('layers-'+width);}await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
+  const select=async(id:string)=>{await wait(`!!document.querySelector('[data-element-row][data-element-id="${id}"] .timeline-layer-select')`);await page.evaluate(`document.querySelector('[data-element-row][data-element-id="${id}"] .timeline-layer-select').click()`);};
   await select(curveId);assert.equal(await page.evaluate('document.querySelectorAll("[data-path-node]").length'),0);await page.evaluate("document.querySelector('[aria-label=\"Edit path nodes\"]').click()");await wait('!!document.querySelector("[data-path-node]")');
   await page.evaluate("document.querySelector('[data-path-node=\"0\"]').focus()");await key('ArrowRight');await wait("Number(document.querySelector('[data-path-node=\"0\"]').getAttribute('cx'))===81");await saved();let after=(await workspace()).document.elements.find((e:any)=>e.id===curveId);const before=doc.elements.find((e:any)=>e.id===curveId);assert.equal(after.segments[0].x,before.segments[0].x+1);assert.deepEqual(after.segments[1],before.segments[1]);
   await click('Undo');await saved();assert.deepEqual((await workspace()).document.elements.find((e:any)=>e.id===curveId).segments,before.segments);await click('Redo');await saved();checks.push('Endpoint keyboard edit is independent and undo/redo preserves all other controls');
@@ -52,9 +54,8 @@ try{
   await page.goto({url,timeout:30000});await wait("!!document.querySelector('.sites-editor')");assert.equal((await workspace()).document.elements.find((e:any)=>e.id===curveId).segments[1].c1x,95.25);checks.push('Path edits autosave and reload as document geometry');
   await select(groupId);doc=(await workspace()).document;const parent=doc.elements.find((e:any)=>e.id===groupId),child=doc.elements.find((e:any)=>e.id===curveId);
   await click('Object actions');await click('Ungroup');await saved();const ungrouped=(await workspace()).document.elements.find((e:any)=>e.id===curveId);assert.equal(ungrouped.parentId,null);assert.equal(ungrouped.base.x,child.base.x+parent.base.x);assert.equal(ungrouped.base.y,child.base.y+parent.base.y);checks.push('Ungroup translated import preserves child world placement');
-  await page.evaluate("if(document.getElementById('layers-tab').getAttribute('aria-selected')!=='true')document.getElementById('layers-tab').click()");
   const childIds=doc.elements.filter((e:any)=>e.parentId===groupId).map((e:any)=>e.id);
-  for(const [index,id]of childIds.entries())await page.evaluate(`document.querySelector('[data-layer-id="${id}"] button').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:${index>0}}))`);
+  for(const [index,id]of childIds.entries())await page.evaluate(`document.querySelector('[data-element-row][data-element-id="${id}"] .timeline-layer-select').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:${index>0}}))`);
   await click('Object actions');await click('Group');await saved();const regrouped=(await workspace()).document;const newGroup=regrouped.elements.find((e:any)=>e.kind==='group');assert.ok(newGroup&&childIds.every((id:string)=>regrouped.elements.find((e:any)=>e.id===id).parentId===newGroup.id));
   await click('Undo');await click('Undo');await saved();assert.ok((await workspace()).document.elements.find((e:any)=>e.id===groupId));checks.push('Regroup native children and undo restore the original import');
   await snapshot('completed-1920');
@@ -76,7 +77,7 @@ try{
     combined=(await workspace()).document.elements.find((e:any)=>e.id===curveId);
     checks.push('Imported cubic geometry stays editable with radial mask and effect; mask/path focus modes exclude each other; combined Undo/Redo');
     await page.goto({url,timeout:30000});await wait("!!document.querySelector('.sites-editor')");assert.deepEqual((await workspace()).document.elements.find((e:any)=>e.id===curveId),combined);
-    await select(curveId);await click('File');await click('Create History Checkpoint');await wait("!!document.querySelector('.sites-revisions li')");
+    await select(curveId);await wait(menuItem('Save version'));await wait("!!document.querySelector('.sites-revisions li')");
     const checkpoint=await workspace();assert.equal(checkpoint.workingDirty,false);
     await page.evaluate("document.querySelector('button[aria-label=\"Mask type\"]').click()");await wait("!!document.querySelector('.action-menu')");await click('None',"document.querySelector('.action-menu')");await saved();
     await persist(d=>d.elements.find((e:any)=>e.id===curveId).mask?.type==='none');
@@ -93,9 +94,9 @@ try{
     assert.deepEqual((await workspace()).document.elements.find((e:any)=>e.id===curveId),combined);
     checks.push('Combined duplication retains native segments, structured mask/effect and independent edits');
     await page.evaluate("window.vectorDownloads=[];const original=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.vectorDownloads.push({href:this.href,name:this.download});else original.call(this)};URL.revokeObjectURL=()=>{};");
-    await click('File');await click('Export JSON');await wait('window.vectorDownloads.length===1');
+    await wait(menuItem('Export JSON'));await wait('window.vectorDownloads.length===1');
     const portable=await page.evaluate('fetch(window.vectorDownloads[0].href).then(r=>r.json())');assert.deepEqual(portable.document,(await workspace()).document);
-    await click('File');await click('Import JSON…');
+    await wait(menuItem('Import JSON…'));
     await page.evaluate(`(()=>{const input=document.querySelector('input[accept=".json,application/json"]'),transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(JSON.stringify(portable))}],'radial-vector.eddy.json',{type:'application/json'}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await wait(`new URL(location.href).searchParams.get('project')!==${JSON.stringify(projectId)}&&!!document.querySelector('.sites-editor')`);projectId=await page.evaluate("new URL(location.href).searchParams.get('project')");
     const restored=(await workspace()).document;assert.deepEqual(restored.elements,portable.document.elements);

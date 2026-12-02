@@ -38,6 +38,7 @@
     "media:parity-check": "tsx scripts/media-parity-check.ts",
     "editor:check": "tsx scripts/editor-performance-check.ts",
     "editor:browser-check": "tsx scripts/editor-browser-performance.ts",
+    "layout:fit-check": "tsx scripts/layout-fit-check.ts",
     "stability:check": "tsx scripts/stability-check.ts",
     "authoring:check": "tsx scripts/authoring-contract-check.ts",
     "effects:check": "tsx scripts/effects-check.ts",

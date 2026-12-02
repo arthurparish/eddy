@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -92,7 +94,6 @@ try {
     }
   };
   const startRevision = async () => {
-    await page.evaluate("document.querySelector('button[aria-label=\"Agent controls\"]').click()");
     await page.evaluate("const input=document.querySelector('[aria-label=\"Changes for agent\"]');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Revise the displayed baseline');input.dispatchEvent(new Event('input',{bubbles:true}));");
     await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent==='Copy request for agent').click()");
   };

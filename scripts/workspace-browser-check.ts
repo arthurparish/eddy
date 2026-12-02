@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen } from './editor-ui.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -43,13 +45,11 @@ try {
     await page._client().send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: value, code, modifiers, windowsVirtualKeyCode, text, unmodifiedText: text });
     await page._client().send('Input.dispatchKeyEvent', { type: 'keyUp', key: value, code, modifiers, windowsVirtualKeyCode });
   };
-  const click = (label: string, scope = 'document') => page.evaluate(`[...${scope}.querySelectorAll('button')].find(button=>button.textContent===${JSON.stringify(label)}&&!button.disabled).click()`);
+  const click = (label: string, scope = 'document') => page.evaluate(`[...${scope}.querySelectorAll('button')].find(button=>(button.textContent===${JSON.stringify(label)}||button.getAttribute('aria-label')===${JSON.stringify(label)})&&!button.disabled).click()`);
   const setInput = (selector: string, value: string) => page.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(input instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:input instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  const fileMenu = async (label: string) => {
-    await page.evaluate("[...document.querySelectorAll('.action-menu-trigger')].find(button=>button.textContent.includes('File')).click()");
-    await wait("!!document.querySelector('.action-menu[aria-label=File]')");
-    await click(label, "document.querySelector('.action-menu[aria-label=File]')");
-  };
+  const fileMenu = async (label: string) => { await wait(menuItem(label)); };
+  // Opens Versions from the menu, or refreshes it when it is already open.
+  const showVersions = () => wait(`(${dialogOpen('Versions')})?(document.querySelector('.sites-history-panel .project-pane-heading button').click(),true):${menuItem('Versions…')}`);
   const tool = async (name: string, input: unknown = {}) => {
     await wait("[...document.querySelectorAll('.sites-composition button')].some(button=>button.textContent==='Refresh'&&!button.disabled)");
     return page.evaluate(`window.siteTools[${JSON.stringify('eddy_' + name)}].execute(${JSON.stringify(input)})`);
@@ -89,7 +89,6 @@ try {
     const before = await workspace();
     const choice = ['commit', 'preserve', 'discard'][cycle - 1];
     if (cycle === 1) {
-      await page.evaluate("if(document.querySelector('button[aria-label=\"Agent controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"Agent controls\"]').click()");
       await setInput('[aria-label="Changes for agent"]', `Local revision ${cycle}`);
       await click('Copy request for agent');
     } else await page.evaluate(`window.siteTools.eddy_create_session.execute(${JSON.stringify({projectId:id,request:`Local revision ${cycle}`,requestId:`policy-${cycle}`,workingState:choice})})`);
@@ -101,8 +100,7 @@ try {
     assert.equal(baseline.committedRevision, choice === 'commit' ? before.workspaceRevision + 1 : before.committedRevision);
     assert.equal(baseline.workingDirty, choice === 'preserve');
     await assertShell(); assert.equal(await page.evaluate('location.href'), stableUrl);
-    await wait("document.querySelector('button[aria-label=\"History controls\"]')?.disabled===false");
-    await page.evaluate("if(document.querySelector('button[aria-label=\"History controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"History controls\"]').click();else document.querySelector('.sites-history-panel .project-pane-heading button').click()");
+    await showVersions();
     await wait(`[...document.querySelectorAll('.sites-revisions li')].some(row=>row.querySelector('b').textContent==='Revision ${baseline.committedRevision}'&&!row.querySelector('button').disabled)`);
     await page.evaluate(`[...document.querySelectorAll('.sites-revisions li')].find(row=>row.querySelector('b').textContent==='Revision ${baseline.committedRevision}').querySelector('button').click()`);
     const committed = await api(`/api/projects/${id}/revisions/${baseline.committedRevision}`);
@@ -115,8 +113,7 @@ try {
       await page.goto({ url: stableUrl, timeout: 30_000 }); await wait('!!window.siteTools.eddy_complete');
       assert.equal((await tool('session_status') as any).id, started.id); assert.equal(await page.evaluate('location.href'), stableUrl);
       await page.evaluate("window.originalShell=document.querySelector('.studio-shell')");
-      await wait("document.querySelector('button[aria-label=\"History controls\"]')?.disabled===false");
-      await page.evaluate("if(document.querySelector('button[aria-label=\"History controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"History controls\"]').click()");
+      await wait(`${dialogOpen('Versions')}||${menuItem('Versions…')}`);
     await wait("!!document.querySelector('.sites-revisions li button:not(:disabled)')");
     await page.evaluate(`[...document.querySelectorAll('.sites-revisions li')].find(row=>row.querySelector('b').textContent==='Revision ${baseline.committedRevision}').querySelector('button').click()`);
       await wait(`document.querySelector('[aria-label="Visible composition"]')?.textContent.includes('Revision ${baseline.committedRevision} preview')`);
@@ -142,7 +139,7 @@ try {
   await assert.rejects(() => tool('build'));
   await wait("document.querySelector('.sites-composition').textContent.includes('Request failed. Saved work is preserved')");
   assert.equal((await workspace()).committedRevision, latest.committedRevision);
-  await page.evaluate("if(document.querySelector('button[aria-label=\"Agent controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"Agent controls\"]').click()"); await click('Stop agent changes'); await wait("document.querySelector('.sites-composition').textContent.includes('Revision cancelled.')");
+  await click('Stop agent changes'); await wait("document.querySelector('.sites-composition').textContent.includes('Revision cancelled.')");
   assert.equal((await workspace()).committedRevision, latest.committedRevision);
   await page.goto({ url: `${stableUrl}&inspect=${runs[0].id}`, timeout: 30_000 }); await wait('!!window.siteTools.eddy_preview_frame');
   await tool('preview_frame', { frame: 0 });
@@ -197,13 +194,10 @@ try {
   await wait("!document.querySelector('.sites-editor').classList.contains('is-read-only')");
   const shellWidth=()=>page.evaluate("document.querySelector('.stage-panel').getBoundingClientRect().width");
   const initialWidth=await shellWidth();
-  await page.evaluate("window.projectPanel=document.querySelector('.control-panel');window.inspectorPanel=document.querySelector('.inspector-panel');document.querySelector('button[aria-label=\"Collapse project sidebar\"]').click()");
-  assert.ok(await shellWidth()>initialWidth+240);
-  await page.evaluate("document.querySelector('button[aria-label=\"Collapse Inspector sidebar\"]').click()");
-  assert.ok(await shellWidth()>initialWidth+500);
-  await page.evaluate("document.querySelector('button[aria-label=\"Expand project sidebar\"]').click();document.querySelector('button[aria-label=\"Expand Inspector sidebar\"]').click()");
-  assert.equal(await shellWidth(),initialWidth);
-  assert.equal(await page.evaluate("window.projectPanel===document.querySelector('.control-panel')&&window.inspectorPanel===document.querySelector('.inspector-panel')"),true);
+  // The canvas takes all width beside the 284 px selection panel; the panel stays the same element across renders.
+  await page.evaluate("window.inspectorPanel=document.querySelector('.inspector-panel')");
+  assert.ok(Math.abs(await shellWidth()+284-await page.evaluate("document.querySelector('.editor-workspace').getBoundingClientRect().width"))<2);
+  assert.equal(await page.evaluate("window.inspectorPanel===document.querySelector('.inspector-panel')"),true);
   await click('Insert'); await click('Polygon', "document.querySelector('.action-menu[aria-label=Insert]')");
   await wait("document.querySelector('.inspector-heading span').textContent==='polygon'");
   await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.getAttribute('aria-label')?.startsWith('Hide New polygon')).click()");
@@ -236,13 +230,7 @@ try {
   await page.evaluate("[...document.querySelectorAll('.action-menu[role=listbox] button')].find(option=>option.textContent==='0.5×').click()");
   assert.equal(await page.evaluate("document.querySelector('button[aria-label=\"Preview speed\"]').textContent"),'0.5×');
   assert.equal(await page.evaluate("document.querySelector('[aria-label=\"Export timescale\"]').value"),'1');
-  await page.evaluate("if(document.querySelector('button[aria-label=\"Project controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"Project controls\"]').click()");
   await fileMenu('Export JSON');
-  await page.evaluate("document.querySelector('button[aria-label=\"Project controls\"]').click()");
-  assert.equal(await page.evaluate("document.querySelector('.control-panel').hidden"),true,'Pressing the active sidebar button must collapse its panel.');
-  assert.equal(await page.evaluate("document.querySelector('button[aria-label=\"Project controls\"]').getAttribute('aria-expanded')"),'false');
-  await page.evaluate("document.querySelector('button[aria-label=\"Project controls\"]').click()");
-  assert.equal(await page.evaluate("document.querySelector('.control-panel').hidden"),false);
   await page.evaluate("document.querySelector('[aria-label=\"Opacity\"]').focus()");
   const compositeFocus = await page.evaluate("(()=>{const input=document.querySelector('[aria-label=\"Opacity\"]'),style=getComputedStyle(input.closest('.number-field').querySelector('div'));return {radius:style.borderRadius,border:style.borderTopColor,outline:getComputedStyle(input).outlineStyle}})()");
   assert.deepEqual(compositeFocus,{radius:'4px',border:'rgb(102, 158, 152)',outline:'none'},'A composite field must show one square focus border on its outer box.');
@@ -250,8 +238,9 @@ try {
   const standaloneFocus = await page.evaluate("(()=>{const style=getComputedStyle(document.querySelector('.inspector-scroll .text-field input'));return {radius:style.borderRadius,border:style.borderTopColor,outline:style.outlineStyle}})()");
   assert.deepEqual(standaloneFocus,compositeFocus,'Standalone fields use the same quiet square border.');
   await page.evaluate("document.querySelector('.inspector-scroll .text-field input').blur()");
-  console.log('PASS independent sidebar collapse with mounted state, stable inspector widths, hidden polygon local edits/nudges/reorder/undo, shared selectors and independent preview/export speed');
-  const layerOrder = () => page.evaluate("[...document.querySelectorAll('.layers-panel li')].map(row=>row.dataset.layerId)");
+  console.log('PASS canvas beside a mounted 284 px selection panel, hidden polygon local edits/nudges/reorder/undo, shared selectors and independent preview/export speed');
+  const layerOrder = () => page.evaluate("[...document.querySelectorAll('[data-element-row]')].map(row=>row.dataset.elementId)");
+  const layerCell = (id: string) => `document.querySelector('[data-element-row][data-element-id="${id}"] .timeline-layer-cell')`;
   const originalLayerOrder = await layerOrder();
   const originalLayerPosition = Number(await page.evaluate("document.querySelector('[aria-label=\"Layer position\"]').value"));
   const targetPosition = originalLayerPosition === 1 ? originalLayerOrder.length : 1;
@@ -262,31 +251,22 @@ try {
   await wait(`document.querySelector('[aria-label="Layer position"]').value===${JSON.stringify(String(targetPosition))}`);
   await wait("document.querySelector('.workspace-status b').textContent==='Saved'");
   assert.deepEqual(await layerOrder(),expectedLayerOrder);
-  await page.evaluate("document.querySelector('#layers-tab').focus()"); await key('Enter');
-  assert.equal(await page.evaluate("document.querySelector('#layers-tab').getAttribute('aria-selected')"),'true');
-  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('.layers-panel li button b')].map(item=>Number(item.textContent))"),Array.from({length:originalLayerOrder.length},(_,index)=>originalLayerOrder.length-index),'Stack positions must be distinct and consecutive.');
+  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-element-row] .timeline-layer-select small')].map(item=>Number(item.textContent.slice(1)))"),Array.from({length:originalLayerOrder.length},(_,index)=>originalLayerOrder.length-index),'Stack positions must be distinct and consecutive.');
   // Exercise the native HTML drag events used by both layer surfaces.
   const sourceId = expectedLayerOrder[0], targetId = expectedLayerOrder.at(-1);
-  await page.evaluate(`window.layerTransfer=new DataTransfer();document.querySelector('[data-layer-id="${sourceId}"]').dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:window.layerTransfer}));`);
-  await page.evaluate(`(()=>{const target=document.querySelector('[data-layer-id="${targetId}"]'),r=target.getBoundingClientRect();target.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,clientY:r.bottom-2,dataTransfer:window.layerTransfer}));})()`);
-  await wait(`document.querySelector('[data-layer-id="${targetId}"]').classList.contains('is-drop-after')`);
-  await page.evaluate(`(()=>{const target=document.querySelector('[data-layer-id="${targetId}"]'),r=target.getBoundingClientRect();target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,clientY:r.bottom-2,dataTransfer:window.layerTransfer}));})()`);
+  await page.evaluate(`window.layerTransfer=new DataTransfer();${layerCell(sourceId)}.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:window.layerTransfer}));`);
+  await page.evaluate(`(()=>{const target=${layerCell(targetId)},r=target.getBoundingClientRect();target.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,clientY:r.bottom-2,dataTransfer:window.layerTransfer}));})()`);
+  await wait(`${layerCell(targetId)}.classList.contains('is-drop-after')`);
+  await page.evaluate(`(()=>{const target=${layerCell(targetId)},r=target.getBoundingClientRect();target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,clientY:r.bottom-2,dataTransfer:window.layerTransfer}));})()`);
   const droppedLayerOrder = [...expectedLayerOrder.slice(1),sourceId];
   assert.deepEqual(await layerOrder(),droppedLayerOrder);
-  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-element-row]')].map(row=>row.dataset.elementId)"),droppedLayerOrder,'Timeline and Layers must use the same order.');
   await wait("document.querySelector('.workspace-status b').textContent==='Saved'");
-  await click('Undo'); await wait(`JSON.stringify([...document.querySelectorAll('.layers-panel li')].map(row=>row.dataset.layerId))===${JSON.stringify(JSON.stringify(expectedLayerOrder))}`);
-  await click('Redo'); await wait(`JSON.stringify([...document.querySelectorAll('.layers-panel li')].map(row=>row.dataset.layerId))===${JSON.stringify(JSON.stringify(droppedLayerOrder))}`);
-  await page.evaluate(`document.querySelector('[data-layer-id="${sourceId}"] button').focus()`); await key('ArrowUp','ArrowUp',1);
+  await click('Undo'); await wait(`JSON.stringify([...document.querySelectorAll('[data-element-row]')].map(row=>row.dataset.elementId))===${JSON.stringify(JSON.stringify(expectedLayerOrder))}`);
+  await click('Redo'); await wait(`JSON.stringify([...document.querySelectorAll('[data-element-row]')].map(row=>row.dataset.elementId))===${JSON.stringify(JSON.stringify(droppedLayerOrder))}`);
+  await page.evaluate(`document.querySelector('[data-element-row][data-element-id="${sourceId}"] .timeline-layer-select').focus()`); await key('ArrowUp','ArrowUp',1);
   assert.equal((await layerOrder()).at(-2),sourceId,'Alt+Up moves one position toward the front.');
   await click('Undo'); await click('Undo');
-  await wait(`JSON.stringify([...document.querySelectorAll('.layers-panel li')].map(row=>row.dataset.layerId))===${JSON.stringify(JSON.stringify(expectedLayerOrder))}`);
-  await page.evaluate("document.querySelector('#layers-tab').focus()"); await key('Enter');
-  await wait("document.activeElement?.getAttribute('aria-label')==='Expand Inspector sidebar'");
-  await key('Enter'); await wait("document.activeElement?.getAttribute('aria-label')==='Collapse Inspector sidebar'");
-  assert.equal(await page.evaluate("document.querySelector('#layers-tab').getAttribute('aria-selected')"),'true','Collapse keeps the chosen panel.');
-  await page.evaluate("document.querySelector('#layers-tab').focus()"); await key('ArrowLeft');
-  assert.equal(await page.evaluate("document.activeElement.id"),'inspector-tab');
+  await wait(`JSON.stringify([...document.querySelectorAll('[data-element-row]')].map(row=>row.dataset.elementId))===${JSON.stringify(JSON.stringify(expectedLayerOrder))}`);
   assert.equal(await page.evaluate("document.querySelector('[aria-label=\"Layer position\"]').closest('section').querySelector('h3').textContent"),'Layout');
   await click('Undo'); await wait("document.querySelector('.workspace-status b').textContent==='Saved'");
   assert.deepEqual(await layerOrder(),originalLayerOrder);
@@ -299,7 +279,7 @@ try {
   assert.equal(timelineLayout.rail,false);
   await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
   assert.ok(await page.evaluate("document.querySelector('.timeline-head').getBoundingClientRect().height<60"),'Laptop toolbar fits on one row.');
-  console.log('PASS unique Layout layer positions, Layers drag/drop, synchronized timeline order, keyboard move and undo/redo, corner tabs and collapse focus, 442px timeline and one-row desktop controls');
+  console.log('PASS unique Layout layer positions, timeline row drag/drop, keyboard move and undo/redo, 442px timeline and one-row desktop controls');
   console.log('PASS delayed A/B detail race, selected-run export, modal focus return and desktop/laptop viewport checks');
   await click('Insert'); await click('Text', "document.querySelector('.action-menu[aria-label=Insert]')");
   await wait("document.querySelector('.workspace-status b').textContent==='Saved'");

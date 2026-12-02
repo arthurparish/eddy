@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -101,16 +103,16 @@ try {
   await wait("!!document.querySelector('[aria-label=\"Validated SVG preview\"]')");await click('Insert SVG',"document.querySelector('.svg-import-dialog')");await persist(d=>d.elements.length===6);await choose(maskLabel);await persist(d=>d.elements.at(-1).mask?.type===maskType);
   checks.push('Inspector masks on SVG-derived Polygon, Text and durable Image');
   console.log('PASS Inspector authoring on Polygon, actual SVG import, Text and Image');
-  await select('Mask target');await click('File');await click('Create History Checkpoint');await wait("!!document.querySelector('.sites-revisions li')");
+  await select('Mask target');await wait(menuItem('Save version'));await wait("!!document.querySelector('.sites-revisions li')");
   const checkpoint=await workspace();assert.equal(checkpoint.workingDirty,false);
   await choose('None');await persist(d=>d.elements[0].mask.type==='none');
   await page.evaluate(`(()=>{const row=[...document.querySelectorAll('.sites-revisions li')].find(row=>row.querySelector('b').textContent==='Revision ${checkpoint.committedRevision}');[...row.querySelectorAll('button')].find(b=>b.textContent==='Restore').click()})()`);
   await persist(d=>d.elements[0].mask.type===maskType);assert.deepEqual((await workspace()).document.elements[0].mask,savedMask);checks.push('File History checkpoint and UI restore retain mask state');
   console.log('PASS History checkpoint and restore');
   await page.evaluate("window.maskDownloads=[];const original=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download){window.maskDownloads.push({href:this.href,name:this.download});}else original.call(this)};URL.revokeObjectURL=()=>{};");
-  await click('File');await click('Export JSON');await wait('window.maskDownloads.length===1');
+  await wait(menuItem('Export JSON'));await wait('window.maskDownloads.length===1');
   const snapshot=await page.evaluate('fetch(window.maskDownloads[0].href).then(r=>r.json())');assert.deepEqual(snapshot.document.elements[0].mask,savedMask);assert.equal(snapshot.assets.length,1);
-  await click('File');await click('Import JSON…');
+  await wait(menuItem('Import JSON…'));
   await page.evaluate(`(()=>{const input=document.querySelector('input[accept=".json,application/json"]'),transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(JSON.stringify(snapshot))}],'masks.eddy.json',{type:'application/json'}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await wait(`new URL(location.href).searchParams.get('project')!==${JSON.stringify(projectId)}&&!!document.querySelector('.sites-editor')`);projectId=await page.evaluate("new URL(location.href).searchParams.get('project')");
   const portable=await workspace();assert.deepEqual(portable.document.elements.map((e:any)=>e.mask),snapshot.document.elements.map((e:any)=>e.mask));assert.notEqual(portable.document.elements.find((e:any)=>e.id==='image').imageAppearance.src,asset.url);

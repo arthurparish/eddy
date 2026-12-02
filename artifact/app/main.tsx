@@ -1,7 +1,8 @@
 import '../../src/styles.css';
 import '../../src/sites/sites.css';
+import '../../src/editor/editorShell.css';
 import './app.css';
-import { StrictMode, useEffect, useState, type ReactNode } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import sqlWasm from 'virtual:eddy-sql-wasm';
@@ -18,16 +19,14 @@ import './handoff';
 import { diagnostics, executorState, watchPage } from './diagnostics';
 import { installBackground, steadyInterval } from './background';
 import { SitesWorkspace } from '../../src/sites/SitesWorkspace';
-import { Comparisons } from '../../src/sites/Comparisons';
 import { ComparisonExecutor } from '../../src/sites/ComparisonExecutor';
 import { DetachedPreview } from '../../src/editor/DetachedPreview';
-import { ExportRenderer } from '../../src/editor/ExportRenderer';
-import { exportFrameCount } from '../../src/editor/exportTiming';
-import { audibleClips } from '../../src/editor/mediaClips';
+import { renderMp4 } from '../../src/sites/renderMp4';
 import { packAssets, unpackAssets } from '../../src/editor/portableAssets';
 import { documentAssets } from '../../src/shared/documentAssets';
-import { assertWebRenderSupported } from '../../src/shared/webRenderSupport';
 import { validateDocument } from '../../src/shared/documentValidation';
+// Comparisons loads only when its page is opened.
+const Comparisons = lazy(() => import('../../src/sites/Comparisons').then(module => ({ default: module.Comparisons })));
 
 const host = document.getElementById('root')!;
 const status = (message: string) => { const line = document.getElementById('eddy-boot'); if (line) line.textContent = message; };
@@ -49,17 +48,13 @@ async function rpc(method: string, params: unknown = {}) {
 }
 const tool = (name: string, args: Record<string, unknown>): Promise<ToolResult> => rpc('tools/call', { name, arguments: args });
 
-async function exportMp4({ projectId, revision }: { projectId: string; revision?: number }) {
+// The bridge's MP4 export takes the editor's export path (renderMp4): capability check, cancellation, software retry.
+async function exportMp4({ projectId, revision }: { projectId: string; revision?: number }, signal?: AbortSignal) {
   const saved = await json(revision === undefined ? `/api/projects/${projectId}/workspace` : `/api/projects/${projectId}/revisions/${revision}`), document = saved.document;
-  assertWebRenderSupported(document);
-  const muted = audibleClips(document).length === 0, { renderMediaOnWeb } = await import('@remotion/web-renderer'), durationInFrames = exportFrameCount(document.duration, 1);
-  const result = await renderMediaOnWeb({
-    composition: { id: 'eddy-export', component: ExportRenderer, width: document.width, height: document.height, fps: document.fps, durationInFrames, defaultProps: { composition: document, timescale: 1 } },
-    inputProps: { composition: document, timescale: 1 }, container: 'mp4', videoCodec: 'h264', audioCodec: muted ? null : 'aac', muted,
-    onProgress: (value: any) => setAgent(`Rendering MP4 ${Math.round(value.progress * 100)}%`),
-  } as any);
-  setAgent('');
-  return { blob: await result.getBlob(), detail: { projectId, revision: saved.workspaceRevision, width: document.width, height: document.height, fps: document.fps, frames: durationInFrames, audio: !muted } };
+  try {
+    const { blob, durationInFrames, audio } = await renderMp4(document, { signal, onProgress: value => setAgent(`Rendering MP4 ${Math.round(value.progress * 100)}%${window.document.visibilityState === 'hidden' ? ' · tab hidden, slower' : ''}`), onRetry: () => setAgent('Rendering MP4 again on the software encoder') });
+    return { blob, detail: { projectId, revision: saved.workspaceRevision, width: document.width, height: document.height, fps: document.fps, frames: durationInFrames, audio } };
+  } finally { setAgent(''); }
 }
 async function exportProject({ projectId }: { projectId: string }) {
   const value = await json(`/api/projects/${projectId}/workspace`);
@@ -175,7 +170,7 @@ async function boot() {
   const render = () => {
     const comparisons = new URLSearchParams(nav.search).has('comparisons'); mount++;
     const takeOver = claimed ? null : () => { void persistence.takeOver(); };
-    root.render(<><Screen key={mount}>{comparisons ? <Comparisons /> : <SitesWorkspace />}</Screen><BackgroundExecutors /><StatusBar canClaude={Boolean(sample)} takeOver={takeOver} /></>);
+    root.render(<><Screen key={mount}>{comparisons ? <Suspense fallback={null}><Comparisons /></Suspense> : <SitesWorkspace />}</Screen><BackgroundExecutors /><StatusBar canClaude={Boolean(sample)} takeOver={takeOver} /></>);
   };
   onNavigate(render); render();
 }

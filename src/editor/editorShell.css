@@ -1,0 +1,104 @@
+/* The editor's frame. It lays itself out by its own width, so the same rules serve a full window, the standalone app
+   and the artifact in the Claude sidebar. EditorShell measures that width and sets is-wide / is-narrow / is-compact:
+   a CSS container query would do the same, but its containment made every playback frame re-lay out the editor.
+   At 860 px or more: canvas | 284 px selection panel over layer rows | agent dock, filling the window exactly.
+   Below 860 px: canvas and transport fixed at the top, Selection and Layers as tabs under them. */
+.sites-editor.editor-shell { min-width: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; border: 0; border-radius: 0; }
+.sites-project-state ~ .sites-editor.editor-shell { height: calc(100dvh - 64px); }
+
+.editor-titlebar { flex: 0 0 46px; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 9px; border-bottom: 1px solid #262c35; background: #101318; }
+.editor-brand { flex: none; padding: 4px 6px; border: 0; border-radius: 5px; background: transparent; color: #eceef1; font: 800 16px/1 "Hanken Grotesk", system-ui, sans-serif; letter-spacing: -.02em; cursor: pointer; }
+.editor-brand span { color: #5ee3d3; }
+.editor-brand:hover { background: #1b2028; }
+.editor-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.sites-editor .editor-title .project-title { flex: 0 1 260px; min-width: 60px; height: 30px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #eceef1; font: 600 14px/1.2 "Hanken Grotesk", system-ui, sans-serif; text-overflow: ellipsis; }
+.sites-editor .editor-title .project-title:hover:not(:disabled), .sites-editor .editor-title .project-title:focus { border-color: #343b46; background: #0b0d10; }
+.sites-editor .editor-title .workspace-status { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid #262c35; border-radius: 999px; background: none; box-shadow: none; white-space: nowrap; }
+.sites-editor .editor-title .agent-flag { position: static; flex: none; }
+.sites-editor .editor-title .workspace-status b { font-size: 12px; font-weight: 500; }
+.sites-editor .editor-title .workspace-status small { max-width: 220px; }
+.sites-editor .editor-title .workspace-status button { min-height: 22px; padding: 1px 7px; font-size: 12px; }
+.sites-editor .editor-title .project-view-status { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+
+.editor-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+.sites-editor .editor-actions > button, .sites-editor .editor-popover > button, .sites-editor .editor-actions .action-menu > button, .sites-editor .editor-view-switch button {
+  min-height: 30px; padding: 4px 10px; border: 1px solid #262c35; border-radius: 7px; background: #1b2028; color: #eceef1; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; cursor: pointer; box-shadow: none;
+}
+.sites-editor .editor-actions > button:hover:not(:disabled), .sites-editor .editor-popover > button:hover:not(:disabled) { border-color: #3d4550; }
+.sites-editor .editor-actions .editor-icon-button { min-width: 30px; padding-inline: 7px; font-size: 0; }
+.sites-editor .editor-actions .editor-icon-button::before { font-size: 15px; }
+.editor-undo::before { content: '↶'; }
+.editor-redo::before { content: '↷'; }
+.sites-editor .editor-popover > button.is-active { border-color: #5ee3d3; }
+.editor-view-switch { display: inline-flex; overflow: hidden; border: 1px solid #262c35; border-radius: 7px; }
+.sites-editor .editor-view-switch button { border: 0; border-radius: 0; background: #14181e; color: #8f97a3; }
+.sites-editor .editor-view-switch button[aria-pressed="true"] { background: #1b2028; color: #eceef1; box-shadow: inset 0 0 0 1px #343b46; }
+.editor-actions > .action-menu-trigger .action-menu-caret { display: none; }
+.sites-editor .editor-export > button { background: #5ee3d3; border-color: #5ee3d3; color: #062421; }
+
+.editor-popover { position: relative; }
+.editor-popover-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: min(340px, calc(100vw - 18px)); max-height: calc(100dvh - 70px); overflow: auto; padding: 4px 0; border: 1px solid #39404b; border-radius: 9px; background: #1b2028; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.editor-popover-panel[hidden] { display: none; }
+.sites-editor .editor-popover-panel .control-section { border-top: 0; padding: 10px 12px; }
+.sites-editor .editor-export-panel { padding: 12px; }
+
+.editor-dialog-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5,6,8,.6); }
+.editor-dialog-backdrop[hidden] { display: none; }
+.editor-dialog { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #39404b; border-radius: 11px; background: #14181e; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.editor-dialog.editor-media-dialog { width: min(1120px, 100%); height: min(760px, 100%); }
+.editor-dialog.editor-audio-dialog { width: min(760px, 100%); height: min(760px, 100%); }
+.editor-dialog > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #262c35; }
+.editor-dialog > header h2 { margin: 0; font-size: 16px; }
+.sites-editor .editor-dialog-close { min-width: 30px; min-height: 30px; border: 1px solid #262c35; border-radius: 7px; background: #1b2028; color: #eceef1; cursor: pointer; }
+.editor-dialog-body { flex: 1; min-height: 0; overflow: auto; }
+.editor-media-dialog .editor-dialog-body, .editor-audio-dialog .editor-dialog-body { display: flex; flex-direction: column; padding: 12px; }
+.editor-media-dialog .editor-dialog-body > *, .editor-audio-dialog .editor-dialog-body > * { flex: 1; min-height: 0; }
+
+.sites-editor .editor-notice { position: fixed; top: 54px; right: 12px; z-index: 50; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 24px)); margin: 0; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.sites-editor .editor-notice button { min-height: 0; padding: 0 4px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+
+/* Workspace */
+.sites-editor .editor-workspace { flex: 1; min-height: 0; height: auto; display: grid; overflow: hidden; }
+.sites-editor .editor-workspace > .stage-panel { grid-area: stage; grid-template-columns: minmax(0, 1fr); border-right: 0; }
+.sites-editor .editor-workspace > .inspector-panel { grid-area: inspector; overflow: auto; overscroll-behavior: contain; }
+.sites-editor .editor-workspace > .timeline-panel { grid-area: timeline; }
+.editor-ask-dock { grid-area: dock; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: auto; border-top: 1px solid #262c35; background: #14181e; }
+.editor-tabs { grid-area: tabs; display: none; }
+
+/* Agent dock: the run card and the ask form, compact. */
+.sites-editor .editor-ask-dock .sites-agent-activity { border-top: 0; padding: 10px; }
+.sites-editor .editor-ask-dock .sites-revision-form { display: grid; gap: 6px; margin: 0; padding: 10px; border: 0; border-radius: 0; background: transparent; }
+.sites-editor .editor-ask-dock .sites-revision-form header p { display: none; }
+.sites-editor .editor-ask-dock .sites-revision-form h2 { margin: 0; font-size: 13px; }
+.sites-editor .editor-ask-dock .sites-revision-form textarea { min-height: 0; height: 56px; resize: none; }
+
+.sites-editor.is-wide .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(180px, 46.75dvh, 442px); grid-template-areas: "stage inspector" "timeline dock"; }
+.sites-editor.is-wide .editor-workspace > .inspector-panel { border-left: 1px solid #262c35; }
+.editor-shell.is-wide .editor-ask-dock { border-left: 1px solid #262c35; }
+
+.editor-shell.is-narrow .editor-wide-only, .editor-shell.is-narrow .editor-brand { display: none !important; }
+.sites-editor.is-narrow .editor-title .workspace-status.is-saved { display: none; }
+.editor-shell.is-narrow .editor-titlebar { gap: 5px; padding-inline: 6px; }
+.sites-editor.is-narrow .editor-title .workspace-status small, .sites-editor.is-narrow .editor-title .project-view-status { display: none; }
+.sites-editor.is-narrow .editor-actions > button, .sites-editor.is-narrow .editor-popover > button, .sites-editor.is-narrow .editor-actions .action-menu > button, .sites-editor.is-narrow .editor-view-switch button { padding-inline: 7px; }
+.sites-editor.is-narrow .editor-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(200px, 44%) auto minmax(0, 1fr) auto; grid-template-areas: "stage" "tabs" "content" "dock"; }
+.sites-editor.is-narrow .editor-workspace > .inspector-panel, .sites-editor.is-narrow .editor-workspace > .timeline-panel { grid-area: content; border-left: 0; }
+.sites-editor.is-narrow .editor-workspace.is-tab-inspector > .timeline-panel, .sites-editor.is-narrow .editor-workspace.is-tab-layers > .inspector-panel { display: none; }
+.editor-shell.is-narrow .editor-tabs { display: flex; gap: 6px; padding: 6px 9px; border-top: 1px solid #262c35; background: #101318; }
+.sites-editor.is-narrow .editor-tabs button { flex: 1; min-height: 28px; border: 1px solid #262c35; border-radius: 6px; background: transparent; color: #8f97a3; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
+.sites-editor.is-narrow .editor-tabs button[aria-selected="true"] { border-color: #5ee3d3; background: rgba(94,227,211,.12); color: #eceef1; }
+.editor-shell.is-narrow .editor-ask-dock { max-height: 160px; }
+
+.sites-editor.is-compact .editor-workspace .transport { grid-template-columns: 44px 54px minmax(0, 1fr) 84px 52px; gap: 4px; padding: 6px; }
+.sites-editor.is-compact .editor-workspace .transport-frame-control, .sites-editor.is-compact .editor-workspace .transport-connection { display: none; }
+.sites-editor.is-compact .editor-workspace .transport-scrubber { grid-column: 1 / -1; grid-row: 1; }
+
+/* The 284 px selection panel: curve-editor headings shorten their title before their readouts. */
+.sites-editor .editor-workspace > .inspector-panel .animation-speed-heading { gap: 4px; }
+.sites-editor .editor-workspace > .inspector-panel .animation-speed-heading h3 { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sites-editor .editor-workspace > .inspector-panel .animation-speed-readouts { flex-shrink: 0; gap: 4px; }
+.editor-loading { height: 100dvh; background: #0b0d10; }
+
+/* The timeline gets its own compositing layer. Fitted to its panel, all of its bars are in view, and without the layer
+   every playback frame repainted them (editor:browser-check measured 13 transport updates a second at 500 objects). */
+.sites-editor .editor-workspace .timeline-content { will-change: transform; }

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
@@ -38,7 +40,7 @@ try{
   const upload=(name:string,bytes:Buffer,type:string)=>page.evaluate(`(()=>{const input=document.querySelector('[aria-label="Upload Project media"]'),transfer=new DataTransfer();transfer.items.add(new File([Uint8Array.from(atob('${bytes.toString('base64')}'),c=>c.charCodeAt(0))],${JSON.stringify(name)},{type:${JSON.stringify(type)}}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   const select=(name:string)=>page.evaluate(`[...document.querySelectorAll('.sites-media-list button')].find(button=>button.querySelector('b').textContent===${JSON.stringify(name)}).click()`);
   const key=async(selector:string,key:string,shift=false)=>{await page.evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,modifiers:shift?8:0});await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,modifiers:0});};
-  await page.goto({url:origin+'/?project='+id,timeout:30000});await wait("!!document.querySelector('.sites-editor')");await page.evaluate("document.querySelector('[aria-label=\"Media controls\"]').click()");
+  await page.goto({url:origin+'/?project='+id,timeout:30000});await wait("!!document.querySelector('.sites-editor')");await wait(menuItem('Media library…'));
   await upload('With sound.mp4',video,'video/mp4');await wait("!!document.querySelector('.audio-import-options')");
   assert.equal(await page.evaluate("document.querySelector('select[aria-label=\"Video import mode\"]').value"),'video-only');
   await page.evaluate("const select=document.querySelector('select[aria-label=\"Video import mode\"]');select.value='with-audio';select.dispatchEvent(new Event('change',{bubbles:true}))");await click('Import video');await wait("[...document.querySelectorAll('.audio-import-options button')].some(button=>button.textContent==='Save import preference'&&!button.disabled)");assert.equal((await api(assetPath)).length,1);await click('Save import preference');await wait("document.querySelectorAll('.sites-media-list li').length===1");assert.equal((await api(assetPath)).length,1,'Retry never uploads the preserved original again.');
@@ -64,7 +66,7 @@ try{
   await click('Undo');await persist(doc=>doc.elements[3].outFrame===110&&doc.elements[0].inFrame===150&&doc.elements[3].audioAppearance.src===detached.audioAppearance.src);
   await page.evaluate("document.querySelector('.replacement-options input').click()");await click('Replace selected asset');doc=await persist(doc=>doc.elements[3].audioAppearance.src!==detached.audioAppearance.src);assert.equal(doc.elements[3].outFrame,110);assert.equal(doc.elements[0].inFrame,150);
   await page.goto({url:origin+'/?project='+id,timeout:30000});await wait("!!document.querySelector('.sites-editor')");assert.deepEqual((await workspace()).document,doc);
-  await page.evaluate("document.querySelector('[aria-label=\"Media controls\"]').click()");
+  await wait(`${dialogOpen('Media library')}||${menuItem('Media library…')}`);
   for(const mode of ['video-only','audio-only']){
     const before=(await workspace()).document.elements.length,count=(await api(assetPath)).length;
     await upload(mode+'.mp4',video,'video/mp4');await wait("!!document.querySelector('.audio-import-options')");
@@ -73,9 +75,9 @@ try{
     const inserted=doc.elements.at(-1);assert.equal(inserted.kind,mode==='video-only'?'video':'audio');
     if(mode==='video-only')assert.equal(inserted.videoAppearance.audio,undefined);else assert.ok((await api(inserted.audioAppearance.src+'/info')).durationSeconds>3.95);
   }
-  await page.evaluate("window.downloads=[];HTMLAnchorElement.prototype.click=function(){if(this.download)window.downloads.push(this.href)};URL.revokeObjectURL=()=>{};");await click('File');await click('Export JSON');await wait('window.downloads.length===1');
+  await page.evaluate("window.downloads=[];HTMLAnchorElement.prototype.click=function(){if(this.download)window.downloads.push(this.href)};URL.revokeObjectURL=()=>{};");await wait(menuItem('Export JSON'));await wait('window.downloads.length===1');
   const portable=await page.evaluate('fetch(window.downloads[0]).then(response=>response.json())');assert.equal(portable.document.audioEnabled,true);assert.equal(portable.assets.find((asset:any)=>asset.type==='video/mp4').metadata.importMode,'with-audio');
-  await click('File');await click('Import JSON…');await page.evaluate(`(()=>{const input=document.querySelector('input[accept=".json,application/json"]'),transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(JSON.stringify(portable))}],'audio.eddy.json',{type:'application/json'}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await wait(menuItem('Import JSON…'));await page.evaluate(`(()=>{const input=document.querySelector('input[accept=".json,application/json"]'),transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(JSON.stringify(portable))}],'audio.eddy.json',{type:'application/json'}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await wait(`!!document.querySelector('.sites-editor')&&new URL(location.href).searchParams.get('project')!=='${id}'`);
   const importedId=await page.evaluate("new URL(location.href).searchParams.get('project')"),imported=await api(`/api/projects/${importedId}/workspace`),importedAssets=await api(`/api/projects/${importedId}/assets`);
   assert.deepEqual(imported.document.elements.map((element:any)=>[element.kind,element.inFrame,element.outFrame]),doc.elements.map((element:any)=>[element.kind,element.inFrame,element.outFrame]));assert.equal(imported.document.audioEnabled,true);

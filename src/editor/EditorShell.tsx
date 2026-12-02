@@ -1,37 +1,42 @@
-import type * as React from 'react';
-import type { ReactNode } from 'react';
-import type { EditorServerProps, SaveState } from './editorTypes';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export type EditorShellProps = {
-  server: EditorServerProps;
-  projectOpen: boolean;
-  setProjectOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  sidebarIcon: (right?: boolean) => React.JSX.Element;
-  projectPane: "project" | "media" | "script" | "agent" | "history";
-  openProjectPane: (pane: "project" | "media" | "script" | "agent" | "history") => void;
-  paneIcons: { script: string; project: string; media: string; agent: string; history: string; };
-  saveState: SaveState;
   readOnly: boolean;
   workspaceClassName: string;
+  onExit: () => void;
+  // Title bar: the project name and save state after the brand, then the editor's actions on the right.
+  title: ReactNode;
+  actions: ReactNode;
   before?: ReactNode;
   after?: ReactNode;
   children: ReactNode;
 };
 
-export const EditorShell = ({ server, projectOpen, setProjectOpen, sidebarIcon, projectPane, openProjectPane, paneIcons, saveState, readOnly, workspaceClassName, before, after, children }: EditorShellProps) => (
-  <main className={`studio-shell sites-editor ${readOnly ? 'is-read-only' : ''}`}>
+// Widths at which the editor changes layout (editorShell.css): the full-window grid from 860 px, the sidebar layout
+// below it, and a compact transport at 560 px or less.
+const layoutFor = (width: number) => width >= 860 ? 'is-wide' : width > 560 ? 'is-narrow' : 'is-narrow is-compact';
+
+// The editor's frame: a title bar over a workspace that lays itself out by the editor's own width. The width is
+// measured here rather than with a CSS container query, whose containment made every playback frame re-lay out the
+// whole editor.
+export const EditorShell = ({ readOnly, workspaceClassName, onExit, title, actions, before, after, children }: EditorShellProps) => {
+  const shell = useRef<HTMLElement>(null);
+  const [layout, setLayout] = useState(() => layoutFor(typeof window === 'undefined' ? 1440 : window.innerWidth));
+  useLayoutEffect(() => {
+    const element = shell.current; if (!element) return;
+    const measure = () => setLayout(layoutFor(element.getBoundingClientRect().width));
+    measure(); const observer = new ResizeObserver(measure); observer.observe(element); return () => observer.disconnect();
+  }, []);
+  return <main ref={shell} className={`studio-shell sites-editor editor-shell ${layout} ${readOnly ? 'is-read-only' : ''}`}>
     {before}
+    <header className="editor-titlebar">
+      <button type="button" className="editor-brand" aria-label="Back to Projects" title="Back to Projects" onClick={onExit}>Eddy<span>.</span></button>
+      <div className="editor-title">{title}</div>
+      <div className="editor-actions">{actions}</div>
+    </header>
     <div className={workspaceClassName}>
-      <nav className="project-rail" aria-label="Project controls">
-        <button aria-label="Back to Projects" title="Back to Projects" onClick={server.onExit}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 7l5 5-5 5M8 12h11" /></svg></button>
-        <button aria-label={projectOpen ? 'Collapse project sidebar' : 'Expand project sidebar'} title={projectOpen ? 'Collapse project sidebar' : 'Expand project sidebar'} aria-expanded={projectOpen} onClick={() => setProjectOpen(value => !value)}>{sidebarIcon()}</button>
-        {(['project','media','script','agent'] as const).map(pane => <button key={pane} className={projectOpen && projectPane === pane ? 'is-active' : ''} aria-label={`${pane[0].toUpperCase()+pane.slice(1)} controls`} title={pane[0].toUpperCase()+pane.slice(1)} aria-pressed={projectOpen && projectPane === pane} aria-expanded={projectOpen && projectPane === pane} onClick={() => openProjectPane(pane)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paneIcons[pane]} /></svg>{pane === 'agent' && server.agentActive && <i className="agent-flag" aria-label="Agent changes" />}</button>)}
-        <span className="rail-space" />
-        <button aria-label="History controls" title="History" aria-pressed={projectOpen && projectPane === 'history'} aria-expanded={projectOpen && projectPane === 'history'} className={projectOpen && projectPane === 'history' ? 'is-active' : ''} disabled={!(projectOpen && projectPane === 'history') && (saveState.kind !== 'saved' || server.projectBusy)} onClick={() => openProjectPane('history')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paneIcons.history} /></svg></button>
-        <b className="rail-brand">Eddy<span>.</span></b>
-      </nav>
       {children}
     </div>
     {after}
-  </main>
-);
+  </main>;
+};
