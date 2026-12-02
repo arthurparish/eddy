@@ -1,5 +1,7 @@
 import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
-import { comparisonAssignments, shuffleComparison, validateComparison, type ComparisonDefinition, type ComparisonInputs } from '../src/shared/comparison';
+import { comparisonAssignments, forkRequest, maxTakes, shuffleComparison, takeLabels, validateComparison, type ComparisonDefinition, type ComparisonInputs } from '../src/shared/comparison';
+import { sourceForDocument } from '../src/shared/compositionSession';
+import { projectAssetUrl } from '../src/shared/documentAssets';
 import { contract, documentTypes } from 'eddy:agent-resources';
 import { ProjectStore, StoreError } from './projectStore';
 import { CompositionSessionStore, hash } from './sessionStore';
@@ -7,7 +9,7 @@ import { storageDb } from './storageDb';
 import { callMcpTool, mcpTools } from './mcp';
 import { BrowserOperations } from './browserOperations';
 
-type Batch = { id: string; owner_id: string; creator_email: string; request_id: string; name: string; state: string; definition: string; input_hash: string | null; assets_project_id: string; application: string; runner_hash: string | null; runner_until: number; created_at: string; preparation: string | null; preparing_until: number };
+type Batch = { id: string; owner_id: string; creator_email: string; request_id: string; name: string; state: string; definition: string; input_hash: string | null; assets_project_id: string; application: string; runner_hash: string | null; runner_until: number; created_at: string; preparation: string | null; preparing_until: number; set_id: string | null; kind: string; parent_run_id: string | null; direction: string | null; spread: number | null };
 type Run = { id: string; batch_id: string; slot: number; group_index: number; repeat: number; session_id: string; project_id: string; inputs: string; input_hash: string; asset_manifest: string; run_hash: string | null; execution: string | null; error: string | null; favourite: number };
 const application = typeof __EDDY_BENCHMARK_BUILD__ === 'undefined' ? null : __EDDY_BENCHMARK_BUILD__;
 const randomToken = () => [...crypto.getRandomValues(new Uint8Array(32))].map(n => n.toString(16).padStart(2, '0')).join('');
@@ -43,7 +45,7 @@ export class ComparisonStore {
       await this.db.batch([
         this.db.prepare("INSERT INTO projects (id, owner_id, title, revision, mutation_id, updated_at, is_benchmark) VALUES (?, ?, 'Comparison reference assets', 0, ?, ?, 1)").bind(stage, this.owner, crypto.randomUUID(), now()),
         this.db.prepare("INSERT INTO comparison_batches (id, owner_id, creator_email, request_id, name, state, definition, assets_project_id, application, created_at) VALUES (?, ?, ?, ?, ?, 'draft', '{}', ?, ?, ?)")
-          .bind(id, this.owner, email, requestId, name.trim(), stage, JSON.stringify({ build: application, contractHash: await hash(contract), sdkHash: await hash(documentTypes), slots: shuffleComparison(Array.from({ length: 9 }, (_, i) => i)) }), now()),
+          .bind(id, this.owner, email, requestId, name.trim(), stage, JSON.stringify({ build: application, contractHash: await hash(contract), sdkHash: await hash(documentTypes), slots: shuffleComparison(Array.from({ length: maxTakes }, (_, i) => i)) }), now()),
       ]);
     } catch (error) {
       const saved = await this.db.prepare('SELECT id FROM comparison_batches WHERE owner_id = ? AND request_id = ?').bind(this.owner, requestId).first<{ id: string }>();
@@ -68,21 +70,40 @@ export class ComparisonStore {
     if (batch.state === 'cancelled') throw new StoreError(409, 'This batch was cancelled.');
     if (batch.state === 'ready') return this.detail(id);
     this.authorize();
+    // Where this round sits in its take set. A fork joins its parent take's set; a scratch round may join a named set.
+    // A definition without a round comes from the Comparisons page: a blind benchmark, as before rounds existed.
+    const round = definition.round ?? { kind: 'benchmark' as const };
+    const parent = round.kind === 'fork' ? await this.run(round.parentRunId!) : null;
+    const parentBatch = parent ? await this.batch(parent.batch_id) : null;
+    if (round.setId && !await this.db.prepare('SELECT 1 FROM comparison_batches WHERE owner_id = ? AND set_id = ?').bind(this.owner, round.setId).first()) throw new StoreError(404, 'Take set not found.');
+    const setId = parentBatch?.set_id ?? parentBatch?.id ?? round.setId ?? id;
     const preparation = crypto.randomUUID();
-    const locked = await this.db.prepare("UPDATE comparison_batches SET state = 'preparing', definition = ?, input_hash = ?, name = ?, preparation = ?, preparing_until = ? WHERE id = ? AND owner_id = ? AND (state = 'draft' OR (state = 'preparing' AND input_hash = ? AND preparing_until < ?))")
-      .bind(encoded, inputHash, definition.name, preparation, Date.now() + 300_000, id, this.owner, inputHash, Date.now()).run();
+    const locked = await this.db.prepare("UPDATE comparison_batches SET state = 'preparing', definition = ?, input_hash = ?, name = ?, preparation = ?, preparing_until = ?, set_id = ?, kind = ?, parent_run_id = ?, direction = ?, spread = ? WHERE id = ? AND owner_id = ? AND (state = 'draft' OR (state = 'preparing' AND input_hash = ? AND preparing_until < ?))")
+      .bind(encoded, inputHash, definition.name, preparation, Date.now() + 300_000, setId, round.kind, parent?.id ?? null, round.kind === 'fork' ? round.direction ?? '' : null, round.kind === 'fork' ? round.spread ?? 0.5 : null, id, this.owner, inputHash, Date.now()).run();
     if (!locked.meta.changes) throw new StoreError(409, 'Preparation is already running. Refresh this batch to see its progress.');
     const renew = async () => {
       this.authorize(); const result = await this.db.prepare("UPDATE comparison_batches SET preparing_until = ? WHERE id = ? AND preparation = ? AND state = 'preparing' AND preparing_until > ?").bind(Date.now() + 300_000, id, preparation, Date.now()).run();
       if (!result.meta.changes) throw new StoreError(409, 'Preparation was cancelled or superseded.');
     };
     try {
-    const assignments = comparisonAssignments(definition), slots: number[] = JSON.parse(batch.application).slots;
+    const assignments = comparisonAssignments(definition), shuffled: number[] = JSON.parse(batch.application).slots;
+    // Only benchmark rounds are blind: their slots are shuffled. Scratch and fork rounds keep slot order.
+    const order = round.kind === 'benchmark' ? shuffled.filter(slot => slot < assignments.length) : assignments.map((_, slot) => slot);
+    // Rounds that name no model use the owner's default.
+    const preferences = await this.preferences();
+    // A fork starts from its parent take's latest saved source; the parent's session and source hash enter each run's inputs.
+    const seed = parent ? await this.forkSeed(parent) : null;
+    const label = parent && parentBatch ? await this.label(parent.id, parentBatch.set_id ?? parentBatch.id) : '';
     for (let slot = 0; slot < assignments.length; slot++) {
       await renew();
       if (await this.db.prepare('SELECT id FROM comparison_runs WHERE batch_id = ? AND slot = ?').bind(id, slot).first()) continue;
-      const assignment = assignments[slots[slot]], session = await this.sessions.create({ title: 'Comparison output', request: assignment.inputs.brief,
-        projectBrief: assignment.inputs.context || null, benchmark: true, requestId: `comparison/${id}/${slot}` });
+      const base = assignments[order[slot]];
+      const assignment = { ...base, inputs: { ...base.inputs, model: base.inputs.model || preferences.model, thinking: base.inputs.thinking || preferences.effort } };
+      const request = seed ? forkRequest(assignment.inputs.brief, label, round.direction ?? '', round.spread ?? 0.5) : assignment.inputs.brief;
+      // Benchmark takes stay protected evidence; scratch and fork takes are ordinary projects with their own history.
+      const session = await this.sessions.create({ title: round.kind === 'benchmark' ? 'Comparison output' : `${definition.name} · take ${slot + 1}`, request,
+        projectBrief: assignment.inputs.context || null, benchmark: round.kind === 'benchmark', requestId: `comparison/${id}/${slot}` }, { seedSource: seed?.files });
+      if (seed) await this.copyForkAssets(seed, session.id, session.projectId);
       const assets: { original: string; url: string; sha256: string; filename: string }[] = [];
       for (const reference of assignment.inputs.references) {
         await renew();
@@ -97,17 +118,17 @@ export class ComparisonStore {
         const checksum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
         assets.push({ original: reference, url: copied.url, sha256: checksum, filename: String(original.filename) });
       }
-      const inputs = { ...assignment.inputs, references: assets.map(asset => asset.url) };
+      const inputs = { ...assignment.inputs, references: assets.map(asset => asset.url), ...(seed ? { parentSessionId: seed.sessionId, parentSourceHash: seed.sourceHash, direction: round.direction ?? '', spread: round.spread ?? 0.5 } : {}) };
       const data = await this.sessions.get(session.id);
       data.value.brandContext = assets.length ? { name: 'Supplied references', guidance: 'These are the supplied assets for this request.', assets: inputs.references } : null;
       await renew();
       await this.db.batch([
         this.db.prepare('UPDATE composition_sessions SET data = ? WHERE id = ? AND status = \'pending\'').bind(JSON.stringify(data.value), session.id),
         this.db.prepare('INSERT OR IGNORE INTO comparison_runs (id, batch_id, slot, group_index, repeat, session_id, project_id, inputs, input_hash, asset_manifest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(crypto.randomUUID(), id, slot, assignment.group, assignment.repeat, session.id, session.projectId, JSON.stringify(inputs), await hash(JSON.stringify({ ...assignment.inputs, references: assets.map(({ sha256, filename }) => ({ sha256, filename })) })), JSON.stringify(assets)),
+          .bind(crypto.randomUUID(), id, slot, assignment.group, assignment.repeat, session.id, session.projectId, JSON.stringify(inputs), await hash(JSON.stringify({ ...inputs, references: assets.map(({ sha256, filename }) => ({ sha256, filename })) })), JSON.stringify(assets)),
       ]);
     }
-    await renew(); await this.db.prepare("UPDATE comparison_batches SET state = 'ready', preparation = NULL, preparing_until = 0 WHERE id = ? AND owner_id = ? AND state = 'preparing' AND preparation = ? AND (SELECT count(*) FROM comparison_runs WHERE batch_id = ?) = 9").bind(id, this.owner, preparation, id).run();
+    await renew(); await this.db.prepare("UPDATE comparison_batches SET state = 'ready', preparation = NULL, preparing_until = 0 WHERE id = ? AND owner_id = ? AND state = 'preparing' AND preparation = ? AND (SELECT count(*) FROM comparison_runs WHERE batch_id = ?) = ?").bind(id, this.owner, preparation, id, assignments.length).run();
     return this.detail(id);
     } catch (error) {
       if ((await this.batch(id)).state === 'cancelled') await this.cancel(id);
@@ -116,10 +137,63 @@ export class ComparisonStore {
       await this.db.prepare('UPDATE comparison_batches SET preparation = NULL, preparing_until = 0 WHERE id = ? AND preparation = ?').bind(id, preparation).run();
     }
   }
+  /** The owner's default model and effort for rounds that name none. */
+  async preferences() {
+    const row = await this.db.prepare('SELECT default_model, default_effort FROM owner_preferences WHERE owner_id = ?').bind(this.owner).first<{ default_model: string | null; default_effort: string | null }>();
+    return { model: row?.default_model ?? '', effort: row?.default_effort ?? '' };
+  }
+  async setPreferences(input: unknown) {
+    const value = input as { model?: unknown; effort?: unknown };
+    if (!value || typeof value !== 'object' || typeof value.model !== 'string' || value.model.length > 200 || typeof value.effort !== 'string' || value.effort.length > 40) throw new StoreError(400, 'Provide a model (at most 200 characters) and effort (at most 40).');
+    this.authorize();
+    await this.db.prepare('INSERT INTO owner_preferences (owner_id, default_model, default_effort) VALUES (?, ?, ?) ON CONFLICT(owner_id) DO UPDATE SET default_model = excluded.default_model, default_effort = excluded.default_effort')
+      .bind(this.owner, value.model.trim() || null, value.effort.trim() || null).run();
+    return this.preferences();
+  }
+  /** The parent take's latest saved source (files and hash) and the assets of its own project that the source uses. */
+  private async forkSeed(parent: Run) {
+    const saved = await this.projects.load(parent.project_id);
+    if (!saved.workspaceRevision) throw new StoreError(409, 'This take has no saved result to fork yet.');
+    const files = saved.sourceFiles ?? sourceForDocument(saved.document), text = JSON.stringify(files);
+    const prefix = projectAssetUrl(parent.project_id, '');
+    const used = new Set([...text.matchAll(/\/api\/projects\/([a-zA-Z0-9-]+)\/assets\/([a-zA-Z0-9-]+)/g)].filter(match => match[1] === parent.project_id).map(match => match[2]));
+    return { files, sourceHash: await hash(text), sessionId: parent.session_id, projectId: parent.project_id, prefix, assets: [...used] };
+  }
+  /** Copies the parent's used assets into the fork's project (reusing a copy made by an earlier attempt) and points the
+   *  pending session's starting source at the copies. */
+  private async copyForkAssets(seed: NonNullable<Awaited<ReturnType<ComparisonStore['forkSeed']>>>, sessionId: string, projectId: string) {
+    if (!seed.assets.length) return;
+    const existing = await this.projects.listAssets(projectId), sources = await this.projects.listAssets(seed.projectId);
+    let text = JSON.stringify(seed.files);
+    for (const assetId of seed.assets) {
+      const original = sources.find(asset => asset.id === assetId); if (!original) continue;
+      const filename = `fork-${assetId}-${original.filename}`.slice(0, 200);
+      let url = existing.find(asset => asset.filename === filename)?.url;
+      if (!url) { const source = await this.projects.getAsset(seed.projectId, assetId); url = (await this.projects.putAsset(projectId, filename, source.contentType, await source.object.arrayBuffer())).url; }
+      text = text.replaceAll(projectAssetUrl(seed.projectId, assetId), url);
+    }
+    this.authorize();
+    await this.db.prepare("UPDATE source_snapshots SET files = ?, hash = ? WHERE session_id = ? AND revision = 0 AND EXISTS (SELECT 1 FROM composition_sessions WHERE id = ? AND status = 'pending')").bind(text, await hash(text), sessionId, sessionId).run();
+  }
+  private async setRuns(setId: string) {
+    return (await this.db.prepare("SELECT r.id, r.slot, r.batch_id, b.kind, b.parent_run_id, b.created_at FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE b.owner_id = ? AND coalesce(b.set_id, b.id) = ?").bind(this.owner, setId).all<{ id: string; slot: number; batch_id: string; kind: string; parent_run_id: string | null; created_at: string }>()).results
+      .map(row => ({ id: row.id, slot: row.slot, batch: { id: row.batch_id, kind: row.kind, parent_run_id: row.parent_run_id, created_at: row.created_at } }));
+  }
+  private async label(runId: string, setId: string) { return takeLabels(await this.setRuns(setId)).get(runId) ?? '?'; }
+  /** Every round of the take set a project belongs to, oldest first, with labels derived from lineage. */
+  async takeSet(projectId: string) {
+    const member = await this.db.prepare('SELECT coalesce(b.set_id, b.id) set_id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE r.project_id = ? AND b.owner_id = ?').bind(projectId, this.owner).first<{ set_id: string }>();
+    if (!member) return null;
+    const ids = (await this.db.prepare('SELECT id FROM comparison_batches WHERE owner_id = ? AND coalesce(set_id, id) = ? ORDER BY created_at, id').bind(this.owner, member.set_id).all<{ id: string }>()).results;
+    const labels = takeLabels(await this.setRuns(member.set_id)), rounds = [];
+    for (const { id } of ids) { const round = await this.detail(id); rounds.push({ ...round, runs: round.runs.map((run: any) => ({ ...run, label: labels.get(run.id) ?? String(run.slot + 1) })) }); }
+    return { id: member.set_id, rounds };
+  }
   async detail(id: string) {
     const batch = await this.batch(id);
     const runs = (await this.db.prepare("SELECT r.id, r.slot, r.group_index, r.repeat, r.session_id, r.project_id, r.input_hash, r.execution, r.error, r.favourite, s.status, json_extract(s.data, '$.buildId') build_id FROM comparison_runs r JOIN composition_sessions s ON s.id = r.session_id WHERE r.batch_id = ? ORDER BY r.slot").bind(id).all()).results;
     return { id, name: batch.name, state: batch.state, definition: JSON.parse(batch.definition), inputHash: batch.input_hash, application: JSON.parse(batch.application), createdAt: batch.created_at,
+      setId: batch.set_id ?? batch.id, kind: batch.kind ?? 'scratch', parentRunId: batch.parent_run_id, direction: batch.direction, spread: batch.spread,
       assetsProjectId: batch.assets_project_id, assets: batch.state === 'draft' ? await this.projects.listAssets(batch.assets_project_id) : [], runs };
   }
   async run(id: string) {
@@ -138,7 +212,7 @@ export class ComparisonStore {
     await this.batch(id); this.authorize();
     await this.db.prepare("UPDATE comparison_batches SET state = 'cancelled', runner_hash = NULL, runner_until = 0 WHERE id = ? AND owner_id = ?").bind(id, this.owner).run();
     // Include a session whose creation raced cancellation before its comparison row was saved.
-    const runs = (await this.db.prepare(`SELECT id session_id FROM composition_sessions WHERE owner_id = ? AND request_key IN (${Array(9).fill('?').join(',')})`).bind(this.owner, ...Array.from({ length: 9 }, (_, slot) => `comparison/${id}/${slot}`)).all<{ session_id: string }>()).results;
+    const runs = (await this.db.prepare(`SELECT id session_id FROM composition_sessions WHERE owner_id = ? AND request_key IN (${Array(maxTakes).fill('?').join(',')})`).bind(this.owner, ...Array.from({ length: maxTakes }, (_, slot) => `comparison/${id}/${slot}`)).all<{ session_id: string }>()).results;
     for (const run of runs) { const session = await this.sessions.get(run.session_id); if (['pending', 'active'].includes(session.status)) await this.sessions.cancel(session.id, session.version); }
     return this.detail(id);
   }

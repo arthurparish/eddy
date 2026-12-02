@@ -17,7 +17,7 @@ const runner = (route: string, token: string, data?: unknown) => runtime.dispatc
 const ok = async (response: any) => { const value = await response.json(); assert.ok(response.ok, `${response.status}: ${JSON.stringify(value)}`); return value; };
 const tool = (id: string, token: string, name: string, args = {}) => runner(`/api/comparison-run/${id}/tool`, token, { name, arguments: args });
 try {
-  assert.deepEqual(comparisonSplit('4 / 5'), [4, 5]); assert.deepEqual(comparisonSplit('9'), [9]); assert.equal(comparisonSplit('3 / 3 / 4'), null);
+  assert.deepEqual(comparisonSplit('4 / 5'), [4, 5]); assert.deepEqual(comparisonSplit('9'), [9]); assert.deepEqual(comparisonSplit('3 / 3 / 4'), [3, 3, 4]); assert.deepEqual(comparisonSplit('16'), [16]); assert.deepEqual(comparisonSplit('1'), [1]); assert.equal(comparisonSplit('9 / 8'), null); assert.equal(comparisonSplit('0'), null);
   const shared = { ...emptyComparisonInputs(), brief: 'Shared brief', context: 'Shared context', references: ['/api/projects/shared/assets/reference'], model: 'gpt-6.1-sol', thinking: 'high' };
   const group = { ...emptyComparisonGroup(), briefMode: 'append' as const, brief: 'Additional instruction', contextMode: 'none' as const, model: 'gpt-6-sol' };
   assert.deepEqual(resolveComparisonInputs(shared, group), { brief: 'Shared brief\n\nAdditional instruction', context: '', references: shared.references, model: 'gpt-6-sol', thinking: 'high' });

@@ -33,11 +33,15 @@ export class ProjectStore {
 
   async list(before: string | null = null, archived = false) {
     const point = cursor(before);
-    const rows = (await this.db.prepare(`SELECT id, title, revision, updated_at, active_session_id FROM projects
-      WHERE owner_id = ? AND is_benchmark = 0 AND deleted_at IS NULL AND execution_revoked_at IS NULL AND archived_at IS ${archived ? 'NOT ' : ''}NULL AND (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) = 1
-      ${point ? 'AND (updated_at < ? OR (updated_at = ? AND id < ?))' : ''}
-      ORDER BY updated_at DESC, id DESC LIMIT ?`)
-      .bind(this.ownerId, ...(point ? [point[0], point[0], point[1]] : []), pageSize + 1).all<Project>()).results;
+    // A take set shows as one card: its cover (the starred take's project, else its first take's); other takes are hidden.
+    const rows = (await this.db.prepare(`WITH member AS (SELECT r.project_id, coalesce(b.set_id, b.id) set_id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE b.owner_id = ?)
+      SELECT p.id, p.title, p.revision, p.updated_at, p.active_session_id, m.set_id take_set, (SELECT count(*) FROM member x WHERE x.set_id = m.set_id) takes FROM projects p LEFT JOIN member m ON m.project_id = p.id
+      WHERE p.owner_id = ? AND p.is_benchmark = 0 AND p.deleted_at IS NULL AND p.execution_revoked_at IS NULL AND p.archived_at IS ${archived ? 'NOT ' : ''}NULL AND (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) = 1
+      AND (m.set_id IS NULL OR p.id = (SELECT r2.project_id FROM comparison_runs r2 JOIN comparison_batches b2 ON b2.id = r2.batch_id JOIN projects p2 ON p2.id = r2.project_id
+        WHERE b2.owner_id = p.owner_id AND coalesce(b2.set_id, b2.id) = m.set_id AND p2.is_benchmark = 0 AND p2.deleted_at IS NULL ORDER BY r2.favourite DESC, b2.created_at, b2.id, r2.slot LIMIT 1))
+      ${point ? 'AND (p.updated_at < ? OR (p.updated_at = ? AND p.id < ?))' : ''}
+      ORDER BY p.updated_at DESC, p.id DESC LIMIT ?`)
+      .bind(this.ownerId, this.ownerId, ...(point ? [point[0], point[0], point[1]] : []), pageSize + 1).all<Project & { take_set: string | null; takes: number }>()).results;
     return page(rows, row => [row.updated_at, row.id]);
   }
   async project(id: string) {
@@ -53,7 +57,10 @@ export class ProjectStore {
   async archive(id: string, archived: boolean) {
     await this.project(id);
     this.authorize();
-    const changed = await this.db.prepare('UPDATE projects SET archived_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL AND execution_revoked_at IS NULL AND is_benchmark = 0').bind(archived ? new Date().toISOString() : null, id, this.ownerId).run();
+    // Archiving a take acts on its whole set, so the set's card moves as one.
+    const changed = await this.db.prepare(`UPDATE projects SET archived_at = ? WHERE owner_id = ? AND deleted_at IS NULL AND execution_revoked_at IS NULL AND is_benchmark = 0 AND (id = ? OR id IN (
+      SELECT r.project_id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE b.owner_id = ? AND coalesce(b.set_id, b.id) IN (
+        SELECT coalesce(b1.set_id, b1.id) FROM comparison_runs r1 JOIN comparison_batches b1 ON b1.id = r1.batch_id WHERE r1.project_id = ?)))`).bind(archived ? new Date().toISOString() : null, this.ownerId, id, this.ownerId, id).run();
     if (!changed.meta.changes) throw new StoreError(409, 'Project placement changed or benchmark evidence is protected.');
     return { archived };
   }
@@ -159,6 +166,21 @@ export class ProjectStore {
   async listAssets(id: string) {
     await this.project(id);
     return (await this.db.prepare('SELECT id, filename, content_type, size, created_at, metadata_json FROM assets WHERE project_id = ? ORDER BY created_at DESC').bind(id).all<{ id: string; filename: string; content_type: string; size: number; created_at: string; metadata_json: string | null }>()).results.map(asset => ({ ...asset, metadata: asset.metadata_json ? JSON.parse(String(asset.metadata_json)) : null, metadata_json: undefined, url: projectAssetUrl(id, String(asset.id)) }));
+  }
+  /** The owner's assets across every listed project, newest first (read only), for the media library's All projects scope. */
+  async ownerAssets(before: string | null = null) {
+    return (await this.db.prepare(`SELECT a.id, a.project_id, p.title project_title, a.filename, a.content_type, a.size, a.created_at FROM assets a JOIN projects p ON p.id = a.project_id
+      WHERE p.owner_id = ? AND p.deleted_at IS NULL AND p.execution_revoked_at IS NULL AND (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) = 1 ${before ? 'AND a.created_at < ?' : ''}
+      ORDER BY a.created_at DESC, a.id DESC LIMIT 200`).bind(this.ownerId, ...(before ? [before] : [])).all<{ id: string; project_id: string; project_title: string; filename: string; content_type: string; size: number; created_at: string }>()).results
+      .map(asset => ({ ...asset, url: projectAssetUrl(asset.project_id, asset.id) }));
+  }
+  /** Copies one of the owner's assets into a project (the source project is unchanged) and returns the new asset. */
+  async copyAsset(id: string, sourceProjectId: unknown, assetId: unknown) {
+    if (typeof sourceProjectId !== 'string' || typeof assetId !== 'string') throw new StoreError(400, 'Name the asset to copy.');
+    const original = (await this.listAssets(sourceProjectId)).find(asset => asset.id === assetId); if (!original) throw new StoreError(404, 'Asset not found.');
+    if (sourceProjectId === id) return { ...original, url: projectAssetUrl(id, original.id) };
+    const source = await this.getAsset(sourceProjectId, assetId);
+    return this.putAsset(id, String(original.filename), source.contentType, await source.object.arrayBuffer());
   }
   async putAsset(id: string, filename: string, contentType: string, bytes: ArrayBuffer, generation?: SpeechProvenance) {
     contentType=normalizeAudioMime(contentType);

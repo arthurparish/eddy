@@ -110,6 +110,15 @@ export default {
         if (request.method === 'POST' && action === 'cancel') return json(await comparisons.cancel(id));
         if (request.method === 'POST' && action === 'assets') return json(await comparisons.upload(id, request.headers.get('x-filename') ?? 'reference', request.headers.get('content-type') ?? '', await body(request, 16_000_000)), 201);
       }
+      const takeSet = /^\/api\/takes\/([a-zA-Z0-9-]+)$/.exec(url.pathname);
+      if (takeSet && request.method === 'GET') return json(await comparisons.takeSet(takeSet[1]));
+      if (url.pathname === '/api/preferences') {
+        if (request.method === 'GET') return json(await comparisons.preferences());
+        if (request.method === 'POST') return json(await comparisons.setPreferences(await input(request, 4096)));
+      }
+      if (url.pathname === '/api/assets' && request.method === 'GET') return json(await store.ownerAssets(url.searchParams.get('before')));
+      const assetCopy = /^\/api\/projects\/([a-zA-Z0-9-]+)\/assets\/copy$/.exec(url.pathname);
+      if (assetCopy && request.method === 'POST') { const data = await input(request, 4096); return json(await store.copyAsset(assetCopy[1], data.projectId, data.assetId), 201); }
       const comparisonOutput = /^\/api\/comparisons\/runs\/([a-zA-Z0-9-]+)\/(output|favourite)$/.exec(url.pathname);
       if (comparisonOutput?.[2] === 'output' && request.method === 'GET') return json(await comparisons.output(comparisonOutput[1]));
       if (comparisonOutput?.[2] === 'favourite' && request.method === 'POST') return json(await comparisons.favourite(comparisonOutput[1], (await input(request)).favourite));

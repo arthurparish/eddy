@@ -88,7 +88,7 @@ export async function headlessComparison({ definition, assets = {}, baseDirector
     browser = await openEddyBrowser();
     const page = await browser.newPage({ context: () => null, logLevel: 'error', indent: false, pageIndex: 0, onBrowserLog: null, onLog: () => {} });
     await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
-    await page.goto({ url: `${site.origin}/?comparisons=${batch.id}`, timeout: 30_000 });
+    await page.goto({ url: `${site.origin}/?comparisons=${batch.id}&view=batch`, timeout: 30_000 });
     await wait(page, `document.body.innerText.includes(${JSON.stringify(batch.name)}) && document.visibilityState === 'visible'`, signal);
     const browserIdentity = await page._client().send('Browser.getVersion');
     await json(path.join(output, 'environment.json'), { browser: browserIdentity.value, os: { platform: os.platform(), release: os.release(), arch: os.arch(), cpu: os.cpus()[0]?.model, logicalCpus: os.cpus().length, memoryBytes: os.totalmem() },
@@ -106,7 +106,7 @@ export async function headlessComparison({ definition, assets = {}, baseDirector
     }
     const completed = batch.runs.filter(run => run.status === 'completed').length;
     if (completed) {
-      await page.goto({ url: `${site.origin}/?comparisons=${batch.id}`, timeout: 30_000 });
+      await page.goto({ url: `${site.origin}/?comparisons=${batch.id}&view=batch`, timeout: 30_000 });
       await wait(page, `Array.from(document.querySelectorAll('button')).filter(e => e.textContent === 'Enlarge').length === ${completed}`, signal);
       for (const position of [0.25, 0.5, 0.75]) {
         await page.evaluate(`(() => { const input = document.querySelector('[aria-label="Shared playback position"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${position * 1000}); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
@@ -150,7 +150,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     else if (values.review) {
       const directory = path.resolve(values.review), batch = await readJson(path.join(directory, 'batch.json'));
       const site = await openComparisonSite(directory);
-      console.log(`Review retained batch: ${site.origin}/?comparisons=${batch.id}`);
+      console.log(`Review retained batch: ${site.origin}/?comparisons=${batch.id}&view=batch`);
       if (!controller.signal.aborted) await new Promise(resolve => controller.signal.addEventListener('abort', resolve, { once: true }));
       await site.close();
     } else {
