@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "tsBuildInfoFile": "./.cache/tsconfig.artifact.tsbuildinfo", "target": "ES2022" },
+  "include": ["artifact"]
+}

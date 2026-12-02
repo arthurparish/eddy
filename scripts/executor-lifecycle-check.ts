@@ -239,6 +239,10 @@ try {
   await BrowserOperations.cleanup(db, bucket, time + 86_400_001);
   assert.equal((await db.prepare('SELECT status FROM browser_operations WHERE id = ?').bind(expiry.id).first()).status, 'interrupted');
   assert.equal(await bucket.head(`browser-operations/${expiry.id}/unaccepted/0`), null);
+  // The idle request expired without any executor claiming it: report that, not executor losses (seen 1 Dec 2026).
+  assert.equal((await db.prepare('SELECT status, attempts FROM browser_operations WHERE id = ?').bind(idle.id).first()).status, 'interrupted');
+  await assert.rejects(ops.wait(idle.id, idle.s.id), /expired before any browser executor picked it up/);
+  await assert.rejects(ops.wait(expiry.id, expiry.s.id), /repeated executor losses|expired before/);
   assert.deepEqual(await db.prepare('SELECT COUNT(*) count FROM source_snapshots').first(), before);
   await assert.rejects(ops.result(completed.s.id, inspection), /expired/, 'New transient pixels expire while receipts survive.');
   assert.ok(await db.prepare('SELECT result FROM browser_operations WHERE id = ?').bind(inspection).first());

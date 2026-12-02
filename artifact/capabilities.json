@@ -1,0 +1,15 @@
+{
+  "assets": {},
+  "db": {
+    "rules": [
+      { "path": "eddy", "read": "admin", "write": "admin" },
+      { "path": "projects", "read": "admin", "write": "admin" },
+      { "path": "locks", "read": "admin", "write": "admin" },
+      { "path": "objects", "read": "admin", "write": "admin" },
+      { "path": "bridge", "read": "admin", "write": "admin" },
+      { "path": "handover", "read": "admin", "write": "admin" }
+    ]
+  },
+  "downloads": {},
+  "sample": { "images": true }
+}
