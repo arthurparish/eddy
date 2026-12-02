@@ -232,9 +232,9 @@ try {
   assert.equal(await page.evaluate("document.querySelector('[aria-label=\"Export timescale\"]').value"),'1');
   await fileMenu('Export JSON');
   await page.evaluate("document.querySelector('[aria-label=\"Opacity\"]').focus()");
-  const compositeFocus = await page.evaluate("(()=>{const input=document.querySelector('[aria-label=\"Opacity\"]'),style=getComputedStyle(input.closest('.number-field').querySelector('div'));return {radius:style.borderRadius,border:style.borderTopColor,outline:getComputedStyle(input).outlineStyle}})()");
+  const compositeFocus = await page.evaluate("(()=>{const input=document.querySelector('[aria-label=\"Opacity\"]'),field=input.closest('.number-field'),style=getComputedStyle(field.closest('.selection-summary')?field:field.querySelector('div'));return {radius:style.borderRadius,border:style.borderTopColor,outline:getComputedStyle(input).outlineStyle}})()");
   assert.deepEqual(compositeFocus,{radius:'4px',border:'rgb(102, 158, 152)',outline:'none'},'A composite field must show one square focus border on its outer box.');
-  await page.evaluate("document.querySelector('.inspector-scroll .text-field input').focus()");
+  await page.evaluate("document.querySelector('.inspector-more').open=true;document.querySelector('.inspector-scroll .text-field input').focus()");
   const standaloneFocus = await page.evaluate("(()=>{const style=getComputedStyle(document.querySelector('.inspector-scroll .text-field input'));return {radius:style.borderRadius,border:style.borderTopColor,outline:style.outlineStyle}})()");
   assert.deepEqual(standaloneFocus,compositeFocus,'Standalone fields use the same quiet square border.');
   await page.evaluate("document.querySelector('.inspector-scroll .text-field input').blur()");

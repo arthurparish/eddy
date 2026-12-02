@@ -9,8 +9,24 @@ import type { CSSProperties, MutableRefObject, HTMLAttributes } from 'react';
 import { propertyMetadata, type SelectedTransition, transitionOutsideRange, activeRangeForElement, type CompositionDocument, type CompositionElement, type TransitionSegment, type AnimatableProperty } from './document';
 import { animationLabel, AnimationBar, TimelineMagnifier, type AnimationHandlers, type TimelineMagnifierHandle } from './TimelineAnimation';
 import { MediaClipBar } from './MediaClipBar';
+import { ActiveRangeBar, type RangeBarActions } from './ActiveRangeBar';
+import { useRef } from 'react';
 import type { EditorServerProps } from './editorTypes';
 import type { HistoryUpdate } from './useEditorHistory';
+
+// Ruler ticks: a label at every major step and a minor tick halfway, with steps (0.5 s up to 60 s) wide enough that
+// labels sit at least 56 px apart at the current width.
+export const rulerTicks = (duration: number, fps: number, width: number) => {
+  const seconds = duration / fps, steps = [1, 2, 5, 10, 15, 30, 60];
+  const major = steps.find(step => width / (seconds / step) >= 56) ?? 60;
+  const ticks: { frame: number; label: string | null }[] = [];
+  for (let at = 0; at <= seconds + 1e-9; at += major / 2) {
+    const frame = Math.round(at * fps); if (frame > duration) break;
+    const isMajor = Math.abs(at / major - Math.round(at / major)) < 1e-6;
+    ticks.push({ frame, label: isMajor ? `${Number(at.toFixed(2))}s` : null });
+  }
+  return ticks;
+};
 
 export type LayerRowsProps = {
   composition: CompositionDocument;
@@ -86,7 +102,10 @@ export type LayerRowsProps = {
   showAnimationInInspector: () => void;
 };
 
-export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, timelineBase, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => (
+export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, timelineBase, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => {
+  const rangeBarActions = useRef<RangeBarActions>(null!);
+  rangeBarActions.current = { select: id => selectElement(id), change: (id, update) => updateSingle(id, update, `active-range:${id}:bar`), end: id => endContinuous(`active-range:${id}:bar`) };
+  return (
   <section className="timeline-panel">
     <div className="timeline-head">
       <div title="Track colours: blue = move, purple = scale, green = fade, amber = type"><b>Timeline</b><span>{composition.elements.length} objects</span></div>
@@ -139,7 +158,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
       if (timelinePlayheadClipRef.current) timelinePlayheadClipRef.current.style.clipPath = `inset(0 0 0 ${event.currentTarget.scrollLeft}px)`;
     }}>
       <div className="timeline-content">
-      <div className="timeline-ruler"><span aria-hidden="true" /><div data-time-track onClick={seekFromTrack}>{Array.from({ length: 7 }, (_, index) => Math.round((composition.duration / 6) * index)).map((tick) => <i key={tick} style={{ left: `${tick / composition.duration * 100}%` }}><b>{(tick / composition.fps).toFixed(0)}s</b></i>)}<em ref={rulerPlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(timelineBase * timelineZoom)}px)` }} /></div></div>
+      <div className="timeline-ruler"><span aria-hidden="true" /><div data-time-track onClick={seekFromTrack} onPointerDown={event => { if (event.button === 0) event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={event => { if (event.buttons & 1) seekFromTrack(event); }}>{rulerTicks(composition.duration, composition.fps, timelineBase * timelineZoom).map(({ frame: tick, label }) => <i key={tick} className={label === null ? 'is-minor' : undefined} style={{ left: `${tick / composition.duration * 100}%` }}>{label !== null && <b>{label}</b>}</i>)}<em ref={rulerPlayheadRef} style={{ transform: `translateX(${frame / composition.duration * Math.round(timelineBase * timelineZoom)}px)` }} /></div></div>
       {timelineRows.map(({ element, depth, position }) => {
         const selected = selectedIds.includes(element.id), collapsed = collapsedTimeline.has(element.id);
         const lanes = collapsed ? [] : element.tracks.flatMap(track => track.segments.map(segment => ({ property: track.property, segment })));
@@ -162,7 +181,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
               <div className="timeline-property-labels">{lanes.map(({ property, segment }) => <button key={segment.id} style={{ paddingLeft: 44 + depth * 16, "--branch-offset": 28 + depth * 16 + "px" } as CSSProperties} onClick={() => { selectElement(element.id); setSelectedTransition({ elementId: element.id, property, segmentId: segment.id }); setMotionProperty(property); }}><i style={{ background: propertyMetadata(property).colour }} /><span>{animationLabel(property, element)}</span></button>)}</div>
             </div>
             <div className="timeline-track object-track-sheet" data-time-track>
-              {visibleRange && <span className="timeline-visibility-fill" aria-label={'Active range for ' + elementDisplayName(element.name)} title={`Active: frames ${visibleRange.start}–${visibleRange.end} (end exclusive, including parent timing)`} style={{ left: visibleRange.start / composition.duration * 100 + '%', width: (visibleRange.end - visibleRange.start) / composition.duration * 100 + '%' }} />}
+              {visibleRange && <ActiveRangeBar element={element} duration={composition.duration} fps={composition.fps} range={visibleRange} disabled={serverReadOnly || server.projectBusy || playing || isMediaClip(element) || elementAncestry(composition, element).some(item => item.locked)} actions={rangeBarActions} />}
               <div className="object-time-header" onClick={event => { selectElement(element.id); seekFromTrack(event); }} />
               {isMediaClip(element) && <MediaClipBar document={composition} element={element} disabled={serverReadOnly||server.projectBusy||playing||elementAncestry(composition,element).some(item=>item.locked)} onSelect={()=>selectElement(element.id)} onChange={next=>commitContinuous(`media:${element.id}:range`,next)} onEnd={()=>endContinuous(`media:${element.id}:range`)} onMagnify={()=>{selectElement(element.id);setMagnifierOpen(false);setSelectedTransition(null);setAudioMagnifierOpen(true);}}/>}
               {lanes.map(({ property, segment }, index) => {
@@ -179,4 +198,5 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
     </div>
     {magnifierOpen && transitionContext && selectedTransition && <TimelineMagnifier ref={magnifierRef} key={selectedTransition.elementId + ':' + selectedTransition.segmentId} element={transitionContext.element} property={selectedTransition.property} segment={transitionContext.segment} duration={composition.duration} fps={composition.fps} frame={frame} disabled={serverReadOnly || transitionContext.element.locked} handlers={animationHandlers(selectedTransition)} onSeek={seek} onEasingChange={easing => editTransition(`transition:${selectedTransition.segmentId}:curve`, selectedTransition, segment => ({ ...segment, easing }))} onCurveChange={curve => editTransition('transition:' + selectedTransition.segmentId + ':curve', selectedTransition, segment => ({ ...segment, curve, easing: undefined }))} onCurveEnd={() => endContinuous('transition:' + selectedTransition.segmentId + ':curve')} onShowInspector={showAnimationInInspector} onClose={() => { setMagnifierOpen(false); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Magnify selected animation"]')?.focus()); }} />}
   </section>
-);
+  );
+};

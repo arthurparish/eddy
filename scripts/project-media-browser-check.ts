@@ -207,7 +207,7 @@ try {
   assert.equal(await page.evaluate("[...document.querySelectorAll('.sites-media-preview button')].some(b=>b.textContent==='Replace selected asset')"),false);
   await page.evaluate("document.querySelector('.media-usage').open=true");
   await click('Shared upload.png',"document.querySelector('.media-usage')");
-  await wait("document.querySelector('.inspector-scroll input')?.value==='Shared upload.png'");
+  await wait("document.querySelector('.inspector-more input')?.value==='Shared upload.png'");
   assert.equal((await workspace()).document.elements[0].id,imageId);
   await click('Undo');await persist(d=>!d.elements[1].videoAppearance.src.endsWith(secondClip.id));
   await click('Redo');await persist(d=>d.elements[1].videoAppearance.src.endsWith(secondClip.id));

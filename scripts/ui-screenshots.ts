@@ -59,6 +59,7 @@ try {
   const screens: [string, string, string][] = [
     ['home', '/', 'document.body.innerText.length>0 && !document.body.innerText.includes("Loading")'],
     ['editor', '/?project=' + encodeURIComponent(projectIds[0]), '!!document.querySelector(".stage-viewport")'],
+    ['selected', '/?project=' + encodeURIComponent(projectIds[0]) + '#select', '!!document.querySelector(".editor-workspace .stage-viewport") && (!!document.querySelector(".selection-summary") || (document.querySelector("[data-element-row] .timeline-layer-select")?.click(), false))'],
     ['comparisons', '/?comparisons=' + batchId, 'Array.from(document.querySelectorAll("button")).filter(e=>e.textContent==="Enlarge").length===9'],
   ];
   for (const [name, route, ready] of screens) for (const [width, height] of sizes) {

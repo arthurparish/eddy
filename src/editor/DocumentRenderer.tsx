@@ -188,8 +188,9 @@ const ElementNode = ({
     isHighlighted ? 'drop-shadow(0 0 20px #fff176) drop-shadow(0 0 36px #63e6d7)' : '',
   ].filter(Boolean).join(' ');
   // Text children are separately composited layers that the browser snaps to whole device pixels one by one.
-  // Compositing a moving group keeps them in step with sibling shapes when it travels less than a pixel per frame.
-  const movingGroup = element.kind === 'group' && element.tracks.some(track => track.property === 'x' || track.property === 'y' || (track.property === 'pathProgress' && !!element.motionPathId));
+  // Compositing an animated group (moving, scaling, rotating or fading) keeps them in step with sibling shapes when it
+  // changes by less than a pixel per frame.
+  const movingGroup = element.kind === 'group' && element.tracks.some(track => track.segments.length > 0);
   const common: CSSProperties = {
     visibility: premounting ? 'hidden' : undefined,
     position: 'absolute',
