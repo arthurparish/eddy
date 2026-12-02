@@ -3,11 +3,27 @@ import { NumericInput } from './NumericInput';
 import { resolveProperty, type CompositionElement } from './document';
 import { normaliseImageSourceInput, resolveImageSource } from './imageSource';
 
-export const NumberField = ({ label, value, unit, step = 1, min, max, status, onChange, onEditEnd }: { label: string; value: number; unit?: string; step?: number; min?: number; max?: number; status?: string; onChange: (value: number) => void; onEditEnd?: () => void }) => {
+export const NumberField = ({ label, value, unit, step = 1, min, max, status, disabled, onChange, onEditEnd }: { label: string; value: number; unit?: string; step?: number; min?: number; max?: number; status?: string; disabled?: boolean; onChange: (value: number) => void; onEditEnd?: () => void }) => {
   const displayValue = Number.isFinite(value) ? value : 0;
+  const clamp = (next: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, Number(next.toFixed(6))));
+  // Drag the label to scrub (⇧ for ×10); ↑/↓ step and commit at once (⇧ for ×10).
+  const scrub = useRef<{ x: number; start: number } | null>(null);
   return <label className={`number-field ${status ? 'is-animated-value' : ''}`}>
-    <span>{label}{status && <em title={`${status}. The input sets the default value. A transition sets the canvas value at this frame.`}>{status}</em>}</span>
-    <div><NumericInput aria-label={label} min={min} max={max} value={Number(displayValue.toFixed(step < 1 ? Math.ceil(-Math.log10(step)) : 2))} step={step} onCommit={onChange} onEditEnd={onEditEnd} />{unit && <i>{unit}</i>}</div>
+    <span className="number-field-label" title={disabled ? undefined : status ? `${status}. Drag to scrub.` : 'Drag to scrub'} onPointerDown={event => {
+      if (disabled || event.button !== 0) return;
+      event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); scrub.current = { x: event.clientX, start: displayValue };
+    }} onPointerMove={event => {
+      if (!scrub.current) return;
+      const steps = Math.round((event.clientX - scrub.current.x) / 3) * (event.shiftKey ? 10 : 1);
+      if (steps) onChange(clamp(scrub.current.start + steps * step));
+    }} onPointerUp={event => { if (!scrub.current) return; scrub.current = null; event.currentTarget.releasePointerCapture(event.pointerId); onEditEnd?.(); }}
+    >{label}{status && <em title={`${status}. The input sets the default value. A transition sets the canvas value at this frame.`}>{status}</em>}</span>
+    <div onKeyDownCapture={event => {
+      if (disabled || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || event.altKey || event.metaKey || event.ctrlKey) return;
+      event.preventDefault(); event.stopPropagation();
+      const input = event.target as HTMLInputElement, current = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : displayValue;
+      onChange(clamp(current + (event.key === 'ArrowUp' ? 1 : -1) * step * (event.shiftKey ? 10 : 1)));
+    }}><NumericInput aria-label={label} min={min} max={max} disabled={disabled} value={Number(displayValue.toFixed(step < 1 ? Math.ceil(-Math.log10(step)) : 2))} step={step} onCommit={onChange} onEditEnd={onEditEnd} />{unit && <i>{unit}</i>}</div>
   </label>;
 };
 
