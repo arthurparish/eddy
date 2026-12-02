@@ -102,7 +102,7 @@ try{
     await page._client().send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x+delta,y:p.y,button:'left',buttons:1});
     await page._client().send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x+delta,y:p.y,button:'left',clickCount:1});await paint();
   };
-  const undo=()=>page.evaluate("document.querySelector('.editor-titlebar [aria-label=Undo]').click()");
+  const undo=()=>page.evaluate("[...document.querySelectorAll('.editor-titlebar button')].find(e=>e.textContent==='Undo').click()");
   const ruler=await page.evaluate("document.querySelector('.magnifier-ruler').textContent"),trackWidth=await page.evaluate("document.querySelector('.magnifier-track').getBoundingClientRect().width");
   await drag('.magnifier-track .transition-handle.is-end',trackWidth/4);await wait("document.querySelector('.magnifier-frame-range').textContent.includes('41 → 44')");
   assert.equal(await page.evaluate("document.querySelector('.magnifier-ruler').textContent"),ruler);await undo();await wait("document.querySelector('.magnifier-frame-range').textContent.includes('41 → 43')");

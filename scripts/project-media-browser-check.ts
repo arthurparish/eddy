@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -62,8 +64,7 @@ try {
   };
   const setInput = (selector: string, value: string) => page.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(input instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   const openMedia = async () => {
-    await page.evaluate("document.querySelector('button[aria-label=\"Media controls\"]').focus()");
-    if(await page.evaluate("document.querySelector('button[aria-label=\"Media controls\"]').getAttribute('aria-expanded')!=='true'")) await key('Enter'); await wait("!!document.querySelector('.sites-media-panel .sites-media-count')&&!document.querySelector('.sites-media-panel').textContent.includes('Loading Project media…')");
+    await wait(`${dialogOpen('Media library')}||${menuItem('Media library…')}`); await wait("!!document.querySelector('.sites-media-panel .sites-media-count')&&!document.querySelector('.sites-media-panel').textContent.includes('Loading Project media…')");
   };
   const upload = (filename: string, bytes = png, type = 'image/png', selector = '[aria-label="Upload Project media"]') => page.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});const transfer=new DataTransfer();transfer.items.add(new File([Uint8Array.from(atob(${JSON.stringify(bytes.toString('base64'))}),c=>c.charCodeAt(0))],${JSON.stringify(filename)},{type:${JSON.stringify(type)}}));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   const selectAsset = (filename: string) => page.evaluate(`[...document.querySelectorAll('.sites-media-list button')].find(button=>button.querySelector('b').textContent===${JSON.stringify(filename)}).click()`);
@@ -81,7 +82,7 @@ try {
   assert.equal(catalogueReads, 0, 'Closed Media adds no catalogue reads.');
   await openMedia();
   assert.ok((await page.evaluate('document.body.innerText')).includes('The media library is empty.'));
-  assert.equal(await page.evaluate("document.activeElement.getAttribute('aria-label')"), 'Media controls');
+  assert.equal(await page.evaluate("!!document.activeElement?.closest('.editor-media-dialog')"), true, 'Opening Media library moves focus into it.');
   assert.equal(await page.evaluate("document.querySelector('[aria-label=\"Upload Project media\"]').disabled"), false);
   await upload('Brand image.png');
   await wait("document.querySelector('.sites-media-panel').textContent.includes('Uploaded “Brand image.png”')&&document.querySelector('.sites-media-list li')&&!document.querySelector('.sites-media-panel').textContent.includes('Loading Project media…')");
@@ -94,7 +95,7 @@ try {
   const accepted = (await api(`/api/projects/${projectId}/assets`))[0];
   assert.equal(accepted.filename, 'Brand image.png'); assert.equal(accepted.content_type, 'image/png'); assert.equal(accepted.size, png.length); assert.ok(accepted.created_at);
   assert.equal(previewReads.filter(url => !url.endsWith('/' + accepted.id)).length, 0, 'Only selected media is previewed.');
-  await page.evaluate("if(document.querySelector('button[aria-label=\"Project controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"Project controls\"]').click()");
+  await page.evaluate(closeDialog('Media library'));
   const seed = async (filename: string, bytes: Buffer, type: string) => {
     const response = await fetch(origin + `/api/projects/${projectId}/assets`, { method: 'POST', headers: { Origin: origin, 'Content-Type': type, 'X-Filename': encodeURIComponent(filename) }, body: bytes });
     assert.equal(response.status, 201); return response.json();
@@ -125,7 +126,7 @@ try {
   assert.equal(await fileCount(), beforeFailure); failList = false;
   await click('Refresh media'); await wait("document.querySelectorAll('.sites-media-list li').length===4");
   assert.deepEqual(await workspace(), initial);
-  await page.evaluate("if(document.querySelector('button[aria-label=\"Project controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"Project controls\"]').click()");
+  await page.evaluate(closeDialog('Media library'));
   assert.equal(await page.evaluate("document.querySelector('.sites-media-panel').checkVisibility()"), false);
   await openMedia(); assert.equal(await fileCount(), 4);
   console.log('PASS sidebar media metadata, filters, image/video previews and failure-safe uploads without composition changes');
@@ -134,8 +135,7 @@ try {
   await api(`/api/projects/${projectId}/workspace`, { expectedRevision: state.workspaceRevision, document: { ...state.document, name: 'Newer saved version' } }, 'PUT');
   state = await workspace(); state = await api(`/api/projects/${projectId}/commit`, { expectedRevision: state.workspaceRevision, expectedCommittedRevision: state.committedRevision });
   await page.goto({ url: `${origin}/?project=${projectId}`, timeout: 30_000 }); await wait("!!document.querySelector('.sites-editor')");
-  await wait("document.querySelector('button[aria-label=\"History controls\"]')?.disabled===false");
-  await page.evaluate("if(document.querySelector('button[aria-label=\"History controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"History controls\"]').click()");
+  await wait(`${dialogOpen('Versions')}||${menuItem('Versions…')}`);
   await wait("!!document.querySelector('.sites-revisions li button:not(:disabled)')");
   await page.evaluate("document.querySelector('.sites-revisions li button').click()"); await openMedia();
   const checkReadOnly = async () => {
@@ -143,12 +143,11 @@ try {
     const previousUploads = uploads; await upload('Forbidden upload.png');
     assert.equal(uploads, previousUploads, 'Disabled/programmatic upload must not issue a mutation.');
     assert.equal(await fileCount(), 4);
-    await page.evaluate("if(document.querySelector('button[aria-label=\"Project controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"Project controls\"]').click()");
+    await page.evaluate(closeDialog('Media library'));
   };
   await checkReadOnly(); await click('Load latest composition', "document.querySelector('.project-view-status')");
   await wait("!document.querySelector('.sites-editor').classList.contains('is-read-only')");
-  await wait("document.querySelector('button[aria-label=\"History controls\"]')?.disabled===false");
-  await page.evaluate("if(document.querySelector('button[aria-label=\"History controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('button[aria-label=\"History controls\"]').click()"); await wait("!!document.querySelector('.sites-revisions li button:not(:disabled)')");
+  await wait(`${dialogOpen('Versions')}||${menuItem('Versions…')}`); await wait("!!document.querySelector('.sites-revisions li button:not(:disabled)')");
   await page.evaluate(`[...document.querySelectorAll('.sites-revisions li')].find(row=>row.querySelector('b').textContent==='Revision ${older}').querySelector('button').click()`);
   await wait(`document.querySelector('[aria-label="Visible composition"]')?.textContent.includes('Revision ${older} preview')`);
   await openMedia(); await checkReadOnly(); assert.deepEqual(await workspace(), state);
@@ -258,7 +257,7 @@ try {
   await page.goto({url:origin+'/?project='+projectId,timeout:30_000});await wait("!!document.querySelector('.sites-editor')");
   assert.equal((await workspace()).document.elements[2].id,polygonId);
   assert.equal((await workspace()).document.elements[3].closed,false);
-  await click('File');await click('Create History Checkpoint');
+  await wait(menuItem('Save version'));
   await wait("!!document.querySelector('.sites-revisions li')");
   assert.match(await page.evaluate("document.querySelector('.sites-revisions').textContent"),/History checkpoint/);
   authored=await workspace();
@@ -289,9 +288,9 @@ try {
 
   for (const [width, height] of [[1440, 900], [1920, 1080], [650, 800]]) {
     await page.setViewport({ width, height, deviceScaleFactor: 1 });
-    assert.equal(await page.evaluate(`(()=>{const bounds=document.querySelector('.sites-media-panel').getBoundingClientRect();return bounds.right<=${width}&&bounds.width<=440&&bounds.left>=0&&bounds.top>=0})()`), true);
+    assert.equal(await page.evaluate(`(()=>{const bounds=document.querySelector('.sites-media-panel').getBoundingClientRect();return bounds.right<=${width}&&bounds.width<=1120&&bounds.left>=0&&bounds.top>=0&&bounds.bottom<=${height}})()`), true, 'The Media library dialog fits the window.');
     if(width>=1440)assert.equal(await page.evaluate("(()=>{const head=document.querySelector('.timeline-head');const y=head.getBoundingClientRect().top;return [...head.querySelectorAll('button')].filter(b=>b.checkVisibility()).every(b=>b.getBoundingClientRect().top-y<16)})()"),true,'Timeline controls stay in one row with Media open.');
-    if(width>=1440)assert.equal(await page.evaluate("(()=>{const preview=document.querySelector('.sites-media-preview').getBoundingClientRect(),list=document.querySelector('.sites-media-list');list.scrollTop=list.scrollHeight;const stage=document.querySelector('.stage-panel').getBoundingClientRect();return preview.top>0&&preview.bottom<innerHeight&&stage.width>=650&&list.clientHeight>=60&&document.querySelector('.sites-media-preview').getBoundingClientRect().top===preview.top})()"),true,'Preview stays visible while the collection scrolls and canvas remains usable.');
+    if(width>=1440)assert.equal(await page.evaluate("(()=>{const preview=document.querySelector('.sites-media-preview').getBoundingClientRect(),list=document.querySelector('.sites-media-list');list.scrollTop=list.scrollHeight;return preview.top>0&&preview.bottom<innerHeight&&list.clientHeight>=60&&document.querySelector('.sites-media-preview').getBoundingClientRect().top===preview.top})()"),true,'Preview stays visible while the collection scrolls.');
     await mkdir('.cache/checks', { recursive: true });
     const screenshot = await page._client().send('Page.captureScreenshot', { format: 'png' });
     await writeFile(`.cache/checks/project-media-${width}.png`, Buffer.from(screenshot.value.data, 'base64'));

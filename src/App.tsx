@@ -1616,8 +1616,8 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         {server.viewStatus}
       </>}
       actions={<>
-        <button type="button" className="editor-icon-button" aria-label="Undo" title="Undo (⌘Z)" onClick={undo} disabled={!canUndo}>↶</button>
-        <button type="button" className="editor-icon-button" aria-label="Redo" title="Redo (⇧⌘Z)" onClick={redo} disabled={!canRedo}>↷</button>
+        <button type="button" className="editor-icon-button editor-undo" title="Undo (⌘Z)" onClick={undo} disabled={!canUndo}>Undo</button>
+        <button type="button" className="editor-icon-button editor-redo" title="Redo (⇧⌘Z)" onClick={redo} disabled={!canRedo}>Redo</button>
         <Popover className="editor-settings" accessibleLabel="Project settings" label={<><span aria-hidden="true">⚙</span><span className="editor-wide-only"> {composition.width}×{composition.height} · {composition.fps}fps · {+(composition.duration / composition.fps).toFixed(2)}s</span></>}>
           <ProjectSettings serverReadOnly={serverReadOnly} resolutionName={resolutionName} commit={commit} composition={composition} commitContinuous={commitContinuous} endContinuous={endContinuous} reframeMode={reframeMode} playingRef={playingRef} pausePlayback={pausePlayback} setReframeMode={setReframeMode} centreWorking={centreWorking} centreCamera={centreCamera} canvasZoom={canvasZoom} setCanvasZoom={setCanvasZoom} />
         </Popover>

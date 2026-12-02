@@ -23,7 +23,10 @@
   min-height: 30px; padding: 4px 10px; border: 1px solid #262c35; border-radius: 7px; background: #1b2028; color: #eceef1; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; cursor: pointer; box-shadow: none;
 }
 .sites-editor .editor-actions > button:hover:not(:disabled), .sites-editor .editor-popover > button:hover:not(:disabled) { border-color: #3d4550; }
-.sites-editor .editor-actions .editor-icon-button { min-width: 30px; padding-inline: 7px; font-size: 15px; }
+.sites-editor .editor-actions .editor-icon-button { min-width: 30px; padding-inline: 7px; font-size: 0; }
+.sites-editor .editor-actions .editor-icon-button::before { font-size: 15px; }
+.editor-undo::before { content: '↶'; }
+.editor-redo::before { content: '↷'; }
 .sites-editor .editor-popover > button.is-active { border-color: #5ee3d3; }
 .editor-view-switch { display: inline-flex; overflow: hidden; border: 1px solid #262c35; border-radius: 7px; }
 .sites-editor .editor-view-switch button { border: 0; border-radius: 0; background: #14181e; color: #8f97a3; }
