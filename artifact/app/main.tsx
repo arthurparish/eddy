@@ -21,12 +21,9 @@ import { SitesWorkspace } from '../../src/sites/SitesWorkspace';
 import { Comparisons } from '../../src/sites/Comparisons';
 import { ComparisonExecutor } from '../../src/sites/ComparisonExecutor';
 import { DetachedPreview } from '../../src/editor/DetachedPreview';
-import { ExportRenderer } from '../../src/editor/ExportRenderer';
-import { exportFrameCount } from '../../src/editor/exportTiming';
-import { audibleClips } from '../../src/editor/mediaClips';
+import { renderMp4 } from '../../src/sites/renderMp4';
 import { packAssets, unpackAssets } from '../../src/editor/portableAssets';
 import { documentAssets } from '../../src/shared/documentAssets';
-import { assertWebRenderSupported } from '../../src/shared/webRenderSupport';
 import { validateDocument } from '../../src/shared/documentValidation';
 
 const host = document.getElementById('root')!;
@@ -49,17 +46,13 @@ async function rpc(method: string, params: unknown = {}) {
 }
 const tool = (name: string, args: Record<string, unknown>): Promise<ToolResult> => rpc('tools/call', { name, arguments: args });
 
-async function exportMp4({ projectId, revision }: { projectId: string; revision?: number }) {
+// The bridge's MP4 export takes the editor's export path (renderMp4): capability check, cancellation, software retry.
+async function exportMp4({ projectId, revision }: { projectId: string; revision?: number }, signal?: AbortSignal) {
   const saved = await json(revision === undefined ? `/api/projects/${projectId}/workspace` : `/api/projects/${projectId}/revisions/${revision}`), document = saved.document;
-  assertWebRenderSupported(document);
-  const muted = audibleClips(document).length === 0, { renderMediaOnWeb } = await import('@remotion/web-renderer'), durationInFrames = exportFrameCount(document.duration, 1);
-  const result = await renderMediaOnWeb({
-    composition: { id: 'eddy-export', component: ExportRenderer, width: document.width, height: document.height, fps: document.fps, durationInFrames, defaultProps: { composition: document, timescale: 1 } },
-    inputProps: { composition: document, timescale: 1 }, container: 'mp4', videoCodec: 'h264', audioCodec: muted ? null : 'aac', muted,
-    onProgress: (value: any) => setAgent(`Rendering MP4 ${Math.round(value.progress * 100)}%`),
-  } as any);
-  setAgent('');
-  return { blob: await result.getBlob(), detail: { projectId, revision: saved.workspaceRevision, width: document.width, height: document.height, fps: document.fps, frames: durationInFrames, audio: !muted } };
+  try {
+    const { blob, durationInFrames, audio } = await renderMp4(document, { signal, onProgress: value => setAgent(`Rendering MP4 ${Math.round(value.progress * 100)}%${window.document.visibilityState === 'hidden' ? ' · tab hidden, slower' : ''}`), onRetry: () => setAgent('Rendering MP4 again on the software encoder') });
+    return { blob, detail: { projectId, revision: saved.workspaceRevision, width: document.width, height: document.height, fps: document.fps, frames: durationInFrames, audio } };
+  } finally { setAgent(''); }
 }
 async function exportProject({ projectId }: { projectId: string }) {
   const value = await json(`/api/projects/${projectId}/workspace`);

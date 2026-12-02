@@ -51,6 +51,15 @@ try {
   const png = viewer.blobs.get(frame.find(x => x.type === 'image').asset).body; assert.equal(png.readUInt32BE(0), 0x89504e47); await mkdir('.cache/artifact', { recursive: true }); await writeFile('.cache/artifact/frame.png', png); step(`renders a frame (${png.length} bytes)`);
   await tool('complete', { sessionId: session.id, claimToken, expectedVersion: await version() }); step('publishes a revision');
   const mp4 = await bridge('export_mp4', { arguments: { projectId } }, 400_000); await writeFile('.cache/artifact/export.mp4', viewer.blobs.get(mp4.asset).body); step(`exports MP4 ${JSON.stringify(mp4)}`);
+  {
+    // A running export stops when a cancel request names it.
+    viewer.docs.set('bridge/cancel-target', { op: 'export_mp4', arguments: { projectId }, status: 'pending' });
+    const started = Date.now(); while (!viewer.docs.get('bridge/cancel-target').status || viewer.docs.get('bridge/cancel-target').status === 'pending') { if (Date.now() - started > 60_000) throw new Error('export never started'); await new Promise(r => setTimeout(r, 200)); }
+    const cancelled = await bridge('cancel', { arguments: { id: 'cancel-target' } });
+    if (!cancelled.cancelled) throw new Error(`cancel did not find the running export: ${JSON.stringify(cancelled)}`);
+    for (;;) { const doc = viewer.docs.get('bridge/cancel-target'); if (doc.status === 'done') { if (!doc.isError || !/Cancelled/.test(doc.result[0].text)) throw new Error(`cancelled export answered ${JSON.stringify(doc)}`); break; } if (Date.now() - started > 120_000) throw new Error('cancelled export never answered'); await new Promise(r => setTimeout(r, 200)); }
+    step('cancels a running MP4 export');
+  }
   await page.evaluate(`window.__shown = true; document.dispatchEvent(new Event('visibilitychange'))`);
   await bridge('open', { arguments: { projectId } }); await wait(page, 'document.body.innerText.includes("Export MP4")', 'editor'); await shot(page, 'editor'); step('opens the editor');
   // Media through the real upload route, then through an element.

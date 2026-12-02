@@ -1,0 +1,9 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "Real keyboard 5 → 50 → 500 creates no partial autosave, one complete edit and one Undo; healthy player retained",
+    "Real signed decimal typing commits once; incomplete exponent never reaches source"
+  ],
+  "error": "Error: Evaluation failed: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at pptr://__puppeteer_evaluation_script__:1:61",
+  "stack": "Error: Evaluation failed: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at pptr://__puppeteer_evaluation_script__:1:61\n    at #evaluate (file:///tmp/claude-0/-home-user-eddy/b5c5f9b6-cb0b-529d-b4f7-d31045ecfd67/scratchpad/p2/node_modules/@remotion/renderer/dist/esm/index.mjs:2337:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async <anonymous> (/tmp/claude-0/-home-user-eddy/b5c5f9b6-cb0b-529d-b4f7-d31045ecfd67/scratchpad/p2/scripts/numeric-preview-browser-check.ts:76:3)"
+}

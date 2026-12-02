@@ -60,9 +60,6 @@
 .editor-ask-dock { grid-area: dock; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: auto; border-top: 1px solid #262c35; background: #14181e; }
 .editor-tabs { grid-area: tabs; display: none; }
 
-/* The timeline fits its panel at zoom 1 (App measures the space beside the labels). */
-.sites-editor .editor-workspace .timeline-scroll { --timeline-end-space: 16px; }
-
 /* Agent dock: the run card and the ask form, compact. */
 .sites-editor .editor-ask-dock .sites-agent-activity { border-top: 0; padding: 10px; }
 .sites-editor .editor-ask-dock .sites-revision-form { display: grid; gap: 6px; margin: 0; padding: 10px; border: 0; border-radius: 0; background: transparent; }
@@ -71,7 +68,7 @@
 .sites-editor .editor-ask-dock .sites-revision-form textarea { min-height: 0; height: 56px; resize: none; }
 
 @container editor (min-width: 860px) {
-  .sites-editor .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(180px, 38%, 360px); grid-template-areas: "stage inspector" "timeline dock"; }
+  .sites-editor .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(180px, 46.75dvh, 442px); grid-template-areas: "stage inspector" "timeline dock"; }
   .sites-editor .editor-workspace > .inspector-panel { border-left: 1px solid #262c35; }
   .editor-ask-dock { border-left: 1px solid #262c35; }
 }
@@ -96,3 +93,8 @@
   .sites-editor .editor-workspace .transport-frame-control, .sites-editor .editor-workspace .transport-connection { display: none; }
   .sites-editor .editor-workspace .transport-scrubber { grid-column: 1 / -1; grid-row: 1; }
 }
+
+/* The 284 px selection panel: curve-editor headings shorten their title before their readouts. */
+.sites-editor .editor-workspace > .inspector-panel .animation-speed-heading { gap: 4px; }
+.sites-editor .editor-workspace > .inspector-panel .animation-speed-heading h3 { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sites-editor .editor-workspace > .inspector-panel .animation-speed-readouts { flex-shrink: 0; gap: 4px; }

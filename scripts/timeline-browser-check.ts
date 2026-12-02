@@ -44,7 +44,7 @@ try{
   const paint=()=>page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
   await page.goto({url:origin+'/?project='+id,timeout:60_000});await wait("document.querySelectorAll('.property-transition').length===4");await paint();
   assert.equal(await page.evaluate("!!document.querySelector('.timeline-magnifier')"),false);
-  assert.equal(await page.evaluate("(()=>{const undo=getComputedStyle([...document.querySelectorAll('.timeline-head button')].find(e=>e.textContent==='Undo')),magnify=getComputedStyle(document.querySelector('.timeline-magnify-toggle'));return undo.backgroundColor===magnify.backgroundColor && undo.color===magnify.color && undo.borderColor===magnify.borderColor;})()"),true,'Magnify uses the standard button palette.');
+  assert.equal(await page.evaluate("(()=>{const undo=getComputedStyle([...document.querySelectorAll('.timeline-head button')].find(e=>e.textContent==='Audio')),magnify=getComputedStyle(document.querySelector('.timeline-magnify-toggle'));return undo.backgroundColor===magnify.backgroundColor && undo.color===magnify.color && undo.borderColor===magnify.borderColor;})()"),true,'Magnify uses the standard button palette.');
   const geometry=await page.evaluate("(()=>{const row=document.querySelector('[data-element-id=pointer]'),bars=[...row.querySelectorAll('.property-transition')],labels=[...row.querySelectorAll('.timeline-property-labels button')],track=row.querySelector('.timeline-track').getBoundingClientRect();return {widths:bars.map(e=>e.getBoundingClientRect().width),track:track.width,alignment:bars.map((e,i)=>e.getBoundingClientRect().y-labels[i].getBoundingClientRect().y),gap:bars[1].getBoundingClientRect().y-bars[0].getBoundingClientRect().bottom,shortText:getComputedStyle(bars[0].querySelector('.animation-type')).visibility,longText:getComputedStyle(bars[2].querySelector('.animation-type')).visibility,fillCount:row.querySelectorAll('.timeline-visibility-fill').length,fillHeight:row.querySelector('.timeline-visibility-fill').getBoundingClientRect().height,rowHeight:track.height,backgrounds:[getComputedStyle(row.querySelector('.timeline-visibility-fill')).backgroundColor,getComputedStyle(document.querySelector('[data-element-id=group] .timeline-visibility-fill')).backgroundColor],hiddenFill:!!document.querySelector('[data-element-id=hidden] .timeline-visibility-fill'),flash:getComputedStyle(row.querySelector('.timeline-flash')).color};})()");
   console.log(JSON.stringify(geometry));
   const presencePaint = async () => {
@@ -102,7 +102,7 @@ try{
     await page._client().send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x+delta,y:p.y,button:'left',buttons:1});
     await page._client().send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x+delta,y:p.y,button:'left',clickCount:1});await paint();
   };
-  const undo=()=>page.evaluate("[...document.querySelectorAll('.timeline-head button')].find(e=>e.textContent==='Undo').click()");
+  const undo=()=>page.evaluate("document.querySelector('.editor-titlebar [aria-label=Undo]').click()");
   const ruler=await page.evaluate("document.querySelector('.magnifier-ruler').textContent"),trackWidth=await page.evaluate("document.querySelector('.magnifier-track').getBoundingClientRect().width");
   await drag('.magnifier-track .transition-handle.is-end',trackWidth/4);await wait("document.querySelector('.magnifier-frame-range').textContent.includes('41 → 44')");
   assert.equal(await page.evaluate("document.querySelector('.magnifier-ruler').textContent"),ruler);await undo();await wait("document.querySelector('.magnifier-frame-range').textContent.includes('41 → 43')");
@@ -123,14 +123,14 @@ try{
   assert.equal(await page.evaluate("!document.querySelector('.timeline-scroll').hidden && document.querySelector('.timeline-scroll').getBoundingClientRect().height>0"),true);
   await page.evaluate("document.querySelector('[aria-label=\"Magnify selected animation\"]').click();document.querySelectorAll('.motion-facts button')[2].click()");
   await wait("!document.querySelector('.timeline-magnifier') && document.querySelector('[aria-label=\"Start frame\"]').value==='43'");
-  await page.evaluate("[...document.querySelectorAll('.inspector-tabs button')].find(e=>e.textContent==='Layers').click();document.querySelector('[aria-label=\"Collapse Inspector sidebar\"]').click();document.querySelector('[aria-label=\"Magnify selected animation\"]').click()");
+  await page.evaluate("document.querySelector('[aria-label=\"Magnify selected animation\"]').click()");
   await wait("!!document.querySelector('.timeline-magnifier')");
   assert.equal(await page.evaluate("getComputedStyle(document.querySelector('.timeline-magnifier')).backgroundColor===getComputedStyle(document.querySelector('.inspector-panel')).backgroundColor"),true,'Magnifier shares the Inspector panel background.');
   await page.evaluate("document.querySelector('.magnifier-show-inspector').click()");
   await wait("!document.querySelector('.timeline-magnifier') && !document.querySelector('.studio-workspace').classList.contains('inspector-collapsed') && document.querySelector('[aria-label=\"Start frame\"]').value==='43'");
   await paint();
-  const inspectorNavigation=await page.evaluate("(()=>{const editor=document.querySelector('.transition-editor'),scroll=editor.closest('.inspector-scroll');return {open:editor.closest('details').open,focused:editor.contains(document.activeElement),gap:editor.getBoundingClientRect().top-scroll.getBoundingClientRect().top,tab:[...document.querySelectorAll('.inspector-tabs button')].find(e=>e.getAttribute('aria-selected')==='true')?.textContent};})()");
-  assert.ok(inspectorNavigation.open && inspectorNavigation.focused && Math.abs(inspectorNavigation.gap)<2 && inspectorNavigation.tab==='Inspector',JSON.stringify(inspectorNavigation));
+  const inspectorNavigation=await page.evaluate("(()=>{const editor=document.querySelector('.transition-editor'),scroll=editor.closest('.inspector-scroll');return {open:editor.closest('details').open,focused:editor.contains(document.activeElement),gap:editor.getBoundingClientRect().top-scroll.getBoundingClientRect().top,tab:document.querySelector('#selection-tab')?.getAttribute('aria-selected')==='true'?'Selection':''};})()");
+  assert.ok(inspectorNavigation.open && inspectorNavigation.focused && Math.abs(inspectorNavigation.gap)<2 && inspectorNavigation.tab==='Selection',JSON.stringify(inspectorNavigation));
   await page.evaluate("document.querySelector('[aria-label=\"Collapse Title group timeline rows\"]').click()");await wait("!document.querySelector('[data-element-id=pointer]')");
   console.log('PASS visibility, true widths, aligned stacking, endpoint space, compact ruler, no handle tooltips, Inspector/magnifier parity, inset grips, Flash, resize/curve undo, stable ruler, desktop/laptop fit and hierarchy');
 }finally{proxy.close();await browser.close({silent:true});await runtime.dispose();await rm(root,{recursive:true,force:true});}

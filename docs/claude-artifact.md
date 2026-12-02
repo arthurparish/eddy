@@ -45,7 +45,8 @@ account can use it, including cloud sessions, with the `ArtifactData` tool on th
 | `tool` | Calls one (`name`, `arguments`). Images come back as asset ids |
 | `status` | Visibility, executor states, save state and recent errors of the open page |
 | `open` | Shows a project: `{projectId}`, or `{}` for the library |
-| `export_mp4` | `{projectId}`; returns an asset id. 20 MB limit |
+| `export_mp4` | `{projectId}`, optional `revision`. Renders like the editor's Export (capability check, one software-encoder retry). Up to 20 MB returns `asset`; larger returns `parts`, asset ids to read and join in order. `bytes` is the total |
+| `cancel` | `{id}`: stops the running `export_mp4` request with that document id |
 | `export_project`, `import_project` | A whole project as JSON; import takes `asset` or a published `projects/` path |
 
 - Read an asset with the `Artifact` tool: `action: "read"`, `path: <asset id>`.
@@ -55,6 +56,9 @@ account can use it, including cloud sessions, with the `ArtifactData` tool on th
 - Add `"deadline": "<ISO time>"` to a request that is not worth running later: a page that finds it after the deadline
   answers `expired: true` and runs nothing.
 - Delete finished `bridge` documents that hold a `claimToken`.
+- Results are kept for 7 days. The answering page then deletes the assets a request returned (`asset`, `parts`,
+  `resultAsset`, images) and marks the request `resultExpired: true`; the request document itself stays.
+- An MP4 renders fastest while the page is visible: a hidden tab is throttled by the browser.
 - A build that waits for an executor says so (`waiting for browser`); one that expired before any page claimed it says
   `expired before any browser executor picked it up`. Calling the tool again starts a fresh attempt.
 
@@ -86,8 +90,7 @@ and commit the file as `backups/projects/<projectId>.eddy.json` on the `project-
 
 ## Not available in the artifact
 
-Speech transcription and ElevenLabs speech (external hosts are blocked), external image URLs, and MP4s over 20 MB through
-the bridge (the editor's own export has no such limit). Comparison runs record the model and effort requested; the page cannot prove which
+Speech transcription and ElevenLabs speech (external hosts are blocked) and external image URLs. Comparison runs record the model and effort requested; the page cannot prove which
 model answered. Effort is low, medium or high.
 
 ## Getting the source in a cloud conversation
