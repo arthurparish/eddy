@@ -1,0 +1,20 @@
+{
+  "bytes": 1092,
+  "history": [
+    {
+      "parts": [
+        "897fd21e1b04896f78967e77b16b148d"
+      ],
+      "savedAt": "2026-12-02T03:53:52.626Z",
+      "version": 1
+    }
+  ],
+  "holder": "74595281-3c0b-41bc-980f-282927fa7c91",
+  "migrations": 19,
+  "parts": [
+    "79ea53493acee1ee7ec7690880827548"
+  ],
+  "savedAt": "2026-12-02T04:18:14.447Z",
+  "title": null,
+  "version": 2
+}
