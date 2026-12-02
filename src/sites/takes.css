@@ -1,0 +1,42 @@
+/* Takes: every take of a project's round in a grid sized so nothing scrolls, or one take large with a strip below. */
+.sites-editor .editor-workspace.is-takes { display: block; }
+.takes-view { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 284px; background: #101318; color: #eceef1; }
+.takes-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.takes-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-bottom: 1px solid #262c35; }
+.sites-editor .takes-bar .editor-view-switch button { min-height: 28px; padding: 3px 10px; border: 0; border-radius: 0; background: #14181e; color: #8f97a3; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
+.sites-editor .takes-bar .editor-view-switch button[aria-pressed="true"] { background: #1b2028; color: #eceef1; box-shadow: inset 0 0 0 1px #343b46; }
+.sites-editor .takes-play { min-height: 28px; padding: 3px 12px; border: 1px solid #5ee3d3; border-radius: 7px; background: #5ee3d3; color: #062421; font-weight: 700; cursor: pointer; }
+.takes-bar input[type="range"] { flex: 1; min-width: 0; accent-color: #5ee3d3; }
+.takes-time { flex: none; min-width: 60px; color: #8f97a3; font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; }
+.takes-error { margin: 6px 9px; color: #ffb0b0; }
+.take-status { margin: 0; color: #8f97a3; font-size: 12.5px; }
+.takes-grid-area { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; overflow: hidden; }
+.takes-round { flex: none; display: flex; align-items: baseline; gap: 8px; min-width: 0; height: 20px; white-space: nowrap; }
+.takes-round b { font-size: 13.5px; }
+.takes-round q { min-width: 0; overflow: hidden; color: #8f97a3; font-size: 13px; text-overflow: ellipsis; quotes: "“" "”"; }
+.takes-round span { margin-left: auto; color: #8f97a3; font-size: 12px; }
+.takes-grid { flex: 1; min-height: 0; display: grid; gap: 8px; align-content: start; justify-content: center; }
+.take-card { display: flex; flex-direction: column; min-width: 0; }
+.take-card footer { display: flex; align-items: center; justify-content: space-between; height: 26px; padding: 0 4px; color: #8f97a3; font-size: 12px; }
+.sites-editor .take-tile, .sites-editor .take-strip-tile { display: block; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: #07080a; cursor: pointer; }
+.sites-editor .take-tile.is-selected, .sites-editor .take-strip-tile.is-selected { border-color: #5ee3d3; }
+.take-stage { display: grid; place-items: center; width: 100%; height: 100%; }
+.take-poster { display: block; width: 100%; height: 100%; background: #0b0d10; }
+.sites-editor .take-star { min-height: 0; padding: 0 4px; border: 0; background: transparent; color: #5f6672; font-size: 15px; cursor: pointer; }
+.sites-editor .take-star.is-on { color: #f3b543; }
+.takes-focus { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.takes-focus-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 10px; background: #07080a; }
+.takes-focus-tag { position: absolute; left: 18px; top: 18px; padding: 2px 8px; border-radius: 5px; background: rgba(0,0,0,.6); font-size: 12px; font-weight: 600; }
+.takes-strip { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 160px; gap: 8px; padding: 8px 9px; overflow: hidden; border-top: 1px solid #262c35; }
+.sites-editor .take-strip-tile { height: 90px; }
+.takes-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 12px; overflow: hidden; border-left: 1px solid #262c35; background: #14181e; }
+.takes-side h3 { margin: 0 0 6px; font-size: 13.5px; }
+.takes-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sites-editor .takes-actions button { min-height: 30px; padding: 4px 10px; border: 1px solid #262c35; border-radius: 7px; background: #1b2028; color: #eceef1; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
+.sites-editor .takes-actions button.sites-primary { border-color: #5ee3d3; background: #5ee3d3; color: #062421; }
+.takes-brief { display: -webkit-box; margin: 0; overflow: hidden; color: #8f97a3; font-size: 13px; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+.editor-shell.is-narrow .takes-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.editor-shell.is-narrow .takes-side { border-left: 0; border-top: 1px solid #262c35; }
+.editor-shell.is-narrow .takes-side > section:not(.takes-selected) { display: none; }
+.sites-editor .editor-workspace.is-takes > :not(.takes-host) { display: none !important; }
+.sites-editor .editor-workspace.is-takes > .takes-host { height: 100%; min-height: 0; }

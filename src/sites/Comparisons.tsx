@@ -7,6 +7,7 @@ import { registerSessionTools, schema } from './sessionClient';
 import { ComparisonExecutor } from './ComparisonExecutor';
 import type { ExecutorState } from './executorClient';
 import './comparisons.css';
+import { followLink } from '../editor/AppMenu';
 
 type Run = { id: string; slot: number; group_index: number; repeat: number; session_id: string; project_id: string; status: string; build_id: string | null; error: string | null; execution: string | null; favourite: number; input_hash: string };
 type Batch = { id: string; name: string; state: string; definition: ComparisonDefinition; inputHash: string | null; application: { build: { clientBuildId: string } }; createdAt: string; assets: { id: string; filename: string; url: string }[]; runs: Run[] };
@@ -62,7 +63,12 @@ export function Comparisons() {
   const changed = () => { if (refreshTimer.current || !current.current) return; refreshTimer.current = setTimeout(() => { refreshTimer.current = null; if (current.current) void refresh(current.current.id).catch(e => setError(String(e))); }, 200); };
   const act = async (work: () => Promise<void>) => { setBusy(true); setError(''); setNotice(''); try { await work(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   useEffect(() => {
-    void list().catch(e => setError(String(e))); const id = new URLSearchParams(location.search).get('comparisons'); if (id) void refresh(id).catch(e => setError(String(e)));
+    void list().catch(e => setError(String(e))); const id = new URLSearchParams(location.search).get('comparisons');
+    // A saved comparison with runs opens as its project's Takes view (the starred take's project, else the first run's).
+    if (id) void request<Batch>(`/api/comparisons/${id}`).then(found => {
+      const run = found.runs.find(item => item.favourite) ?? [...found.runs].sort((a, b) => a.slot - b.slot)[0];
+      if (run) followLink(`/?project=${encodeURIComponent(run.project_id)}&view=takes`); else return refresh(id);
+    }).catch(e => setError(String(e)));
     const timer = setInterval(() => { const active = current.current; if (document.visibilityState === 'visible' && active?.state === 'ready' && active.runs.some(run => ['pending', 'active'].includes(run.status) && !run.error)) void refresh(active.id).catch(e => setError(String(e))); }, 5000);
     return () => { sequence.current++; clearInterval(timer); if (refreshTimer.current) clearTimeout(refreshTimer.current); };
   }, []);

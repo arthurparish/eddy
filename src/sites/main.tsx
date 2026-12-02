@@ -1,6 +1,7 @@
 import '../styles.css';
 import './sites.css';
 import '../editor/editorShell.css';
+import './takes.css';
 
 const root = document.getElementById('root')!;
 async function start() {

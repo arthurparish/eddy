@@ -124,6 +124,7 @@ import { EditorDialog } from './editor/EditorDialog';
 import { AppMenu, followLink } from './editor/AppMenu';
 import { ColourField, ImageElementPreview, ImageSourceField, NumberField, ShapeElementPreview, TextContentField } from './editor/InspectorFields';
 const ScriptPanel = lazy(() => import('./sites/ScriptPanel').then(module => ({ default: module.ScriptPanel })));
+const Takes = lazy(() => import('./sites/Takes').then(module => ({ default: module.Takes })));
 
 export type { EditorPreviewHandle, ServerWorkspace } from './editor/editorTypes';
 
@@ -206,6 +207,8 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const [rightPane, setRightPane] = useState<'inspector' | 'layers'>('inspector');
   // Dialogs that replaced the left rail's panes. Their content stays mounted while closed.
   const [dialog, setDialog] = useState<'versions' | 'media' | 'audio' | null>(null);
+  // Takes (every take of the project's round) or Tweak (this editor). The editor stays mounted under Takes.
+  const [view, setView] = useState<'takes' | 'tweak'>(server.initialView ?? 'tweak');
   // Audio & speech loads on first open and then stays mounted, as the Script pane did.
   const [audioLoaded, setAudioLoaded] = useState(false);
   const [canvasZoom, setCanvasZoom] = useState('fit');
@@ -1621,7 +1624,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   });
 
   return (
-    <EditorShell readOnly={serverReadOnly} workspaceClassName={`studio-workspace editor-workspace is-tab-${rightPane}`} onExit={server.onExit}
+    <EditorShell readOnly={serverReadOnly} workspaceClassName={`studio-workspace editor-workspace is-tab-${rightPane} ${view === 'takes' ? 'is-takes' : ''}`} onExit={server.onExit}
       title={<>
         <input key={canonicalProjectTitle} className="project-title" defaultValue={canonicalProjectTitle} disabled={serverReadOnly} maxLength={200} aria-label="Project name" title="Rename project" onBlur={(event) => {
           const name = event.currentTarget.value.trim();
@@ -1654,7 +1657,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         <Popover className="editor-settings" accessibleLabel="Project settings" label={<><span aria-hidden="true">⚙</span><span className="editor-wide-only"> {composition.width}×{composition.height} · {composition.fps}fps · {+(composition.duration / composition.fps).toFixed(2)}s</span></>}>
           <ProjectSettings serverReadOnly={serverReadOnly} resolutionName={resolutionName} commit={commit} composition={composition} commitContinuous={commitContinuous} endContinuous={endContinuous} reframeMode={reframeMode} playingRef={playingRef} pausePlayback={pausePlayback} setReframeMode={setReframeMode} centreWorking={centreWorking} centreCamera={centreCamera} canvasZoom={canvasZoom} setCanvasZoom={setCanvasZoom} />
         </Popover>
-        <span className="editor-view-switch" role="group" aria-label="View"><button type="button" disabled title="The takes grid arrives in a later update">Takes</button><button type="button" aria-pressed="true">Tweak</button></span>
+        <span className="editor-view-switch" role="group" aria-label="View"><button type="button" aria-pressed={view === 'takes'} onClick={() => { pausePlayback(); setView('takes'); }}>Takes</button><button type="button" aria-pressed={view === 'tweak'} onClick={() => setView('tweak')}>Tweak</button></span>
         <button type="button" className="editor-wide-only" disabled={serverReadOnly || server.projectBusy || saveState.kind !== 'saved' || !server.onCreateCheckpoint} onClick={saveVersion}>Save version</button>
         <Popover className="editor-export" panelClassName="editor-export-panel" accessibleLabel="Export MP4 options" title="Export MP4" label="Export">{server.exportPanel}</Popover>
         <AppMenu items={[
@@ -1772,6 +1775,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} timelineBase={timelineBase} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
         </Profiler>
         <section className="editor-ask-dock" aria-label="Agent">{activity}</section>
+        {view === 'takes' && <div className="takes-host"><Suspense fallback={<p className="take-status" role="status">Loading takes…</p>}><Takes projectId={workspaceId} composition={composition} onTweak={id => id === workspaceId ? setView('tweak') : server.onOpenProject?.(id, 'tweak')} /></Suspense></div>}
     </EditorShell>
   );
 };

@@ -27,6 +27,9 @@ export type EditorServerProps = {
   viewStatus?: ReactNode;
   onShowHistory: () => void;
   uploadImage: (file: File) => Promise<string>;
+  // Which view the editor opens in, and how it opens another project (a take) in a given view.
+  initialView?: 'takes' | 'tweak';
+  onOpenProject?: (projectId: string, view: 'takes' | 'tweak') => void;
 };
 
 export type SaveStateKind = 'saved' | 'saving' | 'network' | 'auth' | 'lock-lost' | 'conflict' | 'server-error';
