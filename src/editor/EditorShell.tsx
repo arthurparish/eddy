@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import './editorShell.css';
 
 export type EditorShellProps = {
   readOnly: boolean;

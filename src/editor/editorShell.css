@@ -13,6 +13,7 @@
 .sites-editor .editor-title .project-title { flex: 0 1 260px; min-width: 60px; height: 30px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #eceef1; font: 600 14px/1.2 "Hanken Grotesk", system-ui, sans-serif; text-overflow: ellipsis; }
 .sites-editor .editor-title .project-title:hover:not(:disabled), .sites-editor .editor-title .project-title:focus { border-color: #343b46; background: #0b0d10; }
 .sites-editor .editor-title .workspace-status { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid #262c35; border-radius: 999px; background: none; box-shadow: none; white-space: nowrap; }
+.sites-editor .editor-title .agent-flag { position: static; flex: none; }
 .sites-editor .editor-title .workspace-status b { font-size: 12px; font-weight: 500; }
 .sites-editor .editor-title .workspace-status small { max-width: 220px; }
 .sites-editor .editor-title .workspace-status button { min-height: 22px; padding: 1px 7px; font-size: 12px; }

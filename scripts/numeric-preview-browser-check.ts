@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -73,7 +75,7 @@ try {
   await type('Width','777','Escape');await type('Width','','Enter');assert.equal((await workspace()).document.elements[0].base.width,180);
   await type('X','-12.5');await saved(doc=>doc.elements[0].base.x===-12.5);await undo();await saved(doc=>doc.elements[0].base.x===30);
   await type('Width','5e');assert.equal((await workspace()).document.elements[0].base.width,180);checks.push('Real signed decimal typing commits once; incomplete exponent never reaches source');
-  await page.evaluate("if(document.querySelector('[aria-label=\"Project controls\"]').getAttribute('aria-expanded')!=='true')document.querySelector('[aria-label=\"Project controls\"]').click()");await type('Canvas width','500');await saved(doc=>doc.width===500);await undo();await saved(doc=>doc.width===640);
+  await page.evaluate("(b=>b.getAttribute('aria-expanded')!=='true'&&b.click())(document.querySelector('[aria-label=\"Project settings\"]'))");await type('Canvas width','500');await saved(doc=>doc.width===500);await undo();await saved(doc=>doc.width===640);
   for(const value of ['5','9000',''])await type('Canvas width',value);assert.equal((await workspace()).document.width,640);checks.push('Canvas bounds apply only to completed values; Escape/blank/out-of-range drafts preserve saved source');
   await type('Top right X','2');await wait("document.querySelector('.stage-viewport [data-media-error]')?.textContent.includes('projective horizon')");await saved(doc=>doc.elements[0].perspective.topRight.x===2);await shot('error-before-correction');
   await type('Top right X','180');await saved(doc=>doc.elements[0].perspective.topRight.x===180);await wait(ready);
@@ -81,7 +83,7 @@ try {
   await type('Top right X','2');await wait("!!document.querySelector('.stage-viewport [data-media-error]')");await saved(doc=>doc.elements[0].perspective.topRight.x===2);await undo();await saved(doc=>doc.elements[0].perspective.topRight.x===180);await wait(ready);checks.push('Docked error recovers through actual corner correction and Undo; frame 17 and selected Inspector retained');
   await click('Play');await wait("Number(document.querySelector('[aria-label=\"Current frame\"]').value)>17");await click('Pause');checks.push('Recovered Player reconnects transport and playback listeners');
   await shot('recovered-editor');
-  await click('Script controls');await page.evaluate("document.querySelector('.script-segment details').open=true");
+  await wait(menuItem('Audio & speech…'));await page.evaluate("document.querySelector('.script-segment details').open=true");
   await type('Segment 1 inFrame','5');await saved(doc=>doc.script.segments[0].range.inFrame===5);await undo();await saved(doc=>doc.script.segments[0].range.inFrame===0);
   await type('Segment 1 outFrame','50');await saved(doc=>doc.script.segments[0].range.outFrame===50);await undo();await saved(doc=>doc.script.segments[0].range.outFrame===30);checks.push('Script range fields apply complete values with one Undo');
   // The actual detached preview receives document corrections over its existing channel.

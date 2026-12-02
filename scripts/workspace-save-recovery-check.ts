@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import os from 'node:os';
@@ -80,8 +82,7 @@ try {
   const after = await page.evaluate("({project:new URLSearchParams(location.search).get('project'),title:document.querySelector('[aria-label=\"Project name\"]')?.value})");
   check('late save acknowledgement cannot replace another open project', () => { assert.equal(after.project, b.document.id); assert.equal(after.title, 'Project B'); });
   await page.goto({ url: origin + '/?project=' + b.document.id, timeout: 30000 }); await wait("!!document.querySelector('.sites-editor')");
-  await click('Agent controls');
-  await page.evaluate("window.holdStatus=true;window.actualFetch=window.fetch;window.fetch=(url,options)=>window.holdStatus&&String(url).endsWith('/status')?Promise.reject(new Error('Hold observations during hydration retry')):window.actualFetch(url,options)");
+    await page.evaluate("window.holdStatus=true;window.actualFetch=window.fetch;window.fetch=(url,options)=>window.holdStatus&&String(url).endsWith('/status')?Promise.reject(new Error('Hold observations during hydration retry')):window.actualFetch(url,options)");
   const enterBrief = () => page.evaluate("(()=>{const input=document.querySelector('[aria-label=\"Changes for agent\"]');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Try the same brief again');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await enterBrief(); await click('Copy request for agent');
   await wait("document.querySelector('[role=alert]')?.textContent.includes('Injected hydration failure')");

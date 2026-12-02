@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// @ts-ignore Shared editor-shell helpers.
+import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -54,7 +56,7 @@ try {
     }
   };
   await wait("!!document.querySelector('.sites-editor')");
-  assert.equal(await page.evaluate("document.querySelector('.sites-export').closest('.control-panel')!==null"), true, 'Export belongs to Project controls.');
+  assert.equal(await page.evaluate("document.querySelector('.sites-export').closest('.editor-export-panel')!==null"), true, 'Export belongs to the title bar Export popover.');
   await page.evaluate("document.querySelector('.sites-export button').click()");
   const requestedBy = Date.now() + 10000;
   while (!revisionRequested) { assert.ok(Date.now() < requestedBy, 'Export must request its pinned revision.'); await new Promise(resolve => setTimeout(resolve, 50)); }
@@ -98,12 +100,11 @@ try {
   await page.evaluate("document.querySelector('.sites-export button').click()");
   const buildDeadline = Date.now() + 10000;
   while (!buildRequested) { assert.ok(Date.now() < buildDeadline, 'Export must request the selected immutable run build.'); await new Promise(resolve => setTimeout(resolve, 50)); }
-  await wait("document.querySelector('button[aria-label=\"History controls\"]')?.disabled===false");
-  await page.evaluate("document.querySelector('[aria-label=\"History controls\"]').click()");
+  await wait(`${dialogOpen('Versions')}||${menuItem('Versions…')}`);
   await wait("!!document.querySelector('.sites-revisions li button:not(:disabled)')");
   await page.evaluate("document.querySelector('.sites-revisions li button').click()");
   await wait("document.querySelector('[aria-label=\"Visible composition\"]')?.textContent.includes('Revision')");
-  await page.evaluate("document.querySelector('[aria-label=\"Project controls\"] button[aria-label=\"Project controls\"]').click()");
+  await page.evaluate(closeDialog('Versions'));
   holdBuild = false; releaseBuild!();
   await wait("!!document.querySelector('.sites-export a') || !!document.querySelector('.sites-export [role=alert]')", 120000);
   const selectedOutput = await page.evaluate("({name:document.querySelector('.sites-export a')?.download,error:document.querySelector('.sites-export [role=alert]')?.textContent})");

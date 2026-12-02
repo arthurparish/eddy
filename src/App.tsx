@@ -1607,7 +1607,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
             serverReadOnly ? 'Read-only workspace' : 'Editable workspace',
           ].filter(Boolean).join('\n')}
         >
-          <b>{server.agentActive ? 'Agent changes · Editing paused' : saveState.kind === 'saved' ? serverReadOnly ? 'Read only' : 'Saved' : saveState.label}</b>
+          {server.agentActive && <i className="agent-flag" aria-label="Agent changes" />}<b>{server.agentActive ? 'Agent changes · Editing paused' : saveState.kind === 'saved' ? serverReadOnly ? 'Read only' : 'Saved' : saveState.label}</b>
           {saveState.kind === 'server-error' && <small>{saveState.detail}</small>}
           {recoveryUnavailable && <small role="alert">Browser recovery storage is unavailable. Keep this tab open until saved, or export local JSON.</small>}
           {['network', 'server-error'].includes(saveState.kind) && <button onClick={() => setSaveAttempt((attempt) => attempt + 1)}>Retry save</button>}
