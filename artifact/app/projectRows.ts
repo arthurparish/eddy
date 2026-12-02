@@ -32,16 +32,39 @@ export function tables(db: SqlDatabase) { return rows(db, "SELECT name FROM sqli
 export function unplaced(db: SqlDatabase) { return tables(db).filter(t => !(t in byProject) && !bySession.has(t) && !sharedTables.has(t) && !derived.has(t) && t !== 'storage_usage'); }
 export function appliedMigrations(db: SqlDatabase) { return rows(db, 'SELECT name FROM local_migrations').values.map(r => String(r[0])); }
 
-/** Every unit in the store, keyed by project id or SHARED. Rows whose project cannot be found are shared. */
-export function partition(db: SqlDatabase): Map<string, Unit> {
+const literal = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+/** Rows of `table` that can belong to the given units, as a WHERE clause (the full partition then assigns them). */
+function within(table: string, only: Set<string>) {
+  const ids = [...only].filter(id => id !== SHARED).map(literal).join(',') || 'NULL', shared = only.has(SHARED);
+  if (table in byProject) { const column = quote(byProject[table]); return `${column} IN (${ids})${shared ? ` OR ${column} IS NULL OR ${column} = ''` : ''}`; }
+  if (bySession.has(table)) return `session_id IN (SELECT id FROM composition_sessions WHERE project_id IN (${ids}))${shared ? ' OR session_id IS NULL OR session_id NOT IN (SELECT id FROM composition_sessions)' : ''}`;
+  if (table === 'storage_usage') return `(scope = 'project' AND id IN (${ids}))${shared ? " OR scope <> 'project' OR scope IS NULL OR id IS NULL OR id = ''" : ''}`;
+  return shared ? '1' : '0';
+}
+
+/** The unit a stored row belongs to (by table and rowid), or undefined when the row is gone. */
+export function unitOf(db: SqlDatabase, table: string, rowid: number): string | undefined {
+  if (derived.has(table)) return SHARED;
+  const one = (sql: string) => { const result = db.exec(sql)[0]; return result ? result.values[0] : undefined; };
+  const id = (value: Value | undefined) => typeof value === 'string' && value ? value : SHARED;
+  const where = `rowid = ${Math.trunc(rowid)}`;
+  if (table in byProject) { const row = one(`SELECT ${quote(byProject[table])} FROM ${quote(table)} WHERE ${where}`); return row && id(row[0]); }
+  if (bySession.has(table)) { const row = one(`SELECT (SELECT project_id FROM composition_sessions WHERE id = t.session_id) FROM ${quote(table)} t WHERE ${where}`); return row && id(row[0]); }
+  if (table === 'storage_usage') { const row = one(`SELECT scope, id FROM storage_usage WHERE ${where}`); return row && (row[0] === 'project' ? id(row[1]) : SHARED); }
+  return SHARED;
+}
+
+/** Every unit in the store, keyed by project id or SHARED. Rows whose project cannot be found are shared. With `only`,
+ *  just those units, each exactly as the full partition would make it. */
+export function partition(db: SqlDatabase, only?: Set<string>): Map<string, Unit> {
   const missing = unplaced(db); if (missing.length) throw new Error(`Storage does not know where to keep table(s) ${missing.join(', ')}.`);
   const migrations = appliedMigrations(db), units = new Map<string, Unit>();
   const unit = (id: string) => { let u = units.get(id); if (!u) units.set(id, u = { format: 'eddy-store-unit', formatVersion: 1, unit: id, migrations, tables: {} }); return u; };
-  const sessions = new Map(rows(db, 'SELECT id, project_id FROM composition_sessions').values.map(r => [String(r[0]), String(r[1])]));
-  for (const id of rows(db, 'SELECT id FROM projects').values.map(r => String(r[0]))) unit(id);
+  const sessions = new Map(rows(db, `SELECT id, project_id FROM composition_sessions${only ? ` WHERE ${within('composition_sessions', only)} OR id IN (SELECT session_id FROM (${[...bySession].map(t => `SELECT session_id FROM ${quote(t)} WHERE ${within(t, only)}`).join(' UNION ')}))` : ''}`).values.map(r => [String(r[0]), String(r[1])]));
+  for (const id of rows(db, `SELECT id FROM projects${only ? ` WHERE id IN (${[...only].map(literal).join(',')})` : ''}`).values.map(r => String(r[0]))) unit(id);
   for (const table of tables(db)) {
     if (derived.has(table)) continue;
-    const { columns, values } = rows(db, `SELECT * FROM ${quote(table)} ORDER BY rowid`);
+    const { columns, values } = rows(db, `SELECT * FROM ${quote(table)}${only ? ` WHERE ${within(table, only)}` : ''} ORDER BY rowid`);
     const at = (name: string) => columns.indexOf(name);
     const owner = table in byProject ? (r: Value[]) => r[at(byProject[table])]
       : bySession.has(table) ? (r: Value[]) => sessions.get(String(r[at('session_id')])) ?? null
@@ -52,7 +75,8 @@ export function partition(db: SqlDatabase): Map<string, Unit> {
       (target.tables[table] ??= { columns, rows: [] }).rows.push(row.map(store));
     }
   }
-  unit(SHARED);
+  if (!only || only.has(SHARED)) unit(SHARED);
+  if (only) for (const id of [...units.keys()]) if (!only.has(id)) units.delete(id);
   return units;
 }
 

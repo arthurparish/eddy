@@ -89,7 +89,8 @@ export function sessionCaller(rpc: (name: string, args: Record<string, unknown>)
   };
 }
 
-/** Runs a prepared nine-run comparison. Each run gets only its own grant and a memoryless Claude call. */
+/** Runs a prepared round of 1–16 takes, at most three agents at once with the rest queued. Each run gets only its own
+ *  grant and a memoryless Claude call. */
 export async function runComparisonHere(sample: Sample, id: string, log: (line: string) => void) {
   const read = async (response: Response) => {
     const type = response.headers.get('content-type') ?? '';
@@ -101,23 +102,25 @@ export async function runComparisonHere(sample: Sample, id: string, log: (line: 
   const manifest = await api(`/api/comparison-runner/${id}/manifest`, grant.token);
   const queue = manifest.runs.filter((run: any) => !['completed', 'cancelled'].includes(run.status));
   for (const run of queue) if (run.configuration.thinking && !['low', 'medium', 'high'].includes(run.configuration.thinking)) throw new Error(`Thinking level “${run.configuration.thinking}” is not available here. Use low, medium or high.`);
-  let finished = 0, failed = 0;
+  let finished = 0, failed = 0, building = 0;
+  const status = () => `Takes: ${finished} done · ${building} building · ${queue.length} queued${failed ? ` · ${failed} failed` : ''}`;
   const worker = async () => {
     for (let run = queue.shift(); run; run = queue.shift()) {
+      building++; log(status());
       const base = `/api/comparison-run/${run.id}`, model = run.configuration.model || 'claude-opus-5-5', thinking = run.configuration.thinking || 'high';
       try {
         await api(`${base}/start`, run.token, { model, thinking, runtime: 'claude-artifact|window.claude sample|requested settings; the model that answered is not verified' });
         const call: Caller = async (name, args) => { const packet = await api(`${base}/tool`, run.token, { name, arguments: args }); return packet.result; };
         const references: { label: string; image: Blob }[] = [];
         for (const asset of JSON.parse(text(await call('eddy_list_assets', {})))) if (/^image\//.test(asset.content_type)) { const image = await call('eddy_reference_image', { assetId: asset.id }).catch(() => null); if (image && !image.isError) references.push(...images(image).map(blob => ({ label: `${asset.filename} (${asset.url})`, image: blob }))); }
-        await authorComposition(sample, call, references, { model, effort: thinking as any, log: line => log(`Comparison ${finished + failed + 1}/9: ${line}`) });
+        await authorComposition(sample, call, references, { model, effort: thinking as any, log: line => log(`${status()} · ${line}`) });
         finished++;
       } catch (error: any) {
         failed++; await api(`${base}/error`, run.token, { error: String(error?.message ?? error).slice(0, 900) }).catch(() => {});
         if (['not_granted', 'usage_limit'].includes(error?.code) || error?.reason === 'usage_limit') { queue.length = 0; throw error; }
       }
-      log(`Comparison: ${finished} complete, ${failed} failed`);
+      building--; log(status());
     }
   };
-  await Promise.all([worker(), worker()]);
+  await Promise.all([worker(), worker(), worker()]);
 }

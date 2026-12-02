@@ -49,6 +49,18 @@ async function rpc(method: string, params: unknown = {}) {
 }
 const tool = (name: string, args: Record<string, unknown>): Promise<ToolResult> => rpc('tools/call', { name, arguments: args });
 
+/** The projects whose media a request will render: a project whose document it loads, every take of a take set, a
+ *  run's or a session's project. Other requests (status, lists) load nothing; a single asset loads on its own read. */
+function mediaProjects(store: SqlD1, url: string): string[] {
+  const path = new URL(url, location.origin).pathname, rows = (sql: string, id: string) => (store.sql.exec(sql.replace('?', `'${id}'`))[0]?.values ?? []).map(row => String(row[0])); // ids match [a-zA-Z0-9-]
+  let match: RegExpExecArray | null;
+  if ((match = /^\/api\/projects\/([a-zA-Z0-9-]+)\/(?:workspace|revisions)(?:\/|$)/.exec(path))) return [match[1]];
+  if ((match = /^\/api\/takes\/([a-zA-Z0-9-]+)$/.exec(path))) return [match[1], ...rows("SELECT r2.project_id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id JOIN comparison_batches b2 ON coalesce(b2.set_id, b2.id) = coalesce(b.set_id, b.id) JOIN comparison_runs r2 ON r2.batch_id = b2.id WHERE r.project_id = ?", match[1])];
+  if ((match = /^\/api\/comparisons\/runs\/([a-zA-Z0-9-]+)\/output$/.exec(path))) return rows('SELECT project_id FROM comparison_runs WHERE id = ?', match[1]);
+  if ((match = /^\/api\/composition\/sessions\/([a-zA-Z0-9-]+)/.exec(path))) return rows('SELECT project_id FROM composition_sessions WHERE id = ?', match[1]);
+  return [];
+}
+
 // The bridge's MP4 export takes the editor's export path (renderMp4): capability check, cancellation, software retry.
 async function exportMp4({ projectId, revision, quality }: { projectId: string; revision?: number; quality?: ExportQuality }, signal?: AbortSignal) {
   const saved = await json(revision === undefined ? `/api/projects/${projectId}/workspace` : `/api/projects/${projectId}/revisions/${revision}`), document = saved.document;
@@ -126,6 +138,8 @@ async function boot() {
     downloads, media: key => { const object = bucket.objects.get(key); return object ? new Blob([object.bytes as BlobPart], { type: object.httpMetadata.contentType }) : null; },
     api: async (url, init) => {
       if (!persistence.writable && !['GET', 'HEAD'].includes(init.method ?? 'GET') && !(/\/api\/mcp$/.test(url) && /"tools\/list"/.test(String(init.body)))) return Response.json({ error: 'This view is read only. Choose “Edit here instead” or reload.' }, { status: 423 });
+      // Media loads per project: a request about a project, its take set, a run or a session first loads that media.
+      await persistence.ensureMedia(mediaProjects(store, url)).catch(() => {});
       return worker.fetch(workerRequest(url, init as any), env);
     },
   });

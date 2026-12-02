@@ -4,13 +4,18 @@
 // In the artifact store each project is its own unit (`projects/<id>`), and store-wide rows are one more
 // (`eddy/shared`). A unit carries a version. A page saves a unit only if its version is still the one the page
 // loaded, checked under a short lease on `locks/<unit>`; otherwise the page stops saving and keeps its changes in
-// this browser. Only units whose rows changed are uploaded. Media objects are stored once each (`objects/`).
+// this browser. Only units whose rows changed are uploaded.
+//
+// Media is content-addressed: each distinct file's bytes are stored once (`objects/blob-<sha256>`), and each project
+// object (`objects/<key hash>`) names the blob it uses, so copying media between projects adds a document, not bytes.
+// A blob is removed with the last object that uses it. Objects saved before this keep their own parts and still load.
+// A page loads object metadata at start and a project's media bytes when that project is first used.
 //
 // Stores written before units existed hold one SQLite snapshot in `eddy/state`. Such a store is read as before and
 // converted on the first save by the editing page; the snapshot is left in place.
 import type { SqlD1, SqlDatabase } from '../platform/d1';
 import type { MemoryR2, StoredObject } from '../platform/r2';
-import { SHARED, assemble, partition, serialize, titleOf, type Migration, type Unit } from './projectRows';
+import { SHARED, assemble, partition, serialize, sharedTables, titleOf, unitOf, type Migration, type Unit } from './projectRows';
 
 type DocRef = { get(): Promise<{ exists: boolean; data(): any }>; set(data: object): Promise<void>; delete(): Promise<void>; acquire?(options: { holder: string; ttlMs: number }): Promise<{ acquired: boolean; expiresAt?: string }> };
 type Db = { doc(path: string): DocRef; collection(path: string): any };
@@ -25,6 +30,8 @@ const partBytes = 10 * 1024 * 1024, lockMs = 30_000, keptVersions = 3;
 export const durableKey = (key: string) => /^[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(key);
 const sha = async (text: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const docId = async (key: string) => (await sha(key)).slice(0, 40);
+const bytesSha = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))].map(b => b.toString(16).padStart(2, '0')).join('');
+const blobDoc = (sha256: string) => 'objects/blob-' + sha256.slice(0, 40);
 const pipe = async (bytes: Uint8Array, stream: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream as any)).arrayBuffer());
 const base64 = (bytes: Uint8Array) => { let text = ''; for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(text); };
 const unbase64 = (text: string) => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -54,6 +61,13 @@ export class Persistence {
   private local = idb();
   private timerLocal?: ReturnType<typeof setTimeout>; private timerCloud?: ReturnType<typeof setTimeout>;
   private pendingObjects = new Set<string>(); private deletedObjects = new Set<string>();
+  /** Where each stored object's bytes are: its own parts (objects saved before blobs) or a blob by sha256. */
+  private sources = new Map<string, { parts?: string[]; sha256?: string }>();
+  /** Blob sha256 -> its parts. */
+  private blobs = new Map<string, string[]>();
+  /** Rows written since the last save (operation, table, rowid), so a save serialises only the units they touch. A save
+   *  partitions the whole store when it cannot tell: the first save, a delete in a project table, a replaced database. */
+  private touched: [string, string, number][] = []; private full = true; private hooked: SqlDatabase | null = null; private writes = 0;
   private dirty = false; private saving: Promise<void> | null = null; private localWorks = true; private failures = 0;
   /** Unit -> the stored version this page's rows derive from (0: not stored yet). */
   private base = new Map<string, number>();
@@ -68,7 +82,22 @@ export class Persistence {
   readonly holder = tabHolder();
   writable = true;
   onState: (state: SaveState) => void = () => {};
-  constructor(private db: SqlD1, private bucket: MemoryR2, private caps: Caps) {}
+  constructor(private db: SqlD1, private bucket: MemoryR2, private caps: Caps) {
+    bucket.loader = async key => {
+      const source = this.sources.get(key), parts = source?.parts ?? (source?.sha256 ? this.blobs.get(source.sha256) : undefined);
+      if (!parts) throw new Error(`Stored media ${key} is unavailable.`);
+      const bytes = await this.downloadBytes(parts), object = this.bucket.objects.get(key);
+      // Keep loaded media in this browser too, so the next open needs no download.
+      if (object && this.localWorks) void this.local.putObject({ ...object, bytes, size: bytes.byteLength, lazy: false }).catch(() => {});
+      return bytes;
+    };
+  }
+  /** Loads every media object of these projects (their bytes), so they render as soon as the projects open. */
+  async ensureMedia(projectIds: Iterable<string>) {
+    const prefixes = [...new Set(projectIds)].map(id => id + '/');
+    const keys = [...this.bucket.objects.values()].filter(object => object.lazy && prefixes.some(prefix => object.key.startsWith(prefix))).map(object => object.key);
+    for (let i = 0; i < keys.length; i += 4) await Promise.all(keys.slice(i, i + 4).map(key => this.bucket.ensure(key)));
+  }
   get cloud() { return Boolean(this.caps.db && this.caps.assets); }
 
   private async uploadBytes(bytes: Uint8Array) {
@@ -170,27 +199,57 @@ export class Persistence {
     await this.loadObjects(false);
     return open(bytes);
   }
+  /** Reads object metadata only; bytes load per project (ensureMedia) or on first read (the bucket's loader). */
   private async loadObjects(onlyMissing: boolean) {
-    const docs = (await this.caps.db!.collection('objects').limit(1000).get()).docs;
-    for (const doc of docs) {
-      const { parts, ...object } = doc.data() as any;
-      if (onlyMissing && this.bucket.objects.has(object.key)) { this.pendingObjects.delete(object.key); continue; }
-      this.bucket.objects.set(object.key, { ...object, bytes: await this.downloadBytes(parts) });
+    const docs = (await this.caps.db!.collection('objects').limit(1000).get()).docs.map((doc: { data(): any }) => doc.data());
+    for (const data of docs) if (data.blob) this.blobs.set(data.sha256, data.parts);
+    for (const data of docs) {
+      if (data.blob) continue;
+      const { parts, sha256, size, ...object } = data;
+      this.sources.set(object.key, parts ? { parts } : { sha256 });
+      const present = this.bucket.objects.get(object.key);
+      if (onlyMissing && present) { this.pendingObjects.delete(object.key); if (sha256) present.sha256 ??= sha256; continue; }
+      this.bucket.objects.set(object.key, { ...object, bytes: new Uint8Array(0), size, sha256, lazy: true });
     }
   }
   private async cacheLocally(store: SqlDatabase) {
     if (!this.localWorks) return;
     try {
-      await this.local.clearObjects(); for (const object of this.bucket.objects.values()) await this.local.putObject(object);
+      await this.local.clearObjects(); for (const object of this.bucket.objects.values()) if (!object.lazy) await this.local.putObject(object);
       const image = store.export(); store.run('PRAGMA foreign_keys = ON');
       await this.local.set('image2', image); await this.local.set('meta2', this.localMeta());
     } catch { this.localWorks = false; }
   }
   private localMeta(): LocalMeta { return { format: 2, base: Object.fromEntries(this.base), dirty: this.dirty || Boolean(this.legacy), savedAt: new Date().toISOString() }; }
 
+  private hook() {
+    const sql = this.db.sql as SqlDatabase & { updateHook?: (callback: ((operation: string, database: string, table: string, rowid: number) => void) | null) => void; export(): Uint8Array };
+    if (this.hooked === sql) return;
+    this.full = true; this.touched = []; this.hooked = null;
+    if (typeof sql.updateHook !== 'function') return;
+    const install = () => sql.updateHook!((operation, _database, table, rowid) => { if (this.touched.length >= 20_000) this.full = true; else if (!this.full) this.touched.push([String(operation).toLowerCase(), table, rowid]); });
+    // sql.js reopens the connection in export(), which drops the hook: put it back after every export.
+    const exportImage = sql.export.bind(sql);
+    sql.export = () => { try { return exportImage(); } finally { install(); } };
+    install(); this.hooked = sql;
+  }
+  /** The units the writes since the last save touched, or undefined when only a full partition is safe. */
+  private touchedUnits(touched: [string, string, number][]): Set<string> | undefined {
+    // Writes the hook did not see (it was lost) cannot be attributed: partition everything.
+    if (this.full || this.hooked !== this.db.sql || this.writes > 0 && !touched.length) return undefined;
+    const units = new Set<string>();
+    for (const [operation, table, rowid] of touched) {
+      if (sharedTables.has(table)) { units.add(SHARED); continue; }
+      if (operation === 'delete') return undefined;
+      const unit = unitOf(this.db.sql, table, rowid); if (unit === undefined) return undefined;
+      units.add(unit);
+    }
+    return units;
+  }
   start() {
-    this.db.onWrite = () => this.changed();
-    this.bucket.onPut = object => { if (!durableKey(object.key)) return; this.deletedObjects.delete(object.key); this.pendingObjects.add(object.key); if (this.localWorks) void this.local.putObject(object).catch(() => {}); this.changed(); };
+    this.hook();
+    this.db.onWrite = () => { this.writes++; this.changed(); };
+    this.bucket.onPut = object => { if (!durableKey(object.key)) return; object.sha256 = undefined; this.deletedObjects.delete(object.key); this.pendingObjects.add(object.key); if (this.localWorks) void this.local.putObject(object).catch(() => {}); this.changed(); };
     this.bucket.onDelete = key => { if (!durableKey(key)) return; this.pendingObjects.delete(key); this.deletedObjects.add(key); if (this.localWorks) void this.local.deleteObject(key).catch(() => {}); this.changed(); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { void this.saveLocal(); void this.flush(); } });
     if (this.dirty) this.changed(); else this.onState({ status: this.cloud ? 'saved' : 'local' });
@@ -256,21 +315,32 @@ export class Persistence {
         for (const doc of (await db.collection('projects').limit(1000).get()).docs) this.base.set(doc.id, doc.data().version);
         const shared = await db.doc('eddy/shared').get(); if (shared.exists) this.base.set(SHARED, shared.data().version);
       }
-      // Media first: a unit never refers to media that is not stored.
+      // Media first: a unit never refers to media that is not stored. Bytes already stored (the same file in another
+      // project, or a copy) are not uploaded again.
       for (const key of objects) {
-        const object = this.bucket.objects.get(key); if (!object) continue;
-        const { bytes, ...rest } = object;
-        await db.doc('objects/' + await docId(key)).set({ ...rest, size: bytes.byteLength, parts: await this.uploadBytes(bytes) });
+        const object = this.bucket.objects.get(key); if (!object || object.lazy) continue;
+        const { bytes, lazy: _lazy, size: _size, sha256: _sha, ...rest } = object, sha256 = await bytesSha(bytes);
+        if (!this.blobs.has(sha256)) {
+          const stored = await db.doc(blobDoc(sha256)).get();
+          if (stored.exists && stored.data().sha256 === sha256) this.blobs.set(sha256, stored.data().parts);
+          else { const parts = await this.uploadBytes(bytes); await db.doc(blobDoc(sha256)).set({ blob: true, sha256, size: bytes.byteLength, parts }); this.blobs.set(sha256, parts); }
+        }
+        const previous = this.sources.get(key);
+        await db.doc('objects/' + await docId(key)).set({ ...rest, size: bytes.byteLength, sha256 });
+        object.sha256 = sha256; this.sources.set(key, { sha256 });
+        if (previous?.parts) retired.push(...previous.parts);
         this.pendingObjects.delete(key);
       }
-      const units = partition(this.db.sql), present = new Set(units.keys());
+      if (this.hooked !== this.db.sql) this.hook();
+      const touched = this.touched, only = converting ? undefined : this.touchedUnits(touched); this.touched = []; this.full = false; this.writes = 0;
+      const units = partition(this.db.sql, only), present = new Set(units.keys());
       // Shared rows last: they hold store-wide totals over the projects.
-      for (const unit of [...[...units.keys()].filter(u => u !== SHARED), SHARED]) {
+      for (const unit of [...[...units.keys()].filter(u => u !== SHARED), ...(units.has(SHARED) ? [SHARED] : [])]) {
         const value = units.get(unit)!, text = serialize(value), hash = await sha(text);
         if (this.savedHash.get(unit) !== hash) await this.writeUnit(unit, value, text, hash, retired);
       }
       // A project whose rows are gone keeps its last saved copy, marked deleted.
-      for (const unit of [...this.known]) if (!present.has(unit) && unit !== SHARED) await this.writeUnit(unit, null, null, null, retired);
+      for (const unit of [...(only ?? this.known)]) if (this.known.has(unit) && !present.has(unit) && unit !== SHARED) await this.writeUnit(unit, null, null, null, retired);
       if (converting) {
         await db.doc('eddy/meta').set({ format: 2, convertedAt: new Date().toISOString(), convertedFromGeneration: converting.generation, holder: this.holder });
         const state = await db.doc('eddy/state').get();
@@ -281,14 +351,25 @@ export class Persistence {
       this.failures = 0;
       for (const key of removed) {
         const ref = db.doc('objects/' + await docId(key)), doc = await ref.get();
-        if (doc.exists) { const stored = doc.data().parts as string[]; await ref.delete(); for (const id of stored) await this.caps.assets!.delete(id).catch(() => {}); }
+        if (doc.exists) {
+          const { parts, sha256 } = doc.data() as { parts?: string[]; sha256?: string };
+          await ref.delete(); this.sources.delete(key);
+          for (const id of parts ?? []) await this.caps.assets!.delete(id).catch(() => {});
+          // The last object using a blob takes it along. The store is asked too, since this page may not list every object.
+          if (sha256 && ![...this.bucket.objects.values()].some(object => object.sha256 === sha256)
+            && (await db.collection('objects').where('sha256', '==', sha256).limit(3).get()).docs.every((other: { data(): any }) => other.data().blob)) {
+            const blob = db.doc(blobDoc(sha256)), stored = await blob.get();
+            if (stored.exists) { await blob.delete(); for (const id of stored.data().parts as string[]) await this.caps.assets!.delete(id).catch(() => {}); }
+            this.blobs.delete(sha256);
+          }
+        }
         this.deletedObjects.delete(key);
       }
       for (const id of retired) await this.caps.assets!.delete(id).catch(() => {});
       await this.saveLocal();
       this.onState({ status: this.dirty ? 'pending' : 'saved' });
     } catch (error: any) {
-      this.dirty = true;
+      this.dirty = true; this.full = true;
       if (error instanceof StaleCopy) {
         // Never overwrite newer work. This browser keeps its copy; a reload opens the saved one or offers this one.
         this.writable = false;

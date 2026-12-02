@@ -21,7 +21,7 @@ const shim = `<script>(() => {
   window.confirm = () => false; window.open = () => null;
 })()</script>`;
 export async function artifactViewer({ port = 0, root = 'dist-artifact', extra = {} } = {}) {
-  const docs = new Map(), blobs = new Map(), leases = new Map(), apiHits = [], viewer = { useScript: '' };
+  const docs = new Map(), blobs = new Map(), leases = new Map(), apiHits = [], blobReads = [], viewer = { useScript: '' };
   const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, 'http://x'), send = (value, type = 'application/json') => { response.writeHead(200, { 'Content-Type': type, ...(type === 'text/html' ? { 'Content-Security-Policy': policy } : {}) }); response.end(Buffer.isBuffer(value) || type !== 'application/json' ? value : JSON.stringify(value)); };
     const chunks = []; for await (const chunk of request) chunks.push(chunk); const body = Buffer.concat(chunks);
@@ -29,7 +29,7 @@ export async function artifactViewer({ port = 0, root = 'dist-artifact', extra =
     if (url.pathname === '/') { response.writeHead(302, { Location: '/_f/1/' }).end(); return; }
     if (url.pathname.startsWith('/_f/1/')) url.pathname = url.pathname.slice(5);
     if (url.pathname.startsWith('/api/') || url.pathname === '/source-compiler.js') { apiHits.push(url.pathname); response.writeHead(404).end(); return; }
-    if (url.pathname.startsWith('/_blob/')) { const blob = blobs.get(url.pathname.slice(7)); if (!blob) { response.writeHead(404).end(); return; } response.writeHead(200, { 'Content-Type': blob.type }); response.end(blob.body); return; }
+    if (url.pathname.startsWith('/_blob/')) { blobReads.push(url.pathname.slice(7)); const blob = blobs.get(url.pathname.slice(7)); if (!blob) { response.writeHead(404).end(); return; } response.writeHead(200, { 'Content-Type': blob.type }); response.end(blob.body); return; }
     if (url.pathname === '/mock/upload') { const id = crypto.randomUUID().replaceAll('-', ''); blobs.set(id, { type: request.headers['x-type'], body }); return send({ id, url: '/_blob/' + id }); }
     if (url.pathname.startsWith('/mock/')) {
       const input = JSON.parse(body), op = url.pathname.slice(6), id = input.path?.split('/').at(-1);
@@ -47,5 +47,5 @@ export async function artifactViewer({ port = 0, root = 'dist-artifact', extra =
     } catch { response.writeHead(404).end(); }
   });
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
-  Object.assign(viewer, { origin: `http://127.0.0.1:${server.address().port}`, docs, blobs, leases, apiHits, close: () => { server.closeAllConnections(); return new Promise(r => server.close(r)); } }); return viewer;
+  Object.assign(viewer, { origin: `http://127.0.0.1:${server.address().port}`, docs, blobs, leases, apiHits, blobReads, close: () => { server.closeAllConnections(); return new Promise(r => server.close(r)); } }); return viewer;
 }

@@ -1,5 +1,6 @@
 // Cloudflare R2's object API over an in-process map. `store` hooks let a host persist durable objects.
-export type StoredObject = { key: string; bytes: Uint8Array; etag: string; uploaded: number; httpMetadata: Record<string, string>; customMetadata: Record<string, string> };
+// A lazy object is known by its metadata (size, sha256) until its bytes are first read through `loader`.
+export type StoredObject = { key: string; bytes: Uint8Array; etag: string; uploaded: number; httpMetadata: Record<string, string>; customMetadata: Record<string, string>; size?: number; sha256?: string; lazy?: boolean };
 type Body = ArrayBuffer | ArrayBufferView | string | Blob | ReadableStream<Uint8Array> | null;
 type PutOptions = { httpMetadata?: Record<string, string>; customMetadata?: Record<string, string>; onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string } };
 
@@ -22,7 +23,7 @@ async function tag(bytes: Uint8Array) {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))].slice(0, 16).map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 const describe = (object: StoredObject) => ({
-  key: object.key, version: object.etag, size: object.bytes.byteLength, etag: object.etag, httpEtag: `"${object.etag}"`, uploaded: new Date(object.uploaded),
+  key: object.key, version: object.etag, size: object.lazy ? object.size ?? 0 : object.bytes.byteLength, etag: object.etag, httpEtag: `"${object.etag}"`, uploaded: new Date(object.uploaded),
   httpMetadata: { ...object.httpMetadata }, customMetadata: { ...object.customMetadata }, checksums: {}, storageClass: 'Standard',
   writeHttpMetadata(headers: Headers) { if (object.httpMetadata.contentType) headers.set('content-type', object.httpMetadata.contentType); },
 });
@@ -42,6 +43,24 @@ export class MemoryR2 {
   objects = new Map<string, StoredObject>();
   private uploads = new Map<string, { key: string; options?: PutOptions; parts: Map<number, Uint8Array> }>();
   onPut: (object: StoredObject) => void = () => {};
+  /** Fetches a lazy object's bytes; set by the host that stores media outside this map. */
+  loader: ((key: string) => Promise<Uint8Array>) | null = null;
+  private loading = new Map<string, Promise<StoredObject | undefined>>();
+  /** The object with its bytes, loading them once if it is lazy. */
+  async ensure(key: string): Promise<StoredObject | undefined> {
+    const object = this.objects.get(key); if (!object?.lazy) return object;
+    let pending = this.loading.get(key);
+    if (!pending) {
+      pending = (async () => {
+        if (!this.loader) throw new Error(`Media ${key} is not loaded.`);
+        const bytes = await this.loader(key), current = this.objects.get(key);
+        if (current === object) this.objects.set(key, { ...object, bytes, size: bytes.byteLength, lazy: false });
+        return this.objects.get(key);
+      })().finally(() => this.loading.delete(key));
+      this.loading.set(key, pending);
+    }
+    return pending;
+  }
   onDelete: (key: string) => void = () => {};
   private async save(key: string, bytes: Uint8Array, options: PutOptions = {}) {
     const etag = await tag(bytes), existing = this.objects.get(key), guard = options.onlyIf;
@@ -53,7 +72,7 @@ export class MemoryR2 {
   }
   async put(key: string, body: Body, options?: PutOptions) { return this.save(key, await read(body), options); }
   async head(key: string) { const object = this.objects.get(key); return object ? describe(object) : null; }
-  async get(key: string, options?: { range?: { offset?: number; length?: number; suffix?: number } }) { const object = this.objects.get(key); return object ? withBody(object, options?.range) : null; }
+  async get(key: string, options?: { range?: { offset?: number; length?: number; suffix?: number } }) { const object = await this.ensure(key); return object ? withBody(object, options?.range) : null; }
   async delete(keys: string | string[]) { for (const key of [keys].flat()) if (this.objects.delete(key)) this.onDelete(key); }
   async list(options: { prefix?: string; cursor?: string; limit?: number; startAfter?: string; include?: string[] } = {}) {
     const limit = Math.min(options.limit ?? 1000, 1000), after = options.cursor ?? options.startAfter ?? '';
