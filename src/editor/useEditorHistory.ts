@@ -6,7 +6,7 @@ type HistoryState<T> = {
   future: T[];
 };
 
-type HistoryUpdate<T> = T | ((current: T) => T);
+export type HistoryUpdate<T> = T | ((current: T) => T);
 
 const HISTORY_LIMIT = 100;
 export const useEditorHistory = <T,>(initialValue: T) => {
