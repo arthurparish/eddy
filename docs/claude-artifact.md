@@ -15,7 +15,7 @@ survives republishing. One page edits at a time; other views open read only.
 | `objects/<hash>` | One media object each |
 | `locks/<projectId>`, `locks/shared` | Short save leases (no body of interest) |
 | `eddy/meta` | `format: 2` once the store uses project documents |
-| `eddy/state` | The single snapshot used before 2 Dec 2026, kept as it was; `movedTo: "projects"` after conversion |
+| `eddy/state` | The single snapshot used before 2 Dec 2026. Retired: `parts` deliberately names no asset, so a page still running older code fails to open instead of writing there; the last snapshot is `snapshotParts` (also on the `project-backups` branch) |
 | `eddy/page` | Heartbeat of the page answering the bridge (see below) |
 
 A page saves a project only if its `version` is still the one the page loaded: it takes the project's lease, reads the
