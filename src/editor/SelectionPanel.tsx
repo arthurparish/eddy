@@ -106,8 +106,8 @@ export const SelectionPanel = ({ rightPane, serverReadOnly, selectedIds, alignSe
       <NumberField label="Layer position" min={1} max={selectedLayerCount} step={1} unit={`of ${selectedLayerCount}`} value={selectedLayerPosition} onChange={value => commitContinuous(`layer:${selectedElement.id}`, current => setLayerPosition(current, selectedElement.id, value))} onEditEnd={() => endContinuous(`layer:${selectedElement.id}`)} />
       {canBlendElement(selectedElement.kind) && <label className="text-field"><span>Blend / Composite</span><MenuSelect aria-label="Blend / Composite" disabled={selectedElement.locked} value={selectedElement.blendMode ?? 'normal'} onChange={event => updateSingle(selectedElement.id, element => ({ ...element, blendMode: event.target.value === 'normal' ? undefined : event.target.value as BlendMode }))}>{BLEND_MODES.map(mode => <option key={mode} value={mode}>{mode[0].toUpperCase() + mode.slice(1)}</option>)}</MenuSelect></label>}
     </section>}
-  
-  
+
+
     {canPerspectiveElement(selectedElement.kind)&&<PerspectiveControls key={selectedElement.id} element={selectedElement} disabled={serverReadOnly||selectedElement.locked} focused={perspectiveEditId===selectedElement.id}
       onChange={(perspective,continuous)=>updateSingle(selectedElement.id,element=>({...element,perspective}),continuous?`perspective:${selectedElement.id}:fields`:undefined)} onEnd={()=>endContinuous(`perspective:${selectedElement.id}:fields`)} onReset={()=>commit(current=>resetPerspective(current,selectedElement.id))}
       onFocus={()=>{if(perspectiveEditId){endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);return;}pausePlayback();setReframeMode(false);finishPolygon();if(maskEditId)endContinuous(`mask:${maskEditId}:geometry`);setMaskEditId(null);if(pathEditId)endContinuous(`path:${pathEditId}:nodes`);setPathEditId(null);setPerspectiveContentsId(null);setPerspectiveEditId(selectedElement.id);}}
@@ -245,8 +245,8 @@ export const SelectionPanel = ({ rightPane, serverReadOnly, selectedIds, alignSe
       <label className="text-field"><span>Follow path</span><MenuSelect value={selectedElement.motionPathId ?? ''} onChange={(event) => updateSingle(selectedElement.id, (element) => ({ ...element, motionPathId: event.target.value || undefined, base: { ...element.base, pathProgress: event.target.value ? 1 : 0 } }))}><option value="">None</option>{composition.paths?.map((path) => <option key={path.id} value={path.id}>{path.name}</option>)}</MenuSelect></label>
       <p className="section-note">Animate Path progress to move this element along the selected route.</p>
     </section>}
-  
-  
+
+
     {selectedElement.kind === 'text' && <TypographyControls key={selectedElement.id} element={selectedElement} frame={frame} disabled={serverReadOnly || selectedElement.locked} onChange={next => { const current=compositionRef.current; validateDocument({...current,elements:current.elements.map(element=>element.id===next.id?next:element)}); updateSingle(selectedElement.id, () => next, `typography:${selectedElement.id}`); }} onEditEnd={() => endContinuous(`typography:${selectedElement.id}`)} />}
     {selectedElement.kind === 'text' && selectedElement.textAppearance && <section>
       <h3>Typography</h3>
@@ -259,13 +259,13 @@ export const SelectionPanel = ({ rightPane, serverReadOnly, selectedIds, alignSe
       <ColourField label="Mix colour" value={selectedElement.textAppearance.colorTo ?? selectedElement.textAppearance.color} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, colorTo: value } }), `text:${selectedElement.id}:colourTo`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:colourTo`)} />
       <ColourField label="Glow colour" value={selectedElement.textAppearance.glowColor ?? '#63e6d7'} onChange={(value) => updateSingle(selectedElement.id, (element) => ({ ...element, textAppearance: { ...element.textAppearance!, glowColor: value } }), `text:${selectedElement.id}:glow`)} onEditEnd={() => endContinuous(`text:${selectedElement.id}:glow`)} />
     </section>}
-  
+
     {selectedElement.kind !== 'image' && selectedElement.kind !== 'video' && selectedElement.kind !== 'group' && selectedElement.kind !== 'audio' && <section className="colour-mix-control">
       <h3>Colour mix</h3>
       <NumberField label="Colour mix" status={animatedStatus('colorMix')} unit="%" value={editorValue('colorMix', selectedElement.base.colorMix ?? 0)} onChange={value => setBase('colorMix', documentValue('colorMix', value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:colorMix`)} />
       <p className="section-note">0% uses the base colour. 100% uses the mix colour. Add a Colour mix transition to animate the change.</p>
     </section>}
-  
+
     <details className="inspector-disclosure"><summary>Timing</summary>            <section>
       <h3>Active range</h3>
       {dormantTransitions > 0 && <p className="section-note" role="status">{dormantTransitions} transition{dormantTransitions === 1 ? '' : 's'} partly or wholly dormant outside the active range{selectedActiveRange!.start > selectedElement.inFrame || selectedActiveRange!.end < selectedElement.outFrame ? ' (including parent range)' : ''}.</p>}
@@ -299,7 +299,7 @@ export const SelectionPanel = ({ rightPane, serverReadOnly, selectedIds, alignSe
     </section>}
     </details>
     <details className="inspector-disclosure"><summary>Advanced transform</summary><section><div className="two-column-fields">
-  
+
       {(['scaleX','scaleY','rotationX','rotationY','skewX','skewY'] as AnimatableProperty[]).map(property => <NumberField key={property} label={propertyMetadata(property).label} status={animatedStatus(property)} unit={propertyMetadata(property).unit} step={propertyMetadata(property).step} value={editorValue(property,defaultProperty(selectedElement, property))} onChange={value => setBase(property,documentValue(property,value))} onEditEnd={() => endContinuous(`base:${selectedIds.join(',')}:${property}`)} />)}
     </div></section>            <section>
       <h3>Expressive state</h3>
