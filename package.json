@@ -40,7 +40,7 @@
     "effects:check": "tsx scripts/effects-check.ts",
     "blend:check": "tsx scripts/blend-check.ts",
     "capabilities:check": "node --import tsx scripts/capability-selection-check.ts && node --import tsx scripts/capability-selection-scoring-check.ts",
-    "typecheck": "tsc -b && tsc -p tsconfig.sites.json",
+    "typecheck": "tsc -b && tsc -p tsconfig.sites.json && tsc -p tsconfig.artifact.json",
     "video:check": "tsx scripts/video-input-check.ts",
     "video:seek-check": "tsx scripts/preview-frame-cache-check.ts && tsx scripts/preview-decode-work-check.ts && tsx scripts/preview-decoder-reuse-check.ts",
     "export:site-smoke": "tsx scripts/site-autosave-repro.ts",

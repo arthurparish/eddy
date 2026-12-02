@@ -25,6 +25,8 @@ try {
   await wait(page, 'document.body.innerText.includes("New project")', 'library');
   step('opens to the library with no server');
   assert.equal((await bridge('tools')).length, 23); step('conversation bridge lists 23 tools');
+  assert.equal(viewer.docs.get('eddy/page')?.answering, true); step('the answering page announces itself in eddy/page');
+  await assert.rejects(bridge('status', { deadline: new Date(Date.now() - 1000).toISOString() }), /before its deadline/); step('a request past its deadline is answered as expired, not run');
   let projectId;
   if (projectFile) { projectId = (await bridge('import_project', { arguments: { path: 'projects/kept.eddy.json' } })).projectId; await wait(page, 'document.body.innerText.includes("kept") || document.querySelectorAll("[class*=project]").length > 0', 'library refresh'); step('imports a real project'); }
   else {
@@ -51,7 +53,7 @@ try {
   assert.deepEqual({ ...JSON.parse(media), url: 0 }, { status: 201, url: 0, width: 8, src: 'blob:' }); step('uploads and displays media');
   await page.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Export MP4').click()`);
   await wait(page, 'window.__saved.length > 0', 'editor MP4 download', 400_000); step('editor Export MP4 reaches the download prompt: ' + await page.evaluate('JSON.stringify(window.__saved.map(s => [s.filename, s.size]))'));
-  await wait(page, '[...document.querySelectorAll(".eddy-status")].some(e => e.dataset.state === "saved")', 'cloud save', 60_000); assert.ok(viewer.docs.get('eddy/state').generation > 0); step('saves to the artifact store');
+  await wait(page, '[...document.querySelectorAll(".eddy-status")].some(e => e.dataset.state === "saved")', 'cloud save', 60_000); assert.equal(viewer.docs.get('eddy/meta')?.format, 2); assert.ok(viewer.docs.get('projects/' + projectId)?.version > 0); step('saves each project to the artifact store');
   const before = parse(await tool('get_project', { projectId }));
   await page.close(); viewer.leases.clear();
   // A second device: same artifact store, empty browser storage.

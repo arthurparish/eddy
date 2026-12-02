@@ -119,9 +119,9 @@ async function boot() {
   const SQL = await initSqlJs({ wasmBinary: bytesOf(sqlWasm) });
   const bucket = new MemoryR2(), store = new SqlD1(new SQL.Database() as unknown as SqlDatabase);
   const persistence = new Persistence(store, bucket, { db, assets });
-  const image = await persistence.load(ask);
-  if (image) store.replace(new SQL.Database(image) as unknown as SqlDatabase);
+  store.replace(await persistence.load(ask, image => new SQL.Database(image) as unknown as SqlDatabase, migrations));
   migrate(store, migrations);
+  await persistence.settle();
   // Runs cannot outlive the page that was executing them, so a reload starts with no borrowed uploads.
   const env = { DB: store, BUCKET: bucket, ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) }, EDDY_LOCAL_OWNER: 'local-owner' };
   watchPage(); installBackground();

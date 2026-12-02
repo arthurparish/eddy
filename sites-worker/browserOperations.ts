@@ -294,11 +294,13 @@ export class BrowserOperations {
     const current = await this.reconcile(sessionId, id);
     if (current.status === 'done') return this.result(sessionId, id);
     if (current.status === 'failed') throw new StoreError(422, current.result?.error);
+    // An operation no executor ever claimed was not interrupted by losses; say what actually happened.
+    const unclaimed = current.status === 'interrupted' && !(await this.db.prepare('SELECT attempts FROM browser_operations WHERE id = ?').bind(id).first<{ attempts: number }>())?.attempts;
     const progress: Record<string, string> = {
-      'waiting for browser': 'is queued and no browser executor has picked it up yet. Eddy runs a headless executor while it is started with npm start; an open project tab also works',
+      'waiting for browser': 'is queued and no browser executor has picked it up yet. A browser executor is an open Eddy page: in the Claude artifact, the Eddy page itself (it may be hidden); locally, a project tab or the headless executor that npm start runs',
       'working': 'is still running in a browser executor',
       'connection lost': 'lost its browser executor before finishing; another executor can take it over',
-      'interrupted': 'was interrupted after repeated executor losses; calling the tool again starts a fresh attempt',
+      'interrupted': unclaimed ? 'expired before any browser executor picked it up, so no Eddy page was running builds; calling the tool again starts a fresh attempt' : 'was interrupted after repeated executor losses; calling the tool again starts a fresh attempt',
     };
     throw new StoreError(503, `Browser operation ${id} ${progress[current.status] ?? `is ${current.status}`}. Call the same tool again with the same arguments to keep waiting for this result; the saved source is unchanged, so do not rewrite it because of this message.`);
   }

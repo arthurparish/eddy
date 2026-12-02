@@ -2,6 +2,8 @@
 # SessionStart hook. Does nothing outside Claude cloud sessions. Safe to run again on resume.
 [ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0
 set -eo pipefail
+# onnxruntime-node downloads its GPU binaries from a host the cloud network does not allow.
+export ONNXRUNTIME_NODE_INSTALL_CUDA=skip ONNXRUNTIME_NODE_INSTALL=skip
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
 mkdir -p .cache/cloud
 port="${EDDY_PORT:-4174}"; origin="http://127.0.0.1:$port"; log=.cache/cloud/start.log

@@ -6,6 +6,7 @@ import { steadyInterval } from './background';
 
 type Handlers = { tool(name: string, args: Record<string, unknown>): Promise<ToolResult>; tools(): Promise<unknown>; exportMp4(input: any): Promise<{ blob: Blob; detail: object }>; exportProject(input: any): Promise<object>; importProject(input: any): Promise<object>; open(input: any): Promise<object>; changed(): void; status(): Promise<object> };
 // Answers keep the request's op and name only: the arguments may hold claim tokens and whole source trees.
+const beatMs = 60_000;
 const brief = (request: any) => ({ op: request.op ?? null, ...(request.name ? { name: request.name } : {}) });
 export function startBridge(db: any, assets: any, handlers: Handlers, writable: () => boolean) {
   const running = new Set<string>();
@@ -50,8 +51,23 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
     } catch (error: any) { await reply(id, request, { isError: true, result: [{ type: 'text', text: String(error?.message ?? error) }] }).catch(() => {}); }
     finally { stop(); running.delete(id); }
   };
+  // Conversations read eddy/page to tell whether any page is answering: `at` older than two beats means none is,
+  // and requests will wait until a page opens. Only the answering (editing) page writes it.
+  let beating = false;
+  const beat = () => {
+    if (!writable() || beating) return; beating = true;
+    void db.doc('eddy/page').set({ answering: true, at: new Date().toISOString(), everySeconds: beatMs / 1000, visibility: document.visibilityState, build: __EDDY_BUILD__, running: running.size })
+      .catch(() => {}).finally(() => { beating = false; });
+  };
+  beat(); steadyInterval(beat, beatMs);
   return db.collection('bridge').where('status', '==', 'pending').limit(20).onSnapshot((snapshot: any) => {
     if (!writable()) return;
-    for (const doc of snapshot.docs) if (!running.has(doc.id)) void execute(doc.id, structuredClone(doc.data()));
+    for (const doc of snapshot.docs) {
+      if (running.has(doc.id)) continue;
+      const request = structuredClone(doc.data());
+      // A request may say how long it is worth running; a page opened later answers it as expired instead.
+      if (request.deadline && Date.parse(request.deadline) < Date.now()) { running.add(doc.id); void reply(doc.id, request, { isError: true, expired: true, result: [{ type: 'text', text: `No Eddy page picked this up before its deadline (${request.deadline}). Nothing was run.` }] }).finally(() => running.delete(doc.id)); continue; }
+      void execute(doc.id, request);
+    }
   }, () => {});
 }
