@@ -11,4 +11,5 @@ These instructions apply to engineering work in this repository. Read agent/comp
 - Root instructions are not shipped to composing agents. Session startup context comes from the compact contract, actual project context/source and capability index.
 - Use disposable local D1/R2 resources for tests (scripts/sites-runtime.mjs). Keep checked-in fixtures synthetic and focused on engine behavior.
 - Build output, screenshots and caches stay outside source control. Do not edit dist or node_modules manually.
+- Owner's standing instruction: finish every requested change end to end without asking. After the checks pass, push, open a PR into `artifact-app`, merge it, run `npm run artifact:release` and publish the release to the live artifact (docs/claude-artifact.md), then tell the owner to refresh.
 - Run relevant checks from docs/checks.md. For session/storage changes, include migration, store, session, browser and MCP checks.

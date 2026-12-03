@@ -190,7 +190,7 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .timeline-visibility-fill.is-draggable::before, .sites-editor .timeline-visibility-fill.is-draggable::after { position: absolute; top: 3px; bottom: 3px; width: 2px; border-radius: 1px; background: rgba(255,255,255,.45); content: ''; opacity: 0; }
 .sites-editor .timeline-visibility-fill.is-draggable::before { left: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable::after { right: 2px; }
-.sites-editor .timeline-visibility-fill.is-draggable:hover::before, .sites-editor .timeline-visibility-fill.is-draggable:hover::after { opacity: 1; }
+.sites-editor .timeline-visibility-fill.is-dragging::before, .sites-editor .timeline-visibility-fill.is-dragging::after { opacity: 1; }
 .sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 6px; display: block; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 15px; height: 8px; margin-left: -4px; padding-right: 8px; pointer-events: none;
   /* One box per transition: the line and both ◆ ends are background layers (no pseudo-elements on hundreds of rows). */
@@ -310,3 +310,11 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .editor-workspace .timeline-layer-header > button.timeline-flash { color: #fff; }
 /* Open lanes print each transition's end value past its bar; leave room for the last one. */
 .sites-editor .editor-workspace .timeline-scroll:has(.property-lane) .timeline-content { --timeline-end-space: 176px; }
+
+/* Saving is quiet: Saved / Saving stay for assistive tech only; errors, conflicts and agent edits still show. */
+.sites-editor .editor-title .workspace-status:is(.is-saved, .is-saving):not(:has(.agent-flag, [role=alert], button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; white-space: nowrap; }
+
+/* Cursors change only over things that move, click or drag: row backgrounds and lanes (click to seek) keep the arrow. */
+.sites-editor :is(.object-time-header, .property-lane, .magnifier-track, .audio-source-waveform, .timeline-layer-cell[draggable="true"]) { cursor: default; }
+.sites-editor .timeline-layer-cell[draggable="true"]:active { cursor: grabbing; }
+.sites-editor .editor-title .workspace-status:is(.is-saved, .is-saving):not(:has(.agent-flag, [role=alert], button)) b { overflow: visible; }

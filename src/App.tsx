@@ -1639,11 +1639,6 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         <div
           className={`workspace-status is-${saveState.kind}`}
           role="status"
-          title={[
-            saveState.detail,
-            navigator.onLine ? 'Server connection online' : 'Server connection offline',
-            serverReadOnly ? 'Read-only workspace' : 'Editable workspace',
-          ].filter(Boolean).join('\n')}
         >
           {server.agentActive && <i className="agent-flag" aria-label="Agent changes" />}<b>{server.agentActive ? 'Agent changes · Editing paused' : saveState.kind === 'saved' ? serverReadOnly ? 'Read only' : 'Saved' : saveState.label}</b>
           {saveState.kind === 'server-error' && <small>{saveState.detail}</small>}

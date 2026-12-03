@@ -106,7 +106,15 @@ try {
 
   // The library shows the set once (cover: the first take until one is starred), and archive moves the whole set.
   const cards = async (archived = false) => (await api(`/api/projects${archived ? '?archived=true' : ''}`)).items.filter((item: any) => item.take_set === first.id);
-  assert.deepEqual((await cards()).map((item: any) => [item.id, item.takes]), [[first.runs[0].project_id, 24]]);
+  assert.deepEqual((await cards()).map((item: any) => [item.id, item.takes, item.running]), [[first.runs[0].project_id, 24, 0]], 'Finished takes are not running.');
+  // A take whose agent holds a live lease makes its set's card read as running; a lapsed lease does not.
+  const live = first.runs[5].project_id, liveSession = (await db.prepare('SELECT active_session_id id FROM projects WHERE id = ?').bind(live).first() as { id: string | null })?.id ?? first.runs[5].session_id;
+  const held = await db.prepare('SELECT status, lease_until FROM composition_sessions WHERE id = ?').bind(liveSession).first() as { status: string; lease_until: number };
+  await db.batch([db.prepare('UPDATE projects SET active_session_id = ? WHERE id = ?').bind(liveSession, live), db.prepare("UPDATE composition_sessions SET status = 'active', lease_until = ? WHERE id = ?").bind(Date.now() + 60_000, liveSession)]);
+  assert.equal((await cards())[0].running, 1, 'A take with a working agent shows its set as running.');
+  await db.prepare('UPDATE composition_sessions SET lease_until = ? WHERE id = ?').bind(Date.now() - 1, liveSession).run();
+  assert.equal((await cards())[0].running, 0, 'An agent whose lease lapsed is not running.');
+  await db.batch([db.prepare('UPDATE projects SET active_session_id = NULL WHERE id = ?').bind(live), db.prepare('UPDATE composition_sessions SET status = ?, lease_until = ? WHERE id = ?').bind(held.status, held.lease_until, liveSession)]);
   await api(`/api/comparisons/runs/${deeper.runs[2].id}/favourite`, { favourite: true });
   assert.deepEqual((await cards()).map((item: any) => item.id), [deeper.runs[2].project_id], 'The starred take is the set’s cover.');
   const deletion = await fetch(`${origin}/api/projects/${fork.runs[0].project_id}/delete`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmation: fork.runs[0].project_id }) });

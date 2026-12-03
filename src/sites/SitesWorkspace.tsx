@@ -21,7 +21,7 @@ import { followLink } from '../editor/AppMenu';
 // The editor loads when a project opens, so the Projects page paints without it.
 const App = lazy(() => import('../App').then(module => ({ default: module.App })));
 
-type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null; take_set?: string | null; takes?: number };
+type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null; take_set?: string | null; takes?: number; running?: number };
 type ProjectPage = { items: Project[]; nextCursor: string | null };
 type ProjectStatus = Pick<Project, 'revision' | 'active_session_id'>;
 type Revision = { revision: number; label: string; created_at: string; kind: string };
@@ -308,7 +308,7 @@ export function SitesWorkspace() {
     }} />
     {!workspace && <div className="sites-home">
       <header className="sites-home-brand"><b>Eddy<span aria-hidden="true">.</span></b>
-        {projects.some(project => project.active_session_id) && <span className="home-activity" role="status"><i aria-hidden="true" />{projects.filter(project => project.active_session_id).length} running</span>}
+        {projects.some(project => project.running) && <span className="home-activity" role="status"><i aria-hidden="true" />{projects.filter(project => project.running).length} running</span>}
         <ActionMenu label="☰" accessibleLabel="Menu" disabled={busy || !userId} items={[
           { label: 'New blank project…', onSelect: () => void startBlank() },
           { label: 'Import project JSON…', onSelect: chooseImport },
@@ -334,7 +334,7 @@ export function SitesWorkspace() {
           {busy && !projects.length && <div className="sites-empty" role="status">Loading projects…</div>}
           {!busy && !projects.length && <div className="sites-empty"><ProjectIcon /><h3>{showArchived ? 'No archived projects' : 'No projects yet'}</h3>{!showArchived && <p>Describe a video above and Generate takes, or Start blank.</p>}</div>}
           <ul className="sites-project-grid">{projects.map(project => <li key={project.id}>
-            <button className="sites-project-card-preview" aria-label={`Open ${project.title}`} disabled={busy} onClick={() => open(project.id, project.take_set ? 'takes' : 'tweak')}><ProjectThumbnail id={project.id} updatedAt={project.updated_at} />{project.active_session_id && <span className="home-card-running">Running</span>}</button>
+            <button className="sites-project-card-preview" aria-label={`Open ${project.title}`} disabled={busy} onClick={() => open(project.id, project.take_set ? 'takes' : 'tweak')}><ProjectThumbnail id={project.id} updatedAt={project.updated_at} />{project.running ? <span className="home-card-running">Running</span> : null}</button>
             <div className="sites-project-card-body"><b title={project.title}>{cardTitle(project)}</b><small><time dateTime={project.updated_at} title={formatDate(project.updated_at)}>{cardDate(project.updated_at)}</time> · {project.takes && project.takes > 1 ? `${project.takes} takes` : '1 take'}</small>
             <ActionMenu label="⋯" accessibleLabel={`Actions for ${project.title}`} disabled={busy} items={[
               { label: 'Open in Tweak', onSelect: () => void open(project.id) },

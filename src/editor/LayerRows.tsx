@@ -155,7 +155,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
   <section className="timeline-panel">
     <TimelineResizeHandle />
     <div className="timeline-head">
-      <div className="timeline-title" title={composition.elements.length + ' objects'}><b>Layers</b><span className="timeline-hint">Bars show when each layer is on screen; <i aria-hidden="true">◆—◆</i><span className="visually-hidden">a line between two diamonds</span> marks its entrance. Drag to move, drag ends to trim. Hover a row to flash or lock it.</span></div>
+      <div className="timeline-title"><b>Layers</b><span className="timeline-hint">Bars show when each layer is on screen; <i aria-hidden="true">◆—◆</i><span className="visually-hidden">a line between two diamonds</span> marks its entrance. Drag to move, drag ends to trim. Hover a row to flash or lock it.</span></div>
       <div className="timeline-object-actions">
         <span className="timeline-insert">
           <ActionMenu label="Insert" disabled={serverReadOnly} items={[
