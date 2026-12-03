@@ -3,6 +3,7 @@ import { MenuSelect } from '../editor/MenuSelect';
 import { extractVideoAudio, inspectMedia, type VideoImportMode } from '../editor/audioMedia';
 import { followingClips, isMediaClip } from '../editor/mediaClips';
 
+import { AudioWaveform } from '../editor/AudioWaveform';
 import { canReplaceMedia, mediaKind, mediaUsage, type MediaAsset as Asset, type EditorMediaContext } from '../editor/mediaActions';
 // A file in another of the owner's projects (GET /api/assets). Using it copies it into this project first, so each
 // project keeps owning its media; the other project is never changed.
@@ -10,7 +11,7 @@ type OwnerAsset = Asset & { project_id: string; project_title: string; url: stri
 type Scope = 'project' | 'all';
 const isAudio = (type: string) => type.startsWith('audio/');
 
-// A card's picture: the image itself, a video's frame at 0.5 s, or a glyph for audio. Loaded only once the card is near
+// A card's picture: the image itself, a video's frame at 0.5 s, or a sound's waveform. Loaded only once the card is near
 // the visible part of the list, so a large library costs nothing until it is browsed.
 function MediaThumb({ asset, url }: { asset: Asset; url: string }) {
   const host = useRef<HTMLSpanElement>(null); const [near, setNear] = useState(false); const [failed, setFailed] = useState(false);
@@ -19,6 +20,7 @@ function MediaThumb({ asset, url }: { asset: Asset; url: string }) {
   return <span ref={host} className="media-thumb" aria-hidden="true">
     {near && !failed && asset.content_type.startsWith('image/') ? <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
       : near && !failed && asset.content_type === 'video/mp4' ? <video src={url + '#t=0.5'} muted playsInline preload="metadata" tabIndex={-1} onError={() => setFailed(true)} />
+      : near && isAudio(asset.content_type) ? <span className="media-thumb-wave"><AudioWaveform src={url} /></span>
       : <i className="media-file-icon">{glyph}</i>}
     {typeof asset.metadata?.durationSeconds === 'number' && <em>{asset.metadata.durationSeconds.toFixed(1)} s</em>}
   </span>;

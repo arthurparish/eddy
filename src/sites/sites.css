@@ -635,3 +635,7 @@ button.sites-primary:hover:not(:disabled) { background: #8ceee3; border-color: #
 .sites-editor .model-defaults button:disabled { opacity: .5; cursor: default; }
 .model-defaults-error { color: #f3a6a6 !important; }
 @media (max-width: 560px) { .model-defaults-row, .model-defaults section:last-child .model-defaults-row { grid-template-columns: minmax(0, 1fr); } }
+.media-thumb-wave { display: grid; place-items: center; width: 100%; height: 100%; padding: 4px 6px; box-sizing: border-box; color: #63b8ad; }
+.media-thumb-wave .audio-waveform { width: 100%; height: 70%; }
+.media-thumb-wave :is(.audio-waveform-loading, .audio-waveform-error) { font-size: 0; }
+.media-thumb-wave :is(.audio-waveform-loading, .audio-waveform-error)::before { content: '♪'; font-size: 22px; color: #93b1b6; }

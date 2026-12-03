@@ -183,7 +183,7 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .timeline-ruler > div > i.is-minor { top: 62%; border-left-color: #242931; }
 .sites-editor .timeline-ruler em::before { top: 0; left: -5px; width: 11px; height: 11px; border-radius: 0 0 5px 5px; }
 .sites-editor .timeline-ruler > div { cursor: ew-resize; touch-action: none; }
-.sites-editor .timeline-visibility-fill { top: 9px; height: 18px; border-radius: 4px; background: #3a4452; }
+.sites-editor .timeline-visibility-fill { top: 5px; height: 18px; border-radius: 4px; background: #3a4452; }
 .sites-editor .timeline-object.is-expanded .timeline-visibility-fill { box-shadow: 0 0 0 1.5px #5ee3d3; }
 .sites-editor .timeline-visibility-fill.is-draggable { cursor: grab; touch-action: none; }
 .sites-editor .timeline-visibility-fill.is-dragging { cursor: grabbing; }
@@ -191,8 +191,8 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .timeline-visibility-fill.is-draggable::before { left: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable::after { right: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable:hover::before, .sites-editor .timeline-visibility-fill.is-draggable:hover::after { opacity: 1; }
-.sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 10px; display: block; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
-.sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 19px; height: 8px; margin-left: -4px; padding-right: 8px; pointer-events: none;
+.sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 6px; display: block; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 15px; height: 8px; margin-left: -4px; padding-right: 8px; pointer-events: none;
   /* One box per transition: the line and both ◆ ends are background layers (no pseudo-elements on hundreds of rows). */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='white'/%3E%3C/svg%3E") left center / 8px 8px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='white'/%3E%3C/svg%3E") right center / 8px 8px no-repeat, linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) center / calc(100% - 8px) 2px no-repeat; box-sizing: content-box; }
 .sites-editor .timeline-layer-header > button.timeline-flash, .sites-editor .timeline-layer-header > button:last-child:not(.is-active) { opacity: 0; transition: opacity .12s; }
@@ -241,3 +241,12 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .editor-ask-dock .sites-revision-form button.agent-panel-primary { width: auto; font-size: 0; white-space: nowrap; }
 .sites-editor .editor-ask-dock .sites-revision-form button.agent-panel-primary::before { content: 'Copy request'; font-size: 12px; }
 .sites-editor .editor-ask-dock .sites-revision-form textarea { white-space: nowrap; overflow: hidden; line-height: 18px; padding-block: 7px; }
+
+/* Compact layer rows (28 px, LayerRows' layerRowHeight): more of a long project's layers in the same height. */
+.sites-editor .editor-workspace .timeline-layer-header { height: 28px; }
+.sites-editor .editor-workspace .timeline-layer-header > button:not(.timeline-layer-select) { width: 24px; height: 22px; padding: 2px; }
+.sites-editor .editor-workspace .timeline-layer-header { grid-template-columns: 18px minmax(0, 1fr) 24px 24px 24px; }
+.sites-editor .editor-workspace .timeline-layer-header button > svg { width: 14px; height: 14px; }
+.sites-editor .editor-workspace .object-time-header { height: 28px; }
+.sites-editor .editor-workspace .media-clip-bar { top: 3px; height: 22px; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-disclosure { width: 18px; }

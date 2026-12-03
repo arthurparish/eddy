@@ -56,12 +56,14 @@ try{
       const offset=(Math.floor(y)*info.width+Math.floor(x))*info.channels;
       return [...data.subarray(offset,offset+3)];
     };
-    const atFrame = (box:{x:number;y:number;width:number},frame:number) => pixel(box.x+box.width*frame/240,box.y+18);
+    // Sample the presence bar 4 px below its top edge, above the ◆—◆ transition marks along its lower half.
+    const sampleY = boxes.shortFill.y-boxes.short.y+4;
+    const atFrame = (box:{x:number;y:number;width:number},frame:number) => pixel(box.x+box.width*frame/240,box.y+sampleY);
     const active = atFrame(boxes.long,45), inactive = atFrame(boxes.long,10), short = atFrame(boxes.short,101);
-    const margin = pixel(boxes.long.x+boxes.long.width+30,boxes.long.y+18), hidden = atFrame(boxes.hidden,10);
+    const margin = pixel(boxes.long.x+boxes.long.width+30,boxes.long.y+sampleY), hidden = atFrame(boxes.hidden,10);
     const misplacedGrid:number[] = [];
     for(let x=Math.ceil(boxes.shortFill.x)+2;x<boxes.shortFill.x+boxes.shortFill.width-2;x++) {
-      if(pixel(x,boxes.short.y+18)[0]<=active[0]+1) continue;
+      if(pixel(x,boxes.short.y+sampleY)[0]<=active[0]+1) continue;
       const offset = (x-boxes.short.x)/(boxes.short.width/12);
       if(Math.abs(offset-Math.round(offset))*boxes.short.width/12>2) misplacedGrid.push(x);
     }

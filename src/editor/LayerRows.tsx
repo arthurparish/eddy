@@ -131,6 +131,8 @@ export type LayerRowsProps = {
   showAnimationInInspector: () => void;
 };
 
+// A layer's own row; each expanded property lane adds 22 px under it. editorShell.css sizes the row's parts to match.
+const layerRowHeight = 28;
 export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jumpToTimelineMatch, timelineMatches, serverReadOnly, addElement, setSvgInput, openMedia, selectedElement, selectElementFromCanvas, groupSelection, selectedIds, ungroupSelection, canUngroup, moveLayer, setRightPane, setConvertOpen, duplicateElement, duplicateTransition, selectedTransition, transitionContext, splitSelectedMedia, frame, detachSelectedAudio, audioBusy, flashElement, deleteSelection, audioMagnifierOpen, closeAudioMagnifier, openAudioMagnifier, magnifierOpen, toggleMagnifier, timelineSnap, setTimelineSnap, setTimelineZoom, timelineZoom, timelineBase, audioMagnifierRef, server, playing, audioAuditionId, seek, changeAudioMix, updateSingle, setAudioAuditionId, enableSelectedAudio, timelineScrollRef, timelinePlayheadClipRef, seekFromTrack, rulerPlayheadRef, timelineRows, collapsedTimeline, visibleRanges, rows, replacementPreviewIds, transitionDropTargetId, layerDrop, layerDragHandlers, setCollapsedTimeline, selectElement, setSelectedTransition, setMotionProperty, commitContinuous, endContinuous, setMagnifierOpen, setAudioMagnifierOpen, animationHandlers, timelinePlayheadRef, magnifierRef, editTransition, showAnimationInInspector }: LayerRowsProps) => {
   const rangeBarActions = useRef<RangeBarActions>(null!);
   rangeBarActions.current = { select: id => selectElement(id), change: (id, update) => updateSingle(id, update, `active-range:${id}:bar`), end: id => endContinuous(`active-range:${id}:bar`) };
@@ -193,7 +195,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
       {timelineRows.map(({ element, depth, position }) => {
         const selected = selectedIds.includes(element.id), collapsed = collapsedTimeline.has(element.id);
         const lanes = collapsed ? [] : element.tracks.flatMap(track => track.segments.map(segment => ({ property: track.property, segment })));
-        const rowHeight = 36 + lanes.length * 22, visibleRange = visibleRanges.get(element.id);
+        const rowHeight = layerRowHeight + lanes.length * 22, visibleRange = visibleRanges.get(element.id);
         const expandable = element.tracks.some(track => track.segments.length) || rows.some(row => row.element.parentId === element.id);
         const searchMatch = timelineSearch.trim() !== '' && timelineMatches.some(match => match.id === element.id);
         return <div key={element.id} data-element-row data-element-id={element.id} className={`timeline-object ${replacementPreviewIds.includes(element.id)?'is-ripple-target':''} ${selected ? 'is-expanded' : ''} ${transitionDropTargetId === element.id ? 'is-transition-target' : ''} ${searchMatch ? 'is-search-match' : ''} ${timelineSearch.trim() && !searchMatch ? 'is-search-muted' : ''}`}>
@@ -217,7 +219,7 @@ export const LayerRows = ({ composition, timelineSearch, setTimelineSearch, jump
               {isMediaClip(element) && <MediaClipBar document={composition} element={element} disabled={serverReadOnly||server.projectBusy||playing||elementAncestry(composition,element).some(item=>item.locked)} onSelect={()=>selectElement(element.id)} onChange={next=>commitContinuous(`media:${element.id}:range`,next)} onEnd={()=>endContinuous(`media:${element.id}:range`)} onMagnify={()=>{selectElement(element.id);setMagnifierOpen(false);setSelectedTransition(null);setAudioMagnifierOpen(true);}}/>}
               {lanes.map(({ property, segment }, index) => {
                 const selection: SelectedTransition = { elementId: element.id, property, segmentId: segment.id };
-                return <div key={segment.id} className="property-lane" style={{ top: 36 + index * 22 }} onClick={seekFromTrack}><AnimationBar element={element} property={property} segment={segment} range={{ start: 0, end: composition.duration }} selected={selectedTransition?.elementId === element.id && selectedTransition.segmentId === segment.id} dormant={transitionOutsideRange(activeRangeForElement(composition, element), segment, composition.duration)} disabled={serverReadOnly || element.locked} handlers={animationHandlers(selection)} /></div>;
+                return <div key={segment.id} className="property-lane" style={{ top: layerRowHeight + index * 22 }} onClick={seekFromTrack}><AnimationBar element={element} property={property} segment={segment} range={{ start: 0, end: composition.duration }} selected={selectedTransition?.elementId === element.id && selectedTransition.segmentId === segment.id} dormant={transitionOutsideRange(activeRangeForElement(composition, element), segment, composition.duration)} disabled={serverReadOnly || element.locked} handlers={animationHandlers(selection)} /></div>;
               })}
             </div>
           </div>
