@@ -296,6 +296,29 @@ try {
     await writeFile(`.cache/checks/project-media-${width}.png`, Buffer.from(screenshot.value.data, 'base64'));
   }
   console.log('PASS committed/historical/active/completed inspection remains browse-only, the sidebar uses the shared guarded upload, and wide/narrow Media layout');
+  // Media from another project: listed under All projects, copied into this project on insert, the source untouched.
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  const otherProject = await api('/api/projects', { document: { ...initial.document, id: crypto.randomUUID(), name: 'Source project' } }), otherId = otherProject.document.id;
+  const otherUpload = await fetch(origin + `/api/projects/${otherId}/assets`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'image/png', 'X-Filename': encodeURIComponent('Elsewhere.png') }, body: png });
+  assert.equal(otherUpload.status, 201); const otherAsset = await otherUpload.json();
+  const otherBefore = JSON.stringify([await api(`/api/projects/${otherId}/assets`), await api(`/api/projects/${otherId}/workspace`)]);
+  const ownBefore = (await api(`/api/projects/${projectId}/assets`)).length;
+  await click('All projects');
+  await wait("!!document.querySelector('.sites-media-list[aria-label=\"Media in your other projects\"] li')");
+  assert.equal(await page.evaluate("[...document.querySelectorAll('.sites-media-list li b')].map(b=>b.textContent).join('|')"), 'Elsewhere.png', 'All projects lists only the other projects’ media.');
+  await selectAsset('Elsewhere.png'); await wait("document.querySelector('.sites-media-preview').textContent.includes('Source project')");
+  await click('Copy into project & insert');
+  await wait("document.querySelector('.sites-media-panel').textContent.includes('Copied “Elsewhere.png” into this project and inserted it.')");
+  const own = await api(`/api/projects/${projectId}/assets`), copy = own.find((asset: { filename: string }) => asset.filename === 'Elsewhere.png');
+  assert.equal(own.length, ownBefore + 1, 'The copy joins this project’s media.'); assert.notEqual(copy.id, otherAsset.id);
+  const deadline = Date.now() + 30_000;
+  while (!JSON.stringify((await workspace()).document.elements).includes(`/api/projects/${projectId}/assets/${copy.id}`)) {
+    if (Date.now() > deadline) throw new Error('The inserted copy was not saved to this project’s composition.');
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  assert.equal(JSON.stringify([await api(`/api/projects/${otherId}/assets`), await api(`/api/projects/${otherId}/workspace`)]), otherBefore, 'Inserting from another project leaves that project unchanged.');
+  await click('This project'); await wait(`document.querySelectorAll('.sites-media-list li').length===${ownBefore + 1}`);
+  console.log('PASS media from another project is copied in on insert and the source project is unchanged');
 } finally {
   await browser.close({ silent: true });
   if (proxy.listening) await new Promise<void>(resolve => proxy.close(() => resolve()));

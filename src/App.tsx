@@ -125,6 +125,7 @@ import { AppMenu, followLink } from './editor/AppMenu';
 import { ColourField, ImageElementPreview, ImageSourceField, NumberField, ShapeElementPreview, TextContentField } from './editor/InspectorFields';
 const ScriptPanel = lazy(() => import('./sites/ScriptPanel').then(module => ({ default: module.ScriptPanel })));
 const Takes = lazy(() => import('./sites/Takes').then(module => ({ default: module.Takes })));
+const ModelDefaults = lazy(() => import('./sites/ModelDefaults').then(module => ({ default: module.ModelDefaults })));
 
 export type { EditorPreviewHandle, ServerWorkspace } from './editor/editorTypes';
 
@@ -206,7 +207,8 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const [transitionPreviewRate, setTransitionPreviewRate] = useState(1);
   const [rightPane, setRightPane] = useState<'inspector' | 'layers'>('inspector');
   // Dialogs that replaced the left rail's panes. Their content stays mounted while closed.
-  const [dialog, setDialog] = useState<'versions' | 'media' | 'audio' | null>(null);
+  const [dialog, setDialog] = useState<'versions' | 'media' | 'audio' | 'models' | null>(null);
+  const [modelsLoaded, setModelsLoaded] = useState(false);
   // Takes (every take of the project's round) or Tweak (this editor). The editor stays mounted under Takes.
   const [view, setView] = useState<'takes' | 'tweak'>(server.initialView ?? 'tweak');
   // Audio & speech loads on first open and then stays mounted, as the Script pane did.
@@ -457,10 +459,10 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     [points[next],points[polygonPointIndex]] = [points[polygonPointIndex],points[next]];
     endContinuous(`polygon:${selectedElement.id}:points`); changePolygonPoints(points); setSelectedPolygonPoint(next); endContinuous(`polygon:${selectedElement.id}:points`);
   };
-  const openDialog = (kind: 'versions' | 'media' | 'audio') => {
-    setDialog(kind); if (kind === 'audio') setAudioLoaded(true); server.onPaneChange(kind === 'versions' ? 'history' : kind === 'audio' ? 'script' : 'media'); if (kind === 'versions') server.onShowHistory();
+  const openDialog = (kind: 'versions' | 'media' | 'audio' | 'models') => {
+    setDialog(kind); if (kind === 'models') { setModelsLoaded(true); return; } if (kind === 'audio') setAudioLoaded(true); server.onPaneChange(kind === 'versions' ? 'history' : kind === 'audio' ? 'script' : 'media'); if (kind === 'versions') server.onShowHistory();
   };
-  const closeDialog = () => { setDialog(null); server.onPaneChange('project'); };
+  const closeDialog = () => { const was = dialog; setDialog(null); if (was !== 'models') server.onPaneChange('project'); };
   const saveVersion = () => { void server.onCreateCheckpoint?.().then(() => { setProjectDataNotice({ tone: 'success', message: 'History checkpoint ready.' }); openDialog('versions'); }).catch(error => setProjectDataNotice({ tone: 'error', message: String(error) })); };
   const selectedPath = selectedElement?.motionPathId ? composition.paths?.find((path) => path.id === selectedElement.motionPathId) : undefined;
   const transitionContext = findSegment(composition, selectedTransition);
@@ -1670,7 +1672,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
           { label: 'New project…', onSelect: server.onNewProject },
           { label: detached ? 'Dock preview' : 'Detach preview', onSelect: detached ? closeDetachedPreview : detachPreview, divider: true },
           { label: 'Audio & speech…', onSelect: () => openDialog('audio') },
-          { label: 'Model defaults & benchmark…', onSelect: () => followLink('/?comparisons') },
+          { label: 'Model defaults & benchmark…', onSelect: () => openDialog('models') },
         ]} />
       </>}
       before={<>
@@ -1690,6 +1692,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
               onSelectElement:id=>{setSelectedIds([id]);setRightPane('inspector');},
             }) : server.mediaPanel}</EditorDialog>
           <EditorDialog open={dialog === 'audio'} title="Audio & speech" onClose={closeDialog} className="editor-audio-dialog">{audioLoaded && <Suspense fallback={null}><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={dialog === 'audio'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></Suspense>}</EditorDialog>
+          <EditorDialog open={dialog === 'models'} title="Model defaults & benchmark" onClose={closeDialog} className="editor-models-dialog">{modelsLoaded && <Suspense fallback={null}><ModelDefaults open={dialog === 'models'} readOnly={serverReadOnly} /></Suspense>}</EditorDialog>
           {projectDataNotice && <p className={`project-data-notice editor-notice is-${projectDataNotice.tone}`} role={projectDataNotice.tone === 'error' ? 'alert' : 'status'}>{projectDataNotice.message}<button type="button" aria-label="Dismiss" onClick={() => setProjectDataNotice(null)}>✕</button></p>}
           {saveConflict && <div className="project-confirm-backdrop">
             <section className="project-confirm-dialog" role="dialog" aria-modal="true">
@@ -1772,7 +1775,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
         </aside>
 
         <Profiler id="timeline" onRender={recordTimelineRender}>
-        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} timelineBase={timelineBase} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
+        <LayerRows composition={composition} timelineSearch={timelineSearch} setTimelineSearch={setTimelineSearch} jumpToTimelineMatch={jumpToTimelineMatch} timelineMatches={timelineMatches} serverReadOnly={serverReadOnly} addElement={addElement} setSvgInput={setSvgInput} openMedia={() => openDialog('media')} selectedElement={selectedElement} selectElementFromCanvas={selectElementFromCanvas} groupSelection={groupSelection} selectedIds={selectedIds} ungroupSelection={ungroupSelection} canUngroup={canUngroup} moveLayer={moveLayer} setRightPane={setRightPane} setConvertOpen={setConvertOpen} duplicateElement={duplicateElement} duplicateTransition={duplicateTransition} selectedTransition={selectedTransition} transitionContext={transitionContext} splitSelectedMedia={splitSelectedMedia} frame={frame} detachSelectedAudio={detachSelectedAudio} audioBusy={audioBusy} flashElement={flashElement} deleteSelection={deleteSelection} audioMagnifierOpen={audioMagnifierOpen} closeAudioMagnifier={closeAudioMagnifier} openAudioMagnifier={openAudioMagnifier} magnifierOpen={magnifierOpen} toggleMagnifier={toggleMagnifier} timelineSnap={timelineSnap} setTimelineSnap={setTimelineSnap} setTimelineZoom={setTimelineZoom} timelineZoom={timelineZoom} timelineBase={timelineBase} audioMagnifierRef={audioMagnifierRef} server={server} playing={playing} audioAuditionId={audioAuditionId} seek={seek} changeAudioMix={changeAudioMix} updateSingle={updateSingle} setAudioAuditionId={setAudioAuditionId} enableSelectedAudio={enableSelectedAudio} timelineScrollRef={timelineScrollRef} timelinePlayheadClipRef={timelinePlayheadClipRef} seekFromTrack={seekFromTrack} rulerPlayheadRef={rulerPlayheadRef} timelineRows={timelineRows} collapsedTimeline={collapsedTimeline} visibleRanges={visibleRanges} rows={rows} replacementPreviewIds={replacementPreviewIds} transitionDropTargetId={transitionDropTargetId} layerDrop={layerDrop} layerDragHandlers={layerDragHandlers} setCollapsedTimeline={setCollapsedTimeline} selectElement={selectElement} setSelectedTransition={setSelectedTransition} setMotionProperty={setMotionProperty} commitContinuous={commitContinuous} endContinuous={endContinuous} setMagnifierOpen={setMagnifierOpen} setAudioMagnifierOpen={setAudioMagnifierOpen} animationHandlers={animationHandlers} timelinePlayheadRef={timelinePlayheadRef} magnifierRef={magnifierRef} editTransition={editTransition} showAnimationInInspector={showAnimationInInspector} />
         </Profiler>
         <section className="editor-ask-dock" aria-label="Agent">{activity}</section>
         {view === 'takes' && <div className="takes-host"><Suspense fallback={<p className="take-status" role="status">Loading takes…</p>}><Takes projectId={workspaceId} composition={composition} onTweak={id => id === workspaceId ? setView('tweak') : server.onOpenProject?.(id, 'tweak')} /></Suspense></div>}

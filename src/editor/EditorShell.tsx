@@ -27,14 +27,20 @@ export const EditorShell = ({ readOnly, workspaceClassName, onExit, title, actio
     const measure = () => setLayout(layoutFor(element.getBoundingClientRect().width));
     measure(); const observer = new ResizeObserver(measure); observer.observe(element); return () => observer.disconnect();
   }, []);
+  // At full width the title bar heads the right-hand column instead of spanning the window, so the canvas runs the full
+  // height. The Takes view keeps it across the top. `editor-status-slot` is where a host (the artifact) shows its save
+  // state.
+  const side = layout === 'is-wide' && !/\bis-takes\b/.test(workspaceClassName);
+  const titlebar = <header className={`editor-titlebar ${side ? 'is-side' : ''}`}>
+    <button type="button" className="editor-brand" aria-label="Back to Projects" title="Back to Projects" onClick={onExit}>Eddy<span>.</span></button>
+    <div className="editor-title">{title}<span className="editor-status-slot" /></div>
+    <div className="editor-actions">{actions}</div>
+  </header>;
   return <main ref={shell} className={`studio-shell sites-editor editor-shell ${layout} ${readOnly ? 'is-read-only' : ''}`}>
     {before}
-    <header className="editor-titlebar">
-      <button type="button" className="editor-brand" aria-label="Back to Projects" title="Back to Projects" onClick={onExit}>Eddy<span>.</span></button>
-      <div className="editor-title">{title}</div>
-      <div className="editor-actions">{actions}</div>
-    </header>
+    {!side && titlebar}
     <div className={workspaceClassName}>
+      {side && titlebar}
       {children}
     </div>
     {after}

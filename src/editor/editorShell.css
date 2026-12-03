@@ -74,10 +74,23 @@
 
 /* The canvas gets every pixel the rest doesn't need: layer rows take 30% of the workspace by default (resizable, 120 px –
    65%), the selection panel runs the full height of its column, and the agent ask bar is one row under it. */
-.sites-editor.is-wide .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: minmax(0, 1fr) clamp(120px, var(--timeline-height, 30%), 65%) auto; grid-template-areas: "stage inspector" "timeline inspector" "timeline dock"; }
+.sites-editor.is-wide .editor-workspace { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: auto minmax(0, 1fr) clamp(120px, var(--timeline-height, 30%), 65%) auto; grid-template-areas: "stage bar" "stage inspector" "timeline inspector" "timeline dock"; }
+/* The title bar as the head of the right-hand column: brand, name and menu on the first line, the actions under them. */
+.editor-titlebar.is-side { grid-area: bar; position: relative; flex: none; flex-wrap: wrap; height: auto; row-gap: 8px; padding: 8px 46px 10px 9px; border-left: 1px solid #262c35; }
+.editor-titlebar.is-side .editor-title { flex: 1 1 0; flex-wrap: nowrap; gap: 4px; }
+.sites-editor .editor-titlebar.is-side .editor-title .project-title { flex: 1 1 auto; min-width: 0; text-align: left; }
+.sites-editor.is-wide .editor-titlebar.is-side .editor-title .workspace-status.is-saved { display: none; }
+.editor-titlebar.is-side .editor-actions { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; margin-right: -37px; }
+.editor-titlebar.is-side .editor-actions > .action-menu-trigger { position: absolute; top: 8px; right: 9px; }
+.editor-titlebar.is-side .editor-actions > .editor-wide-only { display: none; }
+.editor-titlebar.is-side .editor-settings { order: 5; flex: 1 1 100%; }
+.sites-editor .editor-titlebar.is-side .editor-settings > button { width: 100%; text-align: left; color: #aeb6c1; font-weight: 500; }
+.editor-titlebar.is-side .editor-export { margin-left: auto; }
+.editor-titlebar.is-side .editor-popover-panel { right: auto; left: 0; }
+.editor-titlebar.is-side .editor-export .editor-popover-panel { left: auto; right: 0; }
 .sites-editor.is-wide .editor-workspace > .inspector-panel { border-left: 1px solid #262c35; }
 /* An open curve or audio magnifier needs room for its graph, so the layer area grows to at least 330 px while it shows. */
-.sites-editor.is-wide .editor-workspace:has(.timeline-magnifier) { grid-template-rows: minmax(0, 1fr) clamp(330px, var(--timeline-height, 30%), 65%) auto; }
+.sites-editor.is-wide .editor-workspace:has(.timeline-magnifier) { grid-template-rows: auto minmax(0, 1fr) clamp(330px, var(--timeline-height, 30%), 65%) auto; }
 /* The layer rows span the ask bar's auto-height row; size containment keeps their content (hundreds of rows) from
    growing that row, so they scroll inside their share instead of taking the canvas's height. */
 .sites-editor.is-wide .editor-workspace > .timeline-panel { contain: size; }
@@ -95,6 +108,7 @@
 .sites-editor.is-narrow .editor-tabs button { flex: 1; min-height: 28px; border: 1px solid #262c35; border-radius: 6px; background: transparent; color: #8f97a3; font: 600 13px/1.2 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer; }
 .sites-editor.is-narrow .editor-tabs button[aria-selected="true"] { border-color: #5ee3d3; background: rgba(94,227,211,.12); color: #eceef1; }
 .editor-shell .editor-ask-dock { max-height: 160px; }
+.editor-status-slot:empty { display: none; }
 
 
 /* The 284 px selection panel: curve-editor headings shorten their title before their readouts. */
@@ -169,7 +183,7 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .timeline-ruler > div > i.is-minor { top: 62%; border-left-color: #242931; }
 .sites-editor .timeline-ruler em::before { top: 0; left: -5px; width: 11px; height: 11px; border-radius: 0 0 5px 5px; }
 .sites-editor .timeline-ruler > div { cursor: ew-resize; touch-action: none; }
-.sites-editor .timeline-visibility-fill { top: 9px; height: 18px; border-radius: 4px; background: #3a4452; }
+.sites-editor .timeline-visibility-fill { top: 5px; height: 18px; border-radius: 4px; background: #3a4452; }
 .sites-editor .timeline-object.is-expanded .timeline-visibility-fill { box-shadow: 0 0 0 1.5px #5ee3d3; }
 .sites-editor .timeline-visibility-fill.is-draggable { cursor: grab; touch-action: none; }
 .sites-editor .timeline-visibility-fill.is-dragging { cursor: grabbing; }
@@ -177,8 +191,8 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .timeline-visibility-fill.is-draggable::before { left: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable::after { right: 2px; }
 .sites-editor .timeline-visibility-fill.is-draggable:hover::before, .sites-editor .timeline-visibility-fill.is-draggable:hover::after { opacity: 1; }
-.sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 10px; display: block; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
-.sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 19px; height: 8px; margin-left: -4px; padding-right: 8px; pointer-events: none;
+.sites-editor .timeline-range-tip { position: absolute; z-index: 5; top: 6px; display: block; padding: 0 6px; border: 1px solid #3a414c; border-radius: 4px; background: #07080a; color: #eceef1; font: 500 11px/16px "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.sites-editor .timeline-segment-mark { position: absolute; z-index: 2; top: 15px; height: 8px; margin-left: -4px; padding-right: 8px; pointer-events: none;
   /* One box per transition: the line and both ◆ ends are background layers (no pseudo-elements on hundreds of rows). */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='white'/%3E%3C/svg%3E") left center / 8px 8px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='white'/%3E%3C/svg%3E") right center / 8px 8px no-repeat, linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) center / calc(100% - 8px) 2px no-repeat; box-sizing: content-box; }
 .sites-editor .timeline-layer-header > button.timeline-flash, .sites-editor .timeline-layer-header > button:last-child:not(.is-active) { opacity: 0; transition: opacity .12s; }
@@ -227,3 +241,12 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .editor-ask-dock .sites-revision-form button.agent-panel-primary { width: auto; font-size: 0; white-space: nowrap; }
 .sites-editor .editor-ask-dock .sites-revision-form button.agent-panel-primary::before { content: 'Copy request'; font-size: 12px; }
 .sites-editor .editor-ask-dock .sites-revision-form textarea { white-space: nowrap; overflow: hidden; line-height: 18px; padding-block: 7px; }
+
+/* Compact layer rows (28 px, LayerRows' layerRowHeight): more of a long project's layers in the same height. */
+.sites-editor .editor-workspace .timeline-layer-header { height: 28px; }
+.sites-editor .editor-workspace .timeline-layer-header > button:not(.timeline-layer-select) { width: 24px; height: 22px; padding: 2px; }
+.sites-editor .editor-workspace .timeline-layer-header { grid-template-columns: 18px minmax(0, 1fr) 24px 24px 24px; }
+.sites-editor .editor-workspace .timeline-layer-header button > svg { width: 14px; height: 14px; }
+.sites-editor .editor-workspace .object-time-header { height: 28px; }
+.sites-editor .editor-workspace .media-clip-bar { top: 3px; height: 22px; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-disclosure { width: 18px; }
