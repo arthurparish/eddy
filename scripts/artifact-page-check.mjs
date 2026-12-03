@@ -22,7 +22,7 @@ const parse = result => JSON.parse(result.find(x => x.type === 'text').text);
 const step = message => console.log('PASS', message);
 try {
   let page = await newPage();
-  await wait(page, 'document.body.innerText.includes("New project")', 'library');
+  await wait(page, 'document.body.innerText.includes("Start blank")', 'library');
   step('opens to the library with no server');
   const prompt = await page.evaluate(`globalThis.__eddyHandoff?.({ id: 'run-1', projectId: 'project-1', request: 'Make a title card.' }) ?? ''`);
   assert.match(prompt, /claude\.ai\/artifact\//); assert.match(prompt, /ArtifactData/); assert.match(prompt, /"sessionId":"run-1"/);
@@ -73,10 +73,10 @@ try {
   // A second device: same artifact store, empty browser storage.
   page = await newPage(); await page.evaluate(`new Promise(r => { const q = indexedDB.deleteDatabase('eddy'); q.onsuccess = q.onerror = q.onblocked = r; })`); await page.goto({ url: viewer.origin + '/', timeout: 30_000 });
   viewer.leases.clear(); await page.goto({ url: viewer.origin + '/', timeout: 30_000 });
-  await wait(page, 'document.body.innerText.includes("New project")', 'second device');
+  await wait(page, 'document.body.innerText.includes("Start blank")', 'second device');
   const after = parse(await tool('get_project', { projectId })); assert.equal(after.committedRevision, before.committedRevision); assert.deepEqual(after.document, before.document);
   const image = JSON.parse(media).url; assert.equal(await page.evaluate(`fetch(${JSON.stringify(image)}).then(r => r.status)`), 200); step('another device opens the same project and media');
   const second = await newPage(); await wait(second, 'document.body.innerText.includes("Read only")', 'second view read-only'); await shot(second, 'readonly'); await second.close(); step('a second open view is read only');
-  await page.evaluate(`[...document.querySelectorAll('a')].find(a => a.textContent === 'Comparisons').click()`); await wait(page, 'document.body.innerText.includes("Nine result slots")', 'comparisons'); await shot(page, 'comparisons'); step('opens Comparisons');
+  await page.evaluate(`document.querySelector('.sites-home-brand [aria-label=Menu]').click()`); await wait(page, `!!document.querySelector('.action-menu[aria-label=Menu]')`, 'library menu'); await page.evaluate(`[...document.querySelectorAll('.action-menu[aria-label=Menu] button')].find(b => b.textContent === 'Comparisons').click()`); await wait(page, 'document.body.innerText.includes("Nine result slots")', 'comparisons'); await shot(page, 'comparisons'); step('opens Comparisons');
   assert.deepEqual(viewer.apiHits, [], 'No request escaped to a server.'); step('made no server requests');
 } finally { const bad = logs.filter(l => /^error|exception/i.test(l)); if (bad.length) console.log('page errors:', [...new Set(bad)].slice(0, 8).join('\n')); await browser.close({ silent: true }); await viewer.close(); }

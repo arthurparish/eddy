@@ -60,9 +60,9 @@ try {
   const outcome = await runComparison(ticket, { adapter, home: path.join(root, 'profile'), log: () => {} });
   assert.equal(outcome.failed, 0, JSON.stringify(outcome.runs.filter((run: any) => run.error)));
   // Elements whose content is taller or wider than their box (scrolling or clipped), ignoring invisible ones and
-  // single-line text inputs, whose scroll size tracks the caret rather than the layout.
+  // single-line text inputs, whose scroll size tracks the caret rather than the layout, and 1×1 text kept for assistive tech.
   const overflowing = () => page.evaluate(`Array.from(document.querySelectorAll('body *')).filter(e=>{
-    const r=e.getBoundingClientRect(); if(!r.width||!r.height) return false;
+    const r=e.getBoundingClientRect(); if(!r.width||!r.height||r.width<=1&&r.height<=1) return false;
     if(e.matches('input:not([type=range]),select,option,svg *,canvas,video,img')) return false;
     if(getComputedStyle(e).display==='contents') return false;
     return e.scrollHeight>e.clientHeight+1&&getComputedStyle(e).overflowY!=='visible' || e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='visible';

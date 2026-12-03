@@ -34,7 +34,7 @@ export type TransportProps = {
 // editor's direct DOM updates and keyboard focus still reach them).
 export const Transport = ({ playing, pausePlayback, startPlayback, seek, transportFrameRef, composition, frame, transportTimeRef, transportScrubberRef, beginScrubberDrag, scrubberDraggingRef, previewScrubberFrame, finishScrubberDrag, previewPlaybackRate, setPreviewPlaybackRate, detached }: TransportProps) => (
   <div className="transport">
-    <button className="play-button" aria-label={playing ? 'Pause preview' : 'Play preview'} onClick={() => playing ? pausePlayback() : startPlayback()}>{playing ? 'Pause' : 'Play'}</button>
+    <button className="play-button" aria-label={playing ? 'Pause preview' : 'Play preview'} onClick={() => playing ? pausePlayback() : startPlayback()}><svg viewBox="0 0 16 16" aria-hidden="true">{playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M5 2.5v11l9-5.5z" />}</svg><span className="visually-hidden">{playing ? 'Pause' : 'Play'}</span></button>
     <input
       ref={transportScrubberRef}
       className="transport-scrubber"

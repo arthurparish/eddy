@@ -250,3 +250,63 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor .editor-workspace .object-time-header { height: 28px; }
 .sites-editor .editor-workspace .media-clip-bar { top: 3px; height: 22px; }
 .sites-editor .editor-workspace .timeline-layer-header > button.timeline-disclosure { width: 18px; }
+
+/* Timeline, laid out like the mockup: a "Layers" line with a hint and + Insert (search, zoom, snap, magnifiers and object
+   actions sit behind ⋯), one-line rows (eye, type, name; flash and lock on hover), lanes folded until asked for, bars
+   coloured by kind with the transition marks drawn on them, and a red playhead labelled with the time. */
+.sites-editor .editor-workspace .timeline-head { display: flex; align-items: center; gap: 12px; height: 40px; min-height: 40px; flex: 0 0 40px; padding: 0 10px 0 12px; overflow: visible; }
+.sites-editor .editor-workspace .timeline-head > .timeline-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 10px; overflow: hidden; white-space: nowrap; }
+.sites-editor .editor-workspace .timeline-title > b { color: #eceef1; font-size: 13px; font-weight: 650; }
+.sites-editor .editor-workspace .timeline-title > .timeline-hint { min-width: 0; overflow: hidden; color: #9aa1ab; font-size: 12px; text-overflow: ellipsis; }
+.sites-editor .editor-workspace .timeline-hint > i { color: #c9ced6; font-style: normal; letter-spacing: -.12em; }
+.sites-editor .editor-workspace .timeline-object-actions { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.sites-editor .editor-workspace .timeline-insert .action-menu-trigger { gap: 0; height: 30px; padding: 0 12px; border: 1px solid #2f3540; border-radius: 6px; background: #171b21; color: #eceef1; font-size: 13px; font-weight: 600; }
+.sites-editor .editor-workspace .timeline-insert .action-menu-trigger::before { content: '+\00a0'; }
+.sites-editor .editor-workspace .timeline-insert .action-menu-caret { display: none; }
+.sites-editor .editor-workspace .timeline-more > button { width: 32px; height: 30px; padding: 0; border: 1px solid #2f3540; border-radius: 6px; background: #171b21; color: #c9ced6; font-size: 16px; line-height: 1; }
+.sites-editor .editor-workspace .timeline-more-panel { top: auto; bottom: calc(100% + 6px); width: 300px; display: grid; gap: 8px; padding: 10px; }
+.sites-editor .editor-workspace .timeline-more-panel[hidden] { display: none; }
+.sites-editor .editor-workspace .timeline-more-panel .timeline-search { width: auto; max-width: none; flex: none; }
+.sites-editor .editor-workspace .timeline-more-panel .action-menu-trigger { width: 100%; justify-content: space-between; }
+.sites-editor .editor-workspace .timeline-more-panel .timeline-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Rows: one line, the names column 200 px. The L badge stays for assistive tech and the title only. */
+.sites-editor .editor-workspace .timeline-scroll { --timeline-label-width: 200px; --timeline-end-space: 16px; }
+.sites-editor .editor-workspace .timeline-layer-header { grid-template-columns: 14px 22px minmax(0, 1fr) 22px 22px; gap: 2px; padding-right: 4px; }
+.sites-editor .editor-workspace .timeline-layer-header > button:not(.timeline-layer-select) { width: 22px; height: 22px; padding: 3px; border: 0; background: transparent; color: #9aa1ab; }
+.sites-editor .editor-workspace .timeline-layer-header > button:not(.timeline-layer-select):hover { background: #1d2229; color: #eceef1; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-disclosure { width: 14px; padding: 1px; opacity: 0; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-disclosure:disabled { visibility: hidden; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-disclosure[aria-expanded="true"], .sites-editor .editor-workspace .timeline-object:is(:hover, :focus-within) .timeline-layer-header > button.timeline-disclosure { opacity: 1; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-eye { opacity: 1; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-eye.is-muted { color: #d78490; }
+.sites-editor .editor-workspace .timeline-layer-header > button.is-active { color: #e5bd74; }
+.sites-editor .editor-workspace .timeline-layer-select { gap: 6px; color: #d5d9df; }
+.sites-editor .editor-workspace .timeline-layer-select > i { width: 14px; height: auto; border: 0; color: #c9ced6; font-size: 12px; }
+.sites-editor .editor-workspace .timeline-layer-select > span { font-size: 13px; }
+.sites-editor .editor-workspace .timeline-layer-select > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; border: 0; }
+.sites-editor .editor-workspace .timeline-object.is-expanded .timeline-layer-cell, .sites-editor .editor-workspace .timeline-object.is-expanded .timeline-track { background: #14181d; }
+
+/* Bars by kind (text teal, shapes slate, images and video amber, audio violet), transitions as ◆—◆ on the bar. */
+.sites-editor .editor-workspace .timeline-visibility-fill { background: #3d4a69; }
+.sites-editor .editor-workspace .timeline-visibility-fill[data-kind="text"] { background: #2b5e5b; }
+.sites-editor .editor-workspace .timeline-visibility-fill:is([data-kind="image"], [data-kind="video"]) { background: #6b5530; }
+.sites-editor .editor-workspace .timeline-visibility-fill[data-kind="audio"] { background: #4d4170; }
+.sites-editor .editor-workspace .timeline-visibility-fill:is([data-kind="group"], [data-kind="path"]) { background: #39414d; }
+.sites-editor .editor-workspace .timeline-object.is-expanded .timeline-visibility-fill { box-shadow: 0 0 0 1.5px #5ee3d3; }
+.sites-editor .editor-workspace .timeline-segment-mark { top: 10px; height: 8px; margin-left: -4px; padding-right: 8px; background: linear-gradient(#f4f6f8, #f4f6f8) center / calc(100% - 8px) 1.5px no-repeat; }
+.sites-editor .editor-workspace .timeline-segment-mark::before, .sites-editor .editor-workspace .timeline-segment-mark::after { position: absolute; top: 0; width: 6px; height: 6px; margin: 1px; background: #f4f6f8; content: ''; transform: rotate(45deg); }
+.sites-editor .editor-workspace .timeline-segment-mark::before { left: 0; }
+.sites-editor .editor-workspace .timeline-segment-mark::after { right: 0; }
+
+/* Playhead: a red line with the time on a pill in the ruler. */
+.sites-editor .editor-workspace .timeline-ruler em, .sites-editor .editor-workspace .timeline-playhead > em { width: 2px; background: #f2545b; }
+.sites-editor .editor-workspace .timeline-ruler em::before { top: 3px; left: 1px; width: auto; height: auto; padding: 1px 5px; border-radius: 3px; background: #f2545b; color: #fff; content: attr(data-time); font: 650 11px/14px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+/* Transport: a round ▶ button. */
+.sites-editor .editor-workspace .transport > .play-button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #5ee3d3; color: #06201d; }
+.sites-editor .editor-workspace .transport > .play-button > svg { width: 14px; height: 14px; fill: currentColor; }
+.sites-editor .editor-workspace .transport > .play-button:hover { background: #7ff0e2; }
+.sites-editor .editor-workspace .timeline-layer-header > button.timeline-flash { color: #fff; }
+/* Open lanes print each transition's end value past its bar; leave room for the last one. */
+.sites-editor .editor-workspace .timeline-scroll:has(.property-lane) .timeline-content { --timeline-end-space: 176px; }

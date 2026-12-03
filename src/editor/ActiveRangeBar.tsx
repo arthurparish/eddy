@@ -32,7 +32,7 @@ export const ActiveRangeBar = memo(function ActiveRangeBar({ element, duration, 
     }
   };
   return <>
-    <span className={`timeline-visibility-fill ${dragging ? 'is-dragging' : ''} ${disabled ? '' : 'is-draggable'}`} aria-label={'Active range for ' + elementDisplayName(element.name)}
+    <span className={`timeline-visibility-fill ${dragging ? 'is-dragging' : ''} ${disabled ? '' : 'is-draggable'}`} data-kind={element.kind} aria-label={'Active range for ' + elementDisplayName(element.name)}
       title={`Active: frames ${range.start}–${range.end} (end exclusive, including parent timing)`}
       style={{ left: range.start / duration * 100 + '%', width: (range.end - range.start) / duration * 100 + '%' }}
       onPointerDown={event => {

@@ -70,8 +70,8 @@ try {
   const selectAsset = (filename: string) => page.evaluate(`[...document.querySelectorAll('.sites-media-list button')].find(button=>button.querySelector('b').textContent===${JSON.stringify(filename)}).click()`);
   const fileCount = () => page.evaluate("document.querySelectorAll('.sites-media-list li').length");
   await page.goto({ url: origin, timeout: 30_000 });
-  await wait("[...document.querySelectorAll('button')].some(button=>button.textContent.includes('New project')&&!button.disabled)");
-  await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('New project')).click()");
+  await wait("[...document.querySelectorAll('button')].some(button=>button.textContent.includes('Start blank')&&!button.disabled)");
+  await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Start blank')).click()");
   await setInput('.sites-dialog input', 'Media without an agent');
   await click('Create blank project'); await wait("!!document.querySelector('.sites-editor')");
   const projectId = new URL(await page.evaluate('location.href')).searchParams.get('project')!;

@@ -41,8 +41,8 @@ try {
   const click = (label: string) => page.evaluate(`[...document.querySelectorAll('.model-defaults button')].find(button=>button.textContent===${JSON.stringify(label)}&&!button.disabled).click()`);
   const setValue = (selector: string, value: string) => page.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});const proto=input instanceof HTMLSelectElement?HTMLSelectElement.prototype:input instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event(input instanceof HTMLSelectElement?'change':'input',{bubbles:true}))})()`);
   await page.goto({ url: origin, timeout: 30_000 });
-  await wait("[...document.querySelectorAll('button')].some(button=>button.textContent.includes('New project')&&!button.disabled)");
-  await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('New project')).click()");
+  await wait("[...document.querySelectorAll('button')].some(button=>button.textContent.includes('Start blank')&&!button.disabled)");
+  await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Start blank')).click()");
   await setValue('.sites-dialog input', 'Model defaults');
   await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent==='Create blank project').click()");
   await wait("!!document.querySelector('.sites-editor')");

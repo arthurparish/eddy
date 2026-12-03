@@ -536,3 +536,6 @@ button:disabled { opacity: .38; cursor: default; }
 .replacement-options { margin:12px 0;padding:10px;border:1px solid #384653;border-radius:5px; }
 .replacement-options label { display:flex;align-items:center;gap:6px; }
 .replacement-options p { color:#f3c969;font-size:11px; }
+
+/* Text for assistive tech only. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

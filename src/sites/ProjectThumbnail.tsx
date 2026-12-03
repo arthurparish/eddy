@@ -3,7 +3,8 @@ import { DocumentRenderer } from '../editor/DocumentRenderer';
 import type { CompositionDocument } from '../editor/document';
 import { remotionLicenseKey } from './remotionLicense';
 
-// One renderer at a time bounds decoder/memory use as the project grid fills.
+// One renderer at a time bounds decoder/memory use as the project grid fills. Cards show the middle frame:
+// the first is often blank while entrances play.
 let queue = Promise.resolve();
 export function ProjectThumbnail({ id, updatedAt }: { id: string; updatedAt: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -23,7 +24,7 @@ export function ProjectThumbnail({ id, updatedAt }: { id: string; updatedAt: str
       const document = saved.document;
       const still = await renderStillOnWeb({
         composition: { id: 'eddy-project-preview', component: DocumentRenderer, width: document.width, height: document.height, fps: document.fps, durationInFrames: document.duration, defaultProps: { composition: document } },
-        inputProps: { composition: document }, frame: 0, signal: controller.signal, licenseKey: remotionLicenseKey,
+        inputProps: { composition: document }, frame: Math.floor(Math.max(0, document.duration - 1) / 2), signal: controller.signal, licenseKey: remotionLicenseKey,
       });
       const blob = await still.blob({ format: 'png' });
       controller.signal.throwIfAborted();

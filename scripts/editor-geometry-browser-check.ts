@@ -37,8 +37,8 @@ try {
   const read = () => page.evaluate('window.editor.current.document');
   await wait('!!window.editor?.current');
   assert.deepEqual(await read(),fixture,'Legacy load is byte-for-byte unchanged.');
-  await page.evaluate('document.querySelector(".timeline-layer-select").click()');await tick();
-  assert.match(await page.evaluate('document.querySelector(".inspector-scroll").innerText'),/partly or wholly dormant/);
+  await page.evaluate('document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()');await tick();
+  assert.match(await page.evaluate('document.querySelector(".inspector-scroll").textContent'),/partly or wholly dormant/);
   await page.evaluate('document.querySelector(".property-transition").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');await tick();
   const tap=await page.evaluate('(()=>{const r=document.querySelector(".property-transition").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
   await page._client().send('Input.dispatchMouseEvent',{type:'mousePressed',x:tap.x,y:tap.y,button:'left',clickCount:1});
@@ -77,7 +77,7 @@ try {
   // Legacy tracks outside the composition must reject edits without crashing history.
   const future=structuredClone(fixture);future.elements[0].tracks[0].segments[0].start=70;future.elements[0].tracks[0].segments[0].end=80;
   await page.evaluate(`window.load(${JSON.stringify(future)})`);await tick();
-  await page.evaluate('document.querySelector(".timeline-layer-select").click()');await tick();
+  await page.evaluate('document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()');await tick();
   await page.evaluate('document.querySelector(".property-transition").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');await tick();
   await field('transition-editor','To',50);
   assert.ok(await page.evaluate('!!document.querySelector(".studio-shell")'),'Rejected legacy transition edit must keep the editor mounted.');
@@ -89,7 +89,7 @@ try {
   await click('Undo');await click('Undo');assert.deepEqual(await read(),future);
   const past=structuredClone(fixture);past.elements[0].tracks[0].segments[0].start=-80;past.elements[0].tracks[0].segments[0].end=-70;
   await page.evaluate(`window.load(${JSON.stringify(past)})`);await tick();
-  await page.evaluate('document.querySelector(".timeline-layer-select").click()');await tick();
+  await page.evaluate('document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()');await tick();
   await page.evaluate('document.querySelector(".property-transition").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');await tick();
   await click('Duplicate motion');
   assert.ok(await page.evaluate('!!document.querySelector(".studio-shell")'),'Duplicating a legacy negative-time transition keeps the editor mounted.');
