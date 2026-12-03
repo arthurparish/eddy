@@ -37,7 +37,7 @@ try {
   const read = () => page.evaluate('window.editor.current.document');
   await wait('!!window.editor?.current');
   assert.deepEqual(await read(),fixture,'Legacy load is byte-for-byte unchanged.');
-  await page.evaluate('document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()');await tick();
+  await page.evaluate('{document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()}');await tick();
   assert.match(await page.evaluate('document.querySelector(".inspector-scroll").textContent'),/partly or wholly dormant/);
   await page.evaluate('document.querySelector(".property-transition").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');await tick();
   const tap=await page.evaluate('(()=>{const r=document.querySelector(".property-transition").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
@@ -45,11 +45,12 @@ try {
   await page._client().send('Input.dispatchMouseEvent',{type:'mouseMoved',x:tap.x+0.1,y:tap.y,button:'left',buttons:1});
   await page._client().send('Input.dispatchMouseEvent',{type:'mouseReleased',x:tap.x+0.1,y:tap.y,button:'left',clickCount:1});await tick();
   assert.deepEqual(await read(),fixture,'Selecting a dormant transition with sub-frame pointer jitter does not author it.');
-  await field('transition-editor','Starts',0.1);
+  // Retiming a dormant transition (frames 5–25, active 10–20) extends the active range to contain it. Fields are in frames (30 fps).
+  await field('transition-editor','Start frame',3);
   let doc = await read(); assert.equal(doc.elements[0].inFrame,3);assert.equal(doc.elements[0].outFrame,26);
   await click('Undo'); assert.deepEqual(await read(),fixture);
   await click('Redo'); assert.equal((await read()).elements[0].inFrame,3);
-  await field('transition-editor','Ends',1);assert.equal((await read()).elements[0].outFrame,31);
+  await field('transition-editor','End frame',30);assert.equal((await read()).elements[0].outFrame,31);
   await field('Active range','From',0.4);await field('Active range','Until',0.5);
   doc=await read();assert.deepEqual([doc.elements[0].inFrame,doc.elements[0].outFrame],[12,15]);assert.equal(doc.elements[0].tracks[0].segments[0].end,30);
   assert.ok(await page.evaluate('document.querySelector(".property-transition").classList.contains("is-dormant")'));
@@ -77,21 +78,21 @@ try {
   // Legacy tracks outside the composition must reject edits without crashing history.
   const future=structuredClone(fixture);future.elements[0].tracks[0].segments[0].start=70;future.elements[0].tracks[0].segments[0].end=80;
   await page.evaluate(`window.load(${JSON.stringify(future)})`);await tick();
-  await page.evaluate('document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()');await tick();
+  await page.evaluate('{document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()}');await tick();
   await page.evaluate('document.querySelector(".property-transition").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');await tick();
   await field('transition-editor','To',50);
   assert.ok(await page.evaluate('!!document.querySelector(".studio-shell")'),'Rejected legacy transition edit must keep the editor mounted.');
   assert.deepEqual(await read(),future,'Rejected transition edit leaves the document unchanged.');
   assert.match(await page.evaluate('document.querySelector(".transition-editor [role=alert]").textContent'),/outside the composition.*not applied/);
-  await field('transition-editor','Starts',1);
+  await field('transition-editor','Start frame',30);
   await field('transition-editor','To',50);
   assert.equal((await read()).elements[0].tracks[0].segments[0].to,0.5,'Retiming into the composition permits value editing.');
   await click('Undo');await click('Undo');assert.deepEqual(await read(),future);
   const past=structuredClone(fixture);past.elements[0].tracks[0].segments[0].start=-80;past.elements[0].tracks[0].segments[0].end=-70;
   await page.evaluate(`window.load(${JSON.stringify(past)})`);await tick();
-  await page.evaluate('document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()');await tick();
+  await page.evaluate('{document.querySelector(".timeline-layer-select").click();const d=document.querySelector(".timeline-disclosure:not(:disabled)");if(d?.getAttribute("aria-expanded")==="false")d.click()}');await tick();
   await page.evaluate('document.querySelector(".property-transition").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');await tick();
-  await click('Duplicate motion');
+  await page.evaluate(`document.querySelector('.action-menu-trigger[aria-label="Object actions"]').click()`);await tick();await click('Duplicate motion');
   assert.ok(await page.evaluate('!!document.querySelector(".studio-shell")'),'Duplicating a legacy negative-time transition keeps the editor mounted.');
   const copies=(await read()).elements[0].tracks[0].segments;
   assert.equal(copies.length,2);assert.deepEqual(copies[0],past.elements[0].tracks[0].segments[0]);
