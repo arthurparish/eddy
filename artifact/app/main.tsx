@@ -3,6 +3,7 @@ import '../../src/sites/sites.css';
 import '../../src/editor/editorShell.css';
 import '../../src/sites/takes.css';
 import './app.css';
+import '../../src/editor/uiScale.css';
 import { lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
@@ -117,8 +118,9 @@ function StatusBar({ canClaude, takeOver }: { canClaude: boolean; takeOver: (() 
   useEffect(() => { const change = () => setFullscreen(!!document.fullscreenElement); document.addEventListener('fullscreenchange', change); return () => document.removeEventListener('fullscreenchange', change); }, []);
   const label = { saved: 'Saved', pending: 'Saving soon', saving: 'Saving', error: 'Not saved', local: 'This browser only', readonly: 'Read only' }[saveState.status];
   const detail = saveState.detail ?? (canClaude ? '' : 'Claude is not available in this view');
-  const bar = <div className={`eddy-status ${slot ? 'is-inline' : ''}`} data-state={saveState.status} title={slot ? detail : undefined}>
-    <span className="eddy-save" title={detail} role="status">{label}</span>
+  // Saving is not something to watch: the label stays for assistive tech and only shows when it needs the person.
+  const bar = <div className={`eddy-status ${slot ? 'is-inline' : ''}`} data-state={saveState.status}>
+    <span className={['error', 'readonly'].includes(saveState.status) ? 'eddy-save' : 'eddy-save visually-hidden'} title={saveState.status === 'error' ? detail : undefined} role="status">{label}</span>
     {!slot && saveState.detail && ['error', 'readonly'].includes(saveState.status) && <span className="eddy-detail">{saveState.detail}</span>}
     {takeOver && <button onClick={takeOver} title="Eddy is open for editing in another window. Edit in this one instead.">{slot ? 'Edit here' : 'Edit here instead'}</button>}
     {saveState.status === 'readonly' && !takeOver && <button onClick={() => location.reload()}>Reload</button>}

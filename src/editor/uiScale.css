@@ -1,0 +1,95 @@
+/* One control scale for the whole app, loaded after every other stylesheet. Inputs, selects and buttons are 32 px
+   tall with 13 px text, labels sit 4 px above their field in 12 px muted text, and popovers fit the column they open
+   from. Anything that needs to differ (the timeline's 22 px row buttons, swatches, the transport) says so itself. */
+:root {
+  --control-height: 32px;
+  --control-radius: 6px;
+  --control-font: 13px;
+  --control-border: #2a303a;
+  --control-bg: #101318;
+  --label-colour: #9aa1ab;
+  --field-radius: var(--control-radius);
+}
+
+/* Fields ---------------------------------------------------------------------------------------------------- */
+.sites-editor .editor-workspace :is(.inspector-panel, .editor-popover-panel) .number-field > div,
+.sites-editor .editor-titlebar .editor-popover-panel .number-field > div {
+  height: var(--control-height); padding: 0 10px; border-color: var(--control-border); border-radius: var(--control-radius); background: var(--control-bg);
+}
+.sites-editor :is(.inspector-panel, .editor-popover-panel) .number-field > span { min-height: 0; }
+.sites-editor :is(.inspector-panel, .editor-popover-panel) :is(.number-field, .text-field, .colour-field) > span { color: var(--label-colour); font-size: 12px; font-weight: 500; }
+.sites-editor :is(.inspector-panel, .editor-popover-panel) .number-field input { font-size: var(--control-font); }
+.sites-editor :is(.inspector-panel, .editor-popover-panel, .sites-dialog, .sites-media-panel) :is(input[type="text"], input[type="search"], input[type="number"], input:not([type]), select):not(.number-field input):not(.summary-hex) {
+  height: var(--control-height); padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-bg); font-size: var(--control-font);
+}
+.sites-editor :is(.inspector-panel, .editor-popover-panel, .sites-dialog, .sites-media-panel) textarea { min-height: 64px; padding: 8px 10px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-bg); font-size: var(--control-font); line-height: 1.45; }
+.sites-editor :is(.inspector-panel, .editor-popover-panel, .sites-media-panel) .select-control { height: var(--control-height); min-height: var(--control-height); border-radius: var(--control-radius); font-size: var(--control-font); }
+.sites-editor :is(.inspector-panel, .editor-popover-panel) .colour-field :is(input, button) { height: var(--control-height); border-radius: var(--control-radius); }
+.sites-editor :is(.inspector-panel, .editor-popover-panel) :is(.text-field, .number-field, .colour-field) { gap: 4px; }
+
+/* Buttons in panels and dialogs ------------------------------------------------------------------------------ */
+.sites-editor :is(.inspector-panel, .editor-popover-panel, .sites-media-panel) :is(button, .action-menu-trigger):not(.summary-swatch):not(.selection-summary-head button):not(.editor-dialog-close):not([role="tab"]) {
+  min-height: var(--control-height); border-radius: var(--control-radius); font-size: var(--control-font);
+}
+.sites-editor .summary-row button { width: auto; min-width: 64px; height: 28px; min-height: 28px; padding: 0 12px; border: 1px solid var(--control-border); background: #1b2028; color: #eceef1; font-weight: 600; }
+
+/* Quick inspector: the same 32 px fields, the text box full width with Size under it. */
+.sites-editor .selection-summary .number-field { height: var(--control-height); border-color: var(--control-border); border-radius: var(--control-radius); }
+.sites-editor .selection-summary .summary-grid { gap: 8px; }
+.sites-editor .selection-summary .summary-section { gap: 6px; }
+.sites-editor .selection-summary .summary-text { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.sites-editor .selection-summary .summary-text > .text-field { grid-column: 1 / -1; }
+.sites-editor .selection-summary .summary-text textarea { height: 56px; min-height: 56px; padding: 7px 10px; }
+.sites-editor .selection-summary .summary-text .number-field { grid-column: 1; }
+.sites-editor .selection-summary .summary-hex { height: 24px; width: 76px; border-radius: 5px; font-size: 12px; }
+
+/* More…: sections breathe evenly, headings sit close to their fields. */
+.sites-editor .inspector-panel .inspector-scroll section { padding: 14px 12px; }
+.sites-editor .inspector-panel .inspector-scroll section > h3 { margin: 0 0 10px; font-size: 13px; }
+.sites-editor .inspector-panel .two-column-fields { gap: 10px 8px; }
+
+/* Project settings: fits the sidebar, Format on its own row, Width × Height, then Reframe and Centre. */
+.sites-editor .editor-titlebar.is-side .editor-settings { width: 100%; }
+.sites-editor .editor-titlebar.is-side .editor-settings > .editor-popover-panel { left: 0; right: 0; width: auto; }
+.sites-editor .editor-popover-panel .canvas-resolution { display: grid; grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr); align-items: end; gap: 8px 6px; }
+.sites-editor .editor-popover-panel .canvas-resolution label { width: auto; gap: 4px; }
+.sites-editor .editor-popover-panel .canvas-resolution label:first-child { grid-column: 1 / -1; }
+.sites-editor .editor-popover-panel .canvas-resolution label > span { color: var(--label-colour); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.sites-editor .editor-popover-panel .canvas-resolution :is(input, select, .select-control) { height: var(--control-height); border-radius: var(--control-radius); font-size: var(--control-font); }
+.sites-editor .editor-popover-panel .canvas-resolution i { padding-bottom: 8px; text-align: center; }
+.sites-editor .editor-popover-panel .canvas-resolution > button { height: var(--control-height); border-radius: var(--control-radius); font-size: var(--control-font); }
+.sites-editor .editor-popover-panel .canvas-resolution > button:last-child { grid-column: 3; }
+.sites-editor .editor-popover-panel .control-section { padding: 12px; }
+.sites-editor .editor-popover-panel .control-section h2 { margin: 0 0 10px; font-size: 13px; }
+
+/* Export: the same fields, the action full width. */
+.sites-editor .editor-export-panel .sites-export { display: grid; gap: 10px; }
+.sites-editor .editor-export-panel .sites-primary { height: var(--control-height); border-radius: var(--control-radius); }
+
+/* Dialogs ---------------------------------------------------------------------------------------------------- */
+.sites-dialog { padding: 20px; border-radius: 10px; }
+.sites-dialog h2 { margin: 0 0 14px; font-size: 17px; }
+.sites-dialog label { display: grid; gap: 4px; margin-bottom: 12px; color: var(--label-colour); font-size: 12px; }
+.sites-dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { height: var(--control-height); padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-bg); font-size: var(--control-font); }
+.sites-dialog textarea { min-height: 88px; padding: 8px 10px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-bg); font-size: var(--control-font); }
+.sites-dialog button { min-height: var(--control-height); padding: 0 14px; border-radius: var(--control-radius); font-size: var(--control-font); }
+
+/* Media library: as tall as its content needs, up to the window. */
+.sites-editor .editor-dialog:has(.sites-media-panel) { height: auto; max-height: min(720px, calc(100dvh - 48px)); }
+.sites-editor .sites-media-panel .sites-media-content { min-height: 0; }
+
+/* Timeline ⋯ panel: a full-size search field. */
+.sites-editor .editor-workspace .timeline-more-panel .timeline-search { height: var(--control-height); border-radius: var(--control-radius); }
+.sites-editor .editor-workspace .timeline-more-panel .timeline-search input { font-size: var(--control-font); }
+
+/* Fit size to content sits at the end of the Width/Height row, in the Height cell, instead of a fixed offset. */
+.sites-editor .inspector-panel .two-column-fields:has(.fit-content-size) .number-field:nth-child(4) { grid-column: 2; grid-row: 2; margin-right: 38px; }
+.sites-editor .inspector-panel .two-column-fields:has(.fit-content-size) .number-field:nth-child(3) { grid-column: 1; grid-row: 2; }
+.sites-editor .inspector-panel button.fit-content-size { position: static; grid-column: 2; grid-row: 2; justify-self: end; align-self: end; width: 32px; height: var(--control-height); min-height: 0; border-color: var(--control-border); border-radius: var(--control-radius); }
+
+.sites-editor .inspector-panel .two-column-fields + :is(.number-field, .text-field) { margin-top: 4px; }
+
+/* Plain fields in More… match the composite ones, and every field keeps its focus border. */
+.sites-editor .inspector-panel .inspector-scroll :is(.text-field, .colour-field) :is(input, select, textarea) { border-radius: var(--control-radius); }
+.sites-editor :is(.inspector-panel, .editor-popover-panel, .sites-dialog, .sites-media-panel) :is(input[type="text"], input[type="search"], input[type="number"], input:not([type]), select):not(.number-field input):not(.summary-hex):focus,
+.sites-editor :is(.inspector-panel, .editor-popover-panel, .sites-dialog, .sites-media-panel) textarea:focus { border-color: var(--field-focus, #669e98); outline: none; }

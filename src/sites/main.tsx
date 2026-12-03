@@ -2,6 +2,7 @@ import '../styles.css';
 import './sites.css';
 import '../editor/editorShell.css';
 import './takes.css';
+import '../editor/uiScale.css';
 
 const root = document.getElementById('root')!;
 async function start() {

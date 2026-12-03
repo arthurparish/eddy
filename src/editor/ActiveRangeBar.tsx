@@ -10,11 +10,11 @@ type Drag = { mode: 'move' | 'start' | 'end'; x: number; width: number; inFrame:
 const seconds = (frame: number, fps: number) => `${(frame / fps).toFixed(2)}s`;
 
 // A layer row's active range as a solid bar: drag the middle to move the layer in time (its transitions move with it),
-// drag an end to trim. ◆—◆ marks show its transitions. The timing shows on hover and while dragging.
+// drag an end to trim. ◆—◆ marks show its transitions. The timing shows while dragging; hovering changes nothing.
 export const ActiveRangeBar = memo(function ActiveRangeBar({ element, duration, fps, range, disabled, actions }: {
   element: CompositionElement; duration: number; fps: number; range: { start: number; end: number }; disabled: boolean; actions: MutableRefObject<RangeBarActions>;
 }) {
-  const drag = useRef<Drag | null>(null), [dragging, setDragging] = useState(false), [hover, setHover] = useState(false);
+  const drag = useRef<Drag | null>(null), [dragging, setDragging] = useState(false);
   const onSelect = () => actions.current.select(element.id), onChange = (update: (item: CompositionElement) => CompositionElement) => actions.current.change(element.id, update), onEnd = () => actions.current.end(element.id);
   const marks = element.tracks.flatMap(track => track.segments.map(segment => ({ id: segment.id, start: segment.start, end: segment.end })));
   const update = (clientX: number) => {
@@ -33,7 +33,6 @@ export const ActiveRangeBar = memo(function ActiveRangeBar({ element, duration, 
   };
   return <>
     <span className={`timeline-visibility-fill ${dragging ? 'is-dragging' : ''} ${disabled ? '' : 'is-draggable'}`} data-kind={element.kind} aria-label={'Active range for ' + elementDisplayName(element.name)}
-      title={`Active: frames ${range.start}–${range.end} (end exclusive, including parent timing)`}
       style={{ left: range.start / duration * 100 + '%', width: (range.end - range.start) / duration * 100 + '%' }}
       onPointerDown={event => {
         if (disabled || event.button !== 0) return;
@@ -45,11 +44,10 @@ export const ActiveRangeBar = memo(function ActiveRangeBar({ element, duration, 
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { mode, x: event.clientX, width: track.width, inFrame: element.inFrame, outFrame: element.outFrame, tracks: element.tracks }; setDragging(true);
       }}
-      onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
       onPointerMove={event => update(event.clientX)}
       onPointerUp={event => { if (!drag.current) return; drag.current = null; setDragging(false); event.currentTarget.releasePointerCapture(event.pointerId); onEnd(); }}
       onPointerCancel={() => { if (!drag.current) return; drag.current = null; setDragging(false); onEnd(); }} />
-    {(hover || dragging) && <span className="timeline-range-tip" aria-hidden="true" style={{ left: `calc(${range.end / duration * 100}% + 6px)` }}>{seconds(range.start, fps)} – {seconds(range.end, fps)}</span>}
+    {dragging && <span className="timeline-range-tip" aria-hidden="true" style={{ left: `calc(${range.end / duration * 100}% + 6px)` }}>{seconds(range.start, fps)} – {seconds(range.end, fps)}</span>}
     {marks.map(mark => <span key={mark.id} className="timeline-segment-mark" aria-hidden="true" style={{ left: mark.start / duration * 100 + '%', width: Math.max(0, mark.end - mark.start) / duration * 100 + '%' }} />)}
   </>;
 });

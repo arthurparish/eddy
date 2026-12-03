@@ -27,3 +27,5 @@ html, body { height: 100%; background: #06080e; color-scheme: dark; }
 .eddy-status.is-inline button { padding: 2px 8px; font-size: 11px; white-space: nowrap; }
 .eddy-status.is-inline .eddy-agent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
 .eddy-status.is-inline .eddy-fullscreen { min-width: 26px; padding: 2px 5px; font-size: 13px; line-height: 1; }
+/* Saving is quiet: the floating bar shows only when it has something for the person (an error, a choice, Claude's work). */
+.eddy-status:not(.is-inline):not(:has(.eddy-agent, button, .eddy-save:not(.visually-hidden), .eddy-detail)) { display: none; }

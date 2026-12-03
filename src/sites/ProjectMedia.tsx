@@ -205,7 +205,8 @@ export function ProjectMedia({ projectId, open, readOnly, uploadAsset, document,
     </section>}
     {readOnly && <p className="sites-media-message">Uploads are unavailable in this read-only view.</p>}
     {uploading && <p role="status">Uploading media…</p>}
-    {notice && <p role="status">{notice}</p>}
+    {/* Confirmations are for assistive tech; the new file in the list is the visible result. */}
+    {notice && <p className="visually-hidden" role="status">{notice}</p>}
     {error && <p role="alert">{error} Your existing media remains listed. Use Refresh media to retry loading.</p>}
     {loading && <p role="status">Loading Project media…</p>}
     {scope === 'project' && loaded && <p className="sites-media-count" role="status">{filtered.length} of {assets.length} files</p>}
