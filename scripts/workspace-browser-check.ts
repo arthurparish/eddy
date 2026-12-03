@@ -57,13 +57,13 @@ try {
   const assertShell = async () => assert.equal(await page.evaluate("document.querySelectorAll('.studio-shell').length===1&&document.querySelector('.studio-shell')===window.originalShell&&!!document.querySelector('.timeline-panel')&&!!document.querySelector('.inspector-panel')"), true);
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   await page.goto({ url: origin, timeout: 30_000 });
-  await wait("[...document.querySelectorAll('button')].some(button=>button.textContent.includes('New project')&&!button.disabled)");
+  await wait("[...document.querySelectorAll('button')].some(button=>button.textContent.includes('Start blank')&&!button.disabled)");
   assert.equal(await page.evaluate("Object.keys(window.siteTools).length > 0 && Object.keys(window.siteTools).every(name => name.startsWith('eddy_'))"), true, 'Browser discovery advertises only the current namespace.');
-  await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('New project')).focus()");
+  await page.evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Start blank')).focus()");
   await key('Enter'); await wait("document.activeElement?.closest('[role=dialog]')!==null");
   await key('Tab', 'Tab', 8); assert.equal(await page.evaluate("document.activeElement.textContent"), 'Cancel');
   await key('Escape'); await wait("!document.querySelector('[role=dialog]')");
-  assert.ok((await page.evaluate('document.activeElement.textContent')).includes('New project'));
+  assert.ok((await page.evaluate('document.activeElement.textContent')).includes('Start blank'));
   await key('Enter'); await page._client().send('Input.insertText', { text: 'Manual start' });
   await click('Create blank project'); await wait("!!document.querySelector('.sites-editor')");
   const stableUrl = await page.evaluate('location.href'); const id = new URL(stableUrl).searchParams.get('project')!;
@@ -272,7 +272,7 @@ try {
   assert.deepEqual(await layerOrder(),originalLayerOrder);
   assert.equal(Number(await page.evaluate("document.querySelector('[aria-label=\"Layer position\"]').value")),originalLayerPosition);
   await page.setViewport({width:1920,height:1080,deviceScaleFactor:1});
-  const timelineLayout=await page.evaluate("(()=>{const timeline=document.querySelector('.timeline-panel').getBoundingClientRect(),head=document.querySelector('.timeline-head').getBoundingClientRect();const controls=[...document.querySelectorAll('.timeline-head > div:first-child,.timeline-head button')].map(e=>e.getBoundingClientRect());return {height:timeline.height,workspace:document.querySelector('.editor-workspace').getBoundingClientRect().height,head:head.height,centres:controls.map(r=>r.top+r.height/2),rail:!!document.querySelector('.inspector-rail')}})()");
+  const timelineLayout=await page.evaluate("(()=>{const timeline=document.querySelector('.timeline-panel').getBoundingClientRect(),head=document.querySelector('.timeline-head').getBoundingClientRect();const controls=[...document.querySelectorAll('.timeline-head > div:first-child,.timeline-head button')].filter(e=>e.checkVisibility()).map(e=>e.getBoundingClientRect());return {height:timeline.height,workspace:document.querySelector('.editor-workspace').getBoundingClientRect().height,head:head.height,centres:controls.map(r=>r.top+r.height/2),rail:!!document.querySelector('.inspector-rail')}})()");
   // Layer rows default to 30% of the workspace (plus the one-row agent bar beside their lower part), leaving the canvas the rest.
   assert.ok(timelineLayout.height/timelineLayout.workspace>=0.28&&timelineLayout.height/timelineLayout.workspace<=0.4,JSON.stringify(timelineLayout));
   assert.ok(timelineLayout.head<60,JSON.stringify(timelineLayout));

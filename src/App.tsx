@@ -117,7 +117,7 @@ import type { ConvertibleKind, EditorPreviewHandle, EditorServerProps, SaveState
 import type { HistoryUpdate } from './editor/useEditorHistory';
 import { ProjectSettings } from './editor/ProjectSettings';
 import { SelectionPanel } from './editor/SelectionPanel';
-import { LayerRows } from './editor/LayerRows';
+import { LayerRows, focusTimelineTool } from './editor/LayerRows';
 import { EditorShell } from './editor/EditorShell';
 import { Popover } from './editor/Popover';
 import { EditorDialog } from './editor/EditorDialog';
@@ -309,7 +309,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
     if (transportScrubberRef.current) transportScrubberRef.current.value = String(next);
     const transform = `translateX(${next / composition.duration * Math.round(timelineBase * timelineZoom)}px)`;
     if (timelinePlayheadRef.current) timelinePlayheadRef.current.style.transform = transform;
-    if (rulerPlayheadRef.current) rulerPlayheadRef.current.style.transform = transform;
+    if (rulerPlayheadRef.current) { rulerPlayheadRef.current.style.transform = transform; rulerPlayheadRef.current.dataset.time = (next / composition.fps).toFixed(2); }
     magnifierRef.current?.paintFrame(next);
     audioMagnifierRef.current?.paintFrame(next);
     inspectorSpeedRef.current?.paintFrame(next);
@@ -1550,7 +1550,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   };
 
   const openAudioMagnifier = () => { setMagnifierOpen(false); setSelectedTransition(null); setAudioMagnifierOpen(true); };
-  const closeAudioMagnifier = () => { setAudioMagnifierOpen(false); setAudioAuditionId(null); requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('[aria-label="Magnify selected audio"]')?.focus()); };
+  const closeAudioMagnifier = () => { setAudioMagnifierOpen(false); setAudioAuditionId(null); requestAnimationFrame(() => focusTimelineTool('Magnify selected audio')); };
   const changeAudioMix = (mix: import('./editor/document').AudioMix) => {
     if (!selectedElement || serverReadOnly || server.projectBusy || elementAncestry(composition,selectedElement).some(item=>item.locked)) return;
     commit(current=>{const enabled=enableCompositionAudio(current);return updateElement(enabled,selectedElement.id,element=>withClipAudio(element,mix));});
