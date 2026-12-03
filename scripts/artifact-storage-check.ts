@@ -135,7 +135,7 @@ try {
 
   // Restore the real copy and open on a second device with empty browser storage.
   page = await newPage(true); viewer.leases.clear(); await page.goto({ url: viewer.origin + '/', timeout: 30_000 });
-  await until(async () => (await page.evaluate('document.body.innerText')).includes('New project'), 'second device');
+  await until(async () => (await page.evaluate('document.body.innerText')).includes('Start blank'), 'second device');
   for (const id of projectIds) {
     const shown = (await api(page, `/api/projects/${id}/workspace`)).body;
     if (id === changed) assert.equal(shown.document.background, '#123456'); else assert.deepEqual(shown, expected[id]);
@@ -160,7 +160,7 @@ try {
   await until(async () => unit(other)?.version > 1 && await saveState(page) === 'saved', 'archived');
   await page.close(); viewer.leases.clear();
   const readsBefore = viewer.blobReads.length; page = await newPage(true);
-  await until(async () => (await page.evaluate('document.body.innerText')).includes('New project'), 'third device');
+  await until(async () => (await page.evaluate('document.body.innerText')).includes('Start blank'), 'third device');
   await new Promise(resolve => setTimeout(resolve, 1500));
   assert.ok(!viewer.blobReads.slice(readsBefore).includes(part), 'media is not downloaded when the page opens');
   assert.equal((await api(page, `/api/projects/${other}/workspace`)).status, 200); assert.ok(viewer.blobReads.slice(readsBefore).includes(part), 'opening the project loads its media');

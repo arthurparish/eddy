@@ -26,7 +26,7 @@ const bridge = async (op, rest = {}) => { const id = `m${++serial}`, end = Date.
 const click = (page, label) => page.evaluate(`(() => { const b = [...document.querySelectorAll('button, a')].find(b => b.textContent.trim() === ${JSON.stringify(label)}); if (!b) throw new Error('no ' + ${JSON.stringify(label)}); b.click(); })()`);
 const step = message => console.log('PASS', message);
 try {
-  const page = await newPage(); await wait(page, 'document.body.innerText.includes("New project")', 'library');
+  const page = await newPage(); await wait(page, 'document.body.innerText.includes("Start blank")', 'library');
   const made = JSON.parse(await page.evaluate(`(async () => {
     const j = async (u, m, b) => { const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); const v = await r.json(); if (!r.ok) throw new Error(u + ' ' + v.error); return v; };
     const base = { x: 0, y: 0, width: 320, height: 180, scaleX: 1, scaleY: 1, rotation: 0, rotationX: 0, rotationY: 0, skewX: 0, skewY: 0, opacity: 1, fontSize: 32, letterSpacing: 0, pathProgress: 0, colorMix: 0, glow: 0, blur: 0, reveal: 1 };
@@ -45,14 +45,14 @@ try {
   assert.ok(Math.max(...decoded.mean) > 25, 'video pixels ' + decoded.mean); assert.ok(decoded.rms > .01, 'audible ' + decoded.rms); step('exports video with sound ' + JSON.stringify(decoded));
   await wait(page, 'document.querySelector(".eddy-status").dataset.state === "saved"', 'saved');
   // Reloading keeps the editing claim.
-  await page.goto({ url: viewer.origin + '/', timeout: 30_000 }); await wait(page, 'document.body.innerText.includes("New project") && !document.body.innerText.includes("Read only")', 'reload stays editable'); step('reloading keeps editing');
+  await page.goto({ url: viewer.origin + '/', timeout: 30_000 }); await wait(page, 'document.body.innerText.includes("Start blank") && !document.body.innerText.includes("Read only")', 'reload stays editable'); step('reloading keeps editing');
   const other = await newPage(); await other.evaluate(`sessionStorage.setItem('eddy.holder', 'other-tab')`); await other.goto({ url: viewer.origin + '/', timeout: 30_000 });
   await wait(other, 'document.body.innerText.includes("Read only")', 'second read only');
-  await click(other, 'Edit here instead'); await wait(page, 'document.body.innerText.includes("Editing moved to another window")', 'first page yields'); await wait(other, 'document.body.innerText.includes("New project") && !document.body.innerText.includes("Read only")', 'second page edits'); step('hands editing to another window');
+  await click(other, 'Edit here instead'); await wait(page, 'document.body.innerText.includes("Editing moved to another window")', 'first page yields'); await wait(other, 'document.body.innerText.includes("Start blank") && !document.body.innerText.includes("Read only")', 'second page edits'); step('hands editing to another window');
   await page.close();
   // Scripted Claude.
   const agent = await newPage(); await agent.evaluate(`sessionStorage.setItem('eddy.holder', 'other-tab')`); await other.close(); viewer.useScript = scripted; await agent.goto({ url: viewer.origin + '/', timeout: 30_000 });
-  await wait(agent, 'document.body.innerText.includes("New project")', 'agent page');
+  await wait(agent, 'document.body.innerText.includes("Start blank")', 'agent page');
   const session = JSON.parse((await bridge('tool', { name: 'create_session', arguments: { title: 'Agent', request: 'A calm blue field.', requestId: crypto.randomUUID() } })).find(x => x.type === 'text').text);
   await bridge('open', { arguments: { projectId: session.projectId } }); await wait(agent, '[...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Run with Claude here")', 'run button'); await click(agent, 'Run with Claude here');
   await wait(agent, 'document.body.innerText.includes("Claude finished and published")', 'agent completes', 60_000);

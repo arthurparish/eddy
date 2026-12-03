@@ -63,8 +63,8 @@ try {
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   await page.goto({ url: origin, timeout: 30_000 });
   await page._client().send('Page.bringToFront');
-  await wait("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('New project')&&!b.disabled)");
-  await page.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('New project')).click()");
+  await wait("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Start blank')&&!b.disabled)");
+  await page.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Start blank')).click()");
   await input('.sites-dialog input', 'New handoff'); await input('.sites-dialog textarea', 'Make a simple editable animation.');
   await click('Start with agent');
   await wait("!!document.querySelector('.sites-editor')&&!!window.siteTools.eddy_session_status");

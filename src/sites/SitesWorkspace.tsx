@@ -16,10 +16,12 @@ import { ExportButton } from './ExportButton';
 import { ProjectThumbnail } from './ProjectThumbnail';
 import { documentAssets } from '../shared/documentAssets';
 import { ProjectMedia } from './ProjectMedia';
+import { emptyComparisonGroup, emptyComparisonInputs, maxTakes, type ComparisonDefinition } from '../shared/comparison';
+import { followLink } from '../editor/AppMenu';
 // The editor loads when a project opens, so the Projects page paints without it.
 const App = lazy(() => import('../App').then(module => ({ default: module.App })));
 
-type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null };
+type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null; take_set?: string | null; takes?: number };
 type ProjectPage = { items: Project[]; nextCursor: string | null };
 type ProjectStatus = Pick<Project, 'revision' | 'active_session_id'>;
 type Revision = { revision: number; label: string; created_at: string; kind: string };
@@ -34,6 +36,19 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 const write = (method: string, data: unknown) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 const recoveryKey = (userId: string, id: string) => `eddy.recovery.${userId}.${id}.v1`;
+// Library card dates as in the mockup: "4 min ago", "Yesterday", then "Nov 28" (with the year once it is not this one).
+const cardDate = (date: string) => {
+  const then = new Date(date), minutes = Math.round((Date.now() - then.getTime()) / 60_000);
+  if (minutes < 1) return 'Just now'; if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 24 * 60 && then.getDate() === new Date().getDate()) return `${Math.round(minutes / 60)} h ago`;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  if (then.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return then.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(then.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+};
+// A short project name from a brief: its first sentence, at most 60 characters.
+const nameFromBrief = (brief: string) => { const first = brief.trim().split(/(?<=[.!?])\s|\n/)[0].replace(/[.!?]$/, ''); return first.length > 60 ? first.slice(0, 57).trimEnd() + '…' : first || 'Untitled'; };
+// A take set's card shows the set's name, not its cover take's ("Launch teaser · take 3").
+const cardTitle = (project: { title: string; take_set?: string | null }) => project.take_set ? project.title.replace(/ · take [\d.]+$/i, '') : project.title;
 const formatDate = (date: string) => new Date(date).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const download = (document: CompositionDocument) => {
   const snapshot = createProjectSnapshot({ projectId: document.id, projectTitle: document.name, baseSourceRevision: document.sourceRevision ?? null, document });
@@ -68,6 +83,8 @@ export function SitesWorkspace() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState<'new' | null>(null);
+  const [homeBrief, setHomeBrief] = useState(''), [takeCount, setTakeCount] = useState(6), [homeNotice, setHomeNotice] = useState('');
+  const generateRequest = useRef(crypto.randomUUID());
   const [title, setTitle] = useState('');
   const [brief, setBrief] = useState('');
   const [history, setHistory] = useState<Revision[] | null>(null);
@@ -217,6 +234,21 @@ export function SitesWorkspace() {
     load(value); await refresh();
   };
   const showNew = async () => { if (!await mayLeave()) return; requestId.current = crypto.randomUUID(); setTitle(''); setBrief(''); setDialog('new'); };
+  const startBlank = async () => { await showNew(); if (homeBrief.trim()) { setTitle(nameFromBrief(homeBrief)); setBrief(homeBrief); } };
+  // Generate: a new take set of N takes from the brief. In the artifact the page runs it and opens the Takes view;
+  // elsewhere the Takes view names the runner command.
+  const generate = () => void run(async () => {
+    const text = homeBrief.trim(); if (!text) throw new Error('Describe what to make first.');
+    const name = nameFromBrief(text);
+    const definition: ComparisonDefinition = { name, split: [takeCount], shared: { ...emptyComparisonInputs(), brief: text }, groups: [emptyComparisonGroup()], round: { kind: 'scratch' } };
+    const draft = await api<{ id: string }>('/api/comparisons', write('POST', { requestId: generateRequest.current, name }));
+    const prepared = await api<{ id: string; runs: { project_id: string }[] }>(`/api/comparisons/${draft.id}/prepare`, write('POST', definition));
+    generateRequest.current = crypto.randomUUID(); setHomeBrief('');
+    const runHere = (globalThis as { __eddyComparisons?: (id: string) => Promise<void> }).__eddyComparisons;
+    if (runHere) void runHere(prepared.id);
+    if (prepared.runs[0]) followLink(`/?project=${encodeURIComponent(prepared.runs[0].project_id)}&view=takes`);
+    else { setHomeNotice(`Prepared ${takeCount} takes. Run them from the Eddy site folder: node scripts/comparison-runner.mjs --batch ${prepared.id}`); await refresh(); }
+  });
   const chooseImport = async () => { if (await mayLeave()) importRef.current?.click(); };
   const showHistory = () => {
     if (!workspace || busy || !mayChangeView) return;
@@ -275,35 +307,46 @@ export function SitesWorkspace() {
       void run(async () => { assertPortableSize(file.size); const data = JSON.parse(await file.text()); const document = data.document ?? data; if (!isCompositionDocument(document)) throw new Error('Choose an Eddy document or snapshot.'); await create(document, data.assets ?? []); });
     }} />
     {!workspace && <div className="sites-home">
-      <header className="sites-home-brand"><b>Eddy<span aria-hidden="true">.</span></b></header>
+      <header className="sites-home-brand"><b>Eddy<span aria-hidden="true">.</span></b>
+        {projects.some(project => project.active_session_id) && <span className="home-activity" role="status"><i aria-hidden="true" />{projects.filter(project => project.active_session_id).length} running</span>}
+        <ActionMenu label="☰" accessibleLabel="Menu" disabled={busy || !userId} items={[
+          { label: 'New blank project…', onSelect: () => void startBlank() },
+          { label: 'Import project JSON…', onSelect: chooseImport },
+          { label: 'Comparisons', onSelect: () => followLink('/?comparisons'), divider: true },
+          { label: showArchived ? 'Active projects' : 'Archived projects', onSelect: () => void run(async () => { setShowArchived(!showArchived); await refresh(!showArchived); }) },
+          { label: 'Refresh projects', onSelect: () => void run(async () => { await refresh(); }) },
+        ]} />
+      </header>
       <main className="sites-library">
-        <header className="sites-library-heading"><h1>Projects</h1><div className="sites-library-actions">
-          <a className="sites-nav-link" href="/?comparisons">Comparisons</a>
-          <button className="sites-primary" disabled={busy || !userId} onClick={showNew}><span aria-hidden="true">＋</span> New project</button>
-          <ActionMenu label="More" disabled={busy || !userId} items={[
-            { label: 'Import project JSON…', onSelect: chooseImport },
-            { label: showArchived ? 'Active projects' : 'Archived projects', onSelect: () => void run(async () => { setShowArchived(!showArchived); await refresh(!showArchived); }) },
-            { label: 'Refresh projects', onSelect: () => void run(async () => { await refresh(); }), divider: true },
-          ]} />
-        </div></header>
+        <h1 className="visually-hidden">Projects</h1>
+        {!showArchived && <form className="home-brief" aria-label="Generate takes" onSubmit={event => { event.preventDefault(); if (!busy && homeBrief.trim()) generate(); }}>
+          <textarea aria-label="Brief" placeholder="Describe a video: what it says, how it should feel, any media to use." value={homeBrief} maxLength={30_000} rows={2} onChange={event => setHomeBrief(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); if (!busy && homeBrief.trim()) generate(); } }} />
+          <div className="home-brief-actions">
+            <div className="home-stepper" role="group" aria-label="Takes"><button type="button" aria-label="Fewer takes" disabled={takeCount <= 1} onClick={() => setTakeCount(n => Math.max(1, n - 1))}>−</button><output aria-live="polite">{takeCount}</output><button type="button" aria-label="More takes" disabled={takeCount >= maxTakes} onClick={() => setTakeCount(n => Math.min(maxTakes, n + 1))}>+</button></div>
+            <span className="home-stepper-label">takes</span>
+            <button className="sites-primary" disabled={busy || !userId || !homeBrief.trim()}>Generate</button>
+            <button type="button" className="home-start-blank" disabled={busy || !userId} onClick={() => void startBlank()}>Start blank</button>
+          </div>
+        </form>}
+        {homeNotice && <p className="home-notice" role="status">{homeNotice}<button type="button" aria-label="Dismiss" onClick={() => setHomeNotice('')}>✕</button></p>}
         <section className="sites-recents" aria-labelledby="recent-projects-title">
-          <div className="sites-list-heading"><h2 id="recent-projects-title">{showArchived ? 'Archived projects' : 'Recent projects'}</h2></div>
+          <h2 id="recent-projects-title" className={showArchived ? 'sites-list-heading' : 'visually-hidden'}>{showArchived ? 'Archived projects' : 'Recent projects'}</h2>
           {busy && !projects.length && <div className="sites-empty" role="status">Loading projects…</div>}
-          {!busy && !projects.length && <div className="sites-empty"><ProjectIcon /><h3>No stored projects</h3></div>}
-          <ul className="sites-project-grid">{projects.map((project, index) => <li key={project.id} className={index === 0 ? 'is-recent' : ''}>
-            <button className="sites-project-card-preview" aria-label={`Open ${project.title}`} disabled={busy} onClick={() => open(project.id)}><ProjectThumbnail id={project.id} updatedAt={project.updated_at} /></button>
-            <div className="sites-project-card-body"><b title={project.title}>{project.title}</b><time dateTime={project.updated_at}>{formatDate(project.updated_at)}</time>
-              <div className="sites-project-card-actions"><button disabled={busy} onClick={() => open(project.id)}>{project.active_session_id ? 'Continue' : index === 0 ? 'Continue editing' : 'Open project'} <span aria-hidden="true">→</span></button>
+          {!busy && !projects.length && <div className="sites-empty"><ProjectIcon /><h3>{showArchived ? 'No archived projects' : 'No projects yet'}</h3>{!showArchived && <p>Describe a video above and Generate takes, or Start blank.</p>}</div>}
+          <ul className="sites-project-grid">{projects.map(project => <li key={project.id}>
+            <button className="sites-project-card-preview" aria-label={`Open ${project.title}`} disabled={busy} onClick={() => open(project.id, project.take_set ? 'takes' : 'tweak')}><ProjectThumbnail id={project.id} updatedAt={project.updated_at} />{project.active_session_id && <span className="home-card-running">Running</span>}</button>
+            <div className="sites-project-card-body"><b title={project.title}>{cardTitle(project)}</b><small><time dateTime={project.updated_at} title={formatDate(project.updated_at)}>{cardDate(project.updated_at)}</time> · {project.takes && project.takes > 1 ? `${project.takes} takes` : '1 take'}</small>
             <ActionMenu label="⋯" accessibleLabel={`Actions for ${project.title}`} disabled={busy} items={[
-              { label: showArchived ? 'Restore project' : 'Archive project', onSelect: () => void run(async () => { await api(`/api/projects/${project.id}/archive`, write('POST', { archived: !showArchived })); await refresh(); }) },
+              { label: 'Open in Tweak', onSelect: () => void open(project.id) },
+              ...(project.take_set ? [{ label: 'Open in Takes', onSelect: () => void open(project.id, 'takes') }] : []),
+              { label: showArchived ? 'Restore project' : 'Archive project', divider: true, onSelect: () => void run(async () => { await api(`/api/projects/${project.id}/archive`, write('POST', { archived: !showArchived })); await refresh(); }) },
               { label: 'Delete project permanently…', onSelect: async () => {
                 if (await confirmAction(`Permanently delete “${project.title}” and all its history, runs and uploaded media? This is irreversible. Neither you nor an administrator can recover it.`)) void run(async () => { await api(`/api/projects/${project.id}/delete`, write('POST', { confirmation: project.id })); await refresh(); });
               } },
             ]} />
-              </div>
             </div>
           </li>)}</ul>
-          {projectCursor && <button disabled={busy} onClick={() => void run(loadMoreProjects)}>Load older projects</button>}
+          {projectCursor && <button className="home-load-more" disabled={busy} onClick={() => void run(loadMoreProjects)}>Load older projects</button>}
         </section>
       </main>
     </div>}
