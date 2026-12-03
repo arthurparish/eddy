@@ -58,7 +58,8 @@ try {
   await wait("document.querySelectorAll('.sites-project-grid li').length===1");
   assert.equal(await page.evaluate("document.querySelector('.sites-project-card-body b').textContent"), 'Launch teaser for Northwind', 'A take set is one card named after the set.');
   assert.ok((await page.evaluate("document.querySelector('.sites-project-card-body small').textContent")).endsWith('· 3 takes'));
-  assert.equal(await page.evaluate("!!document.querySelector('.home-activity')"), true, 'Running takes show in the activity pill.');
+  // Nothing executes the round here, so its takes are prepared but not running: no badge, no pill.
+  assert.equal(await page.evaluate("!document.querySelector('.home-activity') && !document.querySelector('.home-card-running')"), true, 'Takes that are prepared but not started do not show as running.');
   console.log('PASS a take set shows as one card with its take count');
 
   await setValue('.home-brief textarea', 'Pricing explainer. Calm and clear.'); await click('Start blank');

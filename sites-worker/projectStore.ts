@@ -34,14 +34,18 @@ export class ProjectStore {
   async list(before: string | null = null, archived = false) {
     const point = cursor(before);
     // A take set shows as one card: its cover (the starred take's project, else its first take's); other takes are hidden.
+    // `running` counts agent sessions that are actually working now (claimed, live lease), for this project or its set;
+    // a session that is prepared but not started, or whose agent went away, is not running.
     const rows = (await this.db.prepare(`WITH member AS (SELECT r.project_id, coalesce(b.set_id, b.id) set_id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE b.owner_id = ?)
-      SELECT p.id, p.title, p.revision, p.updated_at, p.active_session_id, m.set_id take_set, (SELECT count(*) FROM member x WHERE x.set_id = m.set_id) takes FROM projects p LEFT JOIN member m ON m.project_id = p.id
+      SELECT p.id, p.title, p.revision, p.updated_at, p.active_session_id, m.set_id take_set, (SELECT count(*) FROM member x WHERE x.set_id = m.set_id) takes,
+        (SELECT count(*) FROM composition_sessions s JOIN projects q ON q.active_session_id = s.id WHERE s.status = 'active' AND s.lease_until > ?
+          AND (q.id = p.id OR q.id IN (SELECT x.project_id FROM member x WHERE m.set_id IS NOT NULL AND x.set_id = m.set_id))) running FROM projects p LEFT JOIN member m ON m.project_id = p.id
       WHERE p.owner_id = ? AND p.is_benchmark = 0 AND p.deleted_at IS NULL AND p.execution_revoked_at IS NULL AND p.archived_at IS ${archived ? 'NOT ' : ''}NULL AND (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) = 1
       AND (m.set_id IS NULL OR p.id = (SELECT r2.project_id FROM comparison_runs r2 JOIN comparison_batches b2 ON b2.id = r2.batch_id JOIN projects p2 ON p2.id = r2.project_id
         WHERE b2.owner_id = p.owner_id AND coalesce(b2.set_id, b2.id) = m.set_id AND p2.is_benchmark = 0 AND p2.deleted_at IS NULL ORDER BY r2.favourite DESC, b2.created_at, b2.id, r2.slot LIMIT 1))
       ${point ? 'AND (p.updated_at < ? OR (p.updated_at = ? AND p.id < ?))' : ''}
       ORDER BY p.updated_at DESC, p.id DESC LIMIT ?`)
-      .bind(this.ownerId, this.ownerId, ...(point ? [point[0], point[0], point[1]] : []), pageSize + 1).all<Project & { take_set: string | null; takes: number }>()).results;
+      .bind(this.ownerId, Date.now(), this.ownerId, ...(point ? [point[0], point[0], point[1]] : []), pageSize + 1).all<Project & { take_set: string | null; takes: number; running: number }>()).results;
     return page(rows, row => [row.updated_at, row.id]);
   }
   async project(id: string) {
