@@ -5,6 +5,7 @@ import '../../src/sites/takes.css';
 import './app.css';
 import { lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import sqlWasm from 'virtual:eddy-sql-wasm';
 import migrations from 'virtual:eddy-migrations';
@@ -109,15 +110,23 @@ function BackgroundExecutors() {
 function StatusBar({ canClaude, takeOver }: { canClaude: boolean; takeOver: (() => void) | null }) {
   const [, tick] = useState(0);
   useEffect(() => { const update = () => tick(n => n + 1); saveListeners.add(update); agentListeners.add(update); return () => { saveListeners.delete(update); agentListeners.delete(update); }; }, []);
+  // In the editor the status is a chip in the title bar (its `editor-status-slot`); elsewhere it floats at the bottom.
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => steadyInterval(() => setSlot(previous => { const next = document.querySelector('.editor-status-slot'); return next === previous ? previous : next; }), 400), []);
+  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement);
+  useEffect(() => { const change = () => setFullscreen(!!document.fullscreenElement); document.addEventListener('fullscreenchange', change); return () => document.removeEventListener('fullscreenchange', change); }, []);
   const label = { saved: 'Saved', pending: 'Saving soon', saving: 'Saving', error: 'Not saved', local: 'This browser only', readonly: 'Read only' }[saveState.status];
-  return <div className="eddy-status" data-state={saveState.status}>
-    <span className="eddy-save" title={saveState.detail ?? (canClaude ? '' : 'Claude is not available in this view')} role="status">{label}</span>
-    {saveState.detail && ['error', 'readonly'].includes(saveState.status) && <span className="eddy-detail">{saveState.detail}</span>}
-    {takeOver && <button onClick={takeOver}>Edit here instead</button>}
+  const detail = saveState.detail ?? (canClaude ? '' : 'Claude is not available in this view');
+  const bar = <div className={`eddy-status ${slot ? 'is-inline' : ''}`} data-state={saveState.status} title={slot ? detail : undefined}>
+    <span className="eddy-save" title={detail} role="status">{label}</span>
+    {!slot && saveState.detail && ['error', 'readonly'].includes(saveState.status) && <span className="eddy-detail">{saveState.detail}</span>}
+    {takeOver && <button onClick={takeOver} title="Eddy is open for editing in another window. Edit in this one instead.">{slot ? 'Edit here' : 'Edit here instead'}</button>}
     {saveState.status === 'readonly' && !takeOver && <button onClick={() => location.reload()}>Reload</button>}
     {agentLine && <span className="eddy-agent">{agentLine}</span>}
     {agentBusy.size > 0 && <button onClick={() => agentBusy.forEach(c => c.abort())}>Stop Claude</button>}
+    {slot && document.fullscreenEnabled && <button className="eddy-fullscreen" aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} title={fullscreen ? 'Exit full screen' : 'Full screen'} onClick={() => void (fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}>{fullscreen ? '⤡' : '⤢'}</button>}
   </div>;
+  return slot ? createPortal(bar, slot) : bar;
 }
 function Screen({ children }: { children: ReactNode }) { return <StrictMode>{children}</StrictMode>; }
 

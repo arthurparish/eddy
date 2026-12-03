@@ -20,3 +20,10 @@ html, body { height: 100%; background: #06080e; color-scheme: dark; }
 /* Keep the status above the editor's agent dock (bottom right at 860 px or more, bottom row below that). */
 @media (min-width: 860px) { .eddy-status { left: auto; right: 12px; transform: none; max-width: 260px; bottom: calc(clamp(180px, 46.75dvh, 442px) + 10px); } }
 @media (max-width: 859px) { .eddy-status { bottom: 170px; } }
+/* The editor's title-bar chip: only what needs attention (unsaved, read only, the agent) plus the full-screen toggle. */
+.eddy-status.is-inline { position: static; transform: none; max-width: none; flex: 0 1 auto; min-width: 0; gap: 6px; padding: 0; border: 0; background: none; pointer-events: auto; opacity: 1; transition: none; }
+.eddy-status.is-inline[data-state="saved"] .eddy-save, .eddy-status.is-inline[data-state="pending"] .eddy-save, .eddy-status.is-inline[data-state="saving"] .eddy-save { display: none; }
+.eddy-status.is-inline .eddy-save { padding: 2px 8px; border: 1px solid #5a3a33; border-radius: 999px; font-size: 11px; white-space: nowrap; }
+.eddy-status.is-inline button { padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+.eddy-status.is-inline .eddy-agent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.eddy-status.is-inline .eddy-fullscreen { min-width: 26px; padding: 2px 5px; font-size: 13px; line-height: 1; }
