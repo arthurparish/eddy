@@ -425,7 +425,8 @@ button.sites-primary:hover:not(:disabled) { background: #8ceee3; border-color: #
 .mask-controls .two-column-fields > button { align-self: end; height: 36px; margin: 0; }
 [data-mask-handle]:focus { stroke: #ffd166; stroke-width: 3; outline: none; }
 .focused-mask:has(.mask-animation-note) { grid-template-rows: auto auto minmax(0, 1fr); }
-.sites-editor .is-geometry-focused .stage-viewport { position: absolute; top: 12px; right: 12px; width: 170px; height: 110px; padding: 8px; border: 1px solid #39434e; background: #151a20; border-radius: 6px; z-index: 3; }
+/* Point-editing views (polygon, path, mask, Corner Pin) take the canvas area; the video stays mounted underneath, unseen. */
+.sites-editor .is-geometry-focused .stage-viewport { opacity: 0; pointer-events: none; }
 .sites-editor .is-geometry-focused .transport { grid-row: 2; z-index: 4; }
 .polygon-point-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
 .polygon-point-table th:first-child { width: 38px; }

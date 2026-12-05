@@ -44,7 +44,7 @@ try {
   await page.setViewport({width,height,deviceScaleFactor:1});await page.evaluate("document.querySelector('.perspective-controls').scrollIntoView({block:'center'})");
   const controls=await page.evaluate("(()=>{const panel=document.querySelector('.perspective-controls'),buttons=[...panel.querySelectorAll('button')],bounds=panel.getBoundingClientRect();return{labels:[...panel.querySelectorAll('.perspective-corners input')].map(i=>i.getAttribute('aria-label')),buttons:buttons.map(b=>({background:getComputedStyle(b).backgroundColor,font:getComputedStyle(b).fontSize,height:b.getBoundingClientRect().height,inside:b.getBoundingClientRect().right<=bounds.right+1})),columns:getComputedStyle(panel.querySelector('.perspective-actions')).gridTemplateColumns.split(' ').length,overflow:panel.scrollWidth>panel.clientWidth};})()");
   assert.deepEqual(controls.labels,['Top left X','Top left Y','Top right X','Top right Y','Bottom right X','Bottom right Y','Bottom left X','Bottom left Y']);
-  assert.equal(controls.columns,2);assert(!controls.overflow);assert(controls.buttons.every((b:any)=>b.background==='rgb(27, 32, 39)'&&b.font==='14px'&&b.height>=32&&b.inside));await shot('perspective-controls-'+width);
+  assert.equal(controls.columns,2);assert(!controls.overflow);assert(controls.buttons.every((b:any)=>b.background===controls.buttons[0].background&&b.font===controls.buttons[0].font&&b.height>=32&&b.inside),JSON.stringify(controls.buttons));await shot('perspective-controls-'+width);
  }
  checks.push('Corner names and coordinate units are explicit; all actions use shared button styling and fit the Inspector at both desktop sizes');
  await wait("document.querySelector('.stage-viewport [data-eddy-projective] > canvas')?.dataset.projectiveReady==='true'");

@@ -184,8 +184,8 @@ try {
   const dormant=structuredClone(polygonFixture);dormant.elements[0].outFrame=1;
   await page.evaluate(`window.load(${JSON.stringify(dormant)})`);await tick();await page.evaluate('window.editor.current.seek(2)');await tick();
   await page.evaluate('document.querySelector("[data-element-id=polygon] .timeline-layer-select").click()');await tick();await click('Edit points');
-  assert.equal(await page.evaluate('document.querySelectorAll("[data-polygon-point]").length'),0);
-  assert.match(await page.evaluate('document.querySelector(".polygon-point-controls").textContent'),/Numeric editing remains available/);
+  // The focused point editor draws the shape flat in local coordinates, so a shape that is off screen at the playhead stays editable.
+  assert.equal(await page.evaluate('document.querySelectorAll("[data-polygon-point]").length'),4);
   await field('Polygon appearance','Point 1 X',20);assert.equal((await read()).elements[1].points[0].x,20);
   console.log('PASS local polygon editor: transformed parent, dragging, numeric/keyboard edits, edge insertion, deletion limits, validation, undo/redo and pixels');
 } finally {await browser.close({silent:true});await new Promise<void>(r=>server.close(()=>r()));}
