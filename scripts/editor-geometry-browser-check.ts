@@ -30,7 +30,7 @@ try {
   await page.goto({url:`http://127.0.0.1:${(server.address() as {port:number}).port}`,timeout:20000});
   const wait = async (expression:string) => {const end=Date.now()+15000;while(!await page.evaluate(expression)){if(Date.now()>end)throw new Error('Timed out '+expression+' '+await page.evaluate('document.body.innerText'));await new Promise(r=>setTimeout(r,40));}};
   const tick = () => page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
-  const click = async (label:string) => {await page.evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)});if(!b)throw Error('Missing button');b.click()})()`);await tick();};
+  const click = async (label:string) => {await page.evaluate(`(()=>{const all=[...document.querySelectorAll('button')],b=all.find(b=>b.textContent.trim()===${JSON.stringify(label)})??all.find(b=>b.getAttribute('aria-label')===${JSON.stringify(label)});if(!b)throw Error('Missing button');b.click()})()`);await tick();};
   const field = async (section:string,label:string,value:number) => {
     await page.evaluate(`(()=>{const s=[...document.querySelectorAll('.inspector-scroll section')].find(s=>s.querySelector('h3')?.textContent===${JSON.stringify(section)} || s.classList.contains(${JSON.stringify(section)}));const input=[...s.querySelectorAll('label')].find(l=>l.querySelector('span')?.textContent===${JSON.stringify(label)}).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${value});input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));input.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));})()`); await tick();
   };
@@ -109,19 +109,20 @@ try {
   };
   assert.deepEqual(await polygonPixel(5,10,'polygon-before'),[255,0,0]);
   await click('Edit points');assert.equal(await page.evaluate('document.querySelectorAll("[data-polygon-point]").length'),4);
-  await page.evaluate(`(()=>{const input=[...document.querySelectorAll('.polygon-point-controls label')].find(l=>l.querySelector('span')?.textContent==='Point X').querySelector('input');input.focus();input.select()})()`);
+  await page.evaluate(`(()=>{const input=document.querySelector('.polygon-point-controls input[aria-label="Point 1 X"]');input.focus();input.select()})()`);
   for(const text of '-0.25') {await page._client().send('Input.insertText',{text});await tick();}
+  // Numeric fields commit on Enter or blur (Enter also leaves the field); the typed minus sign and decimal must survive.
+  await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await tick();
   assert.equal((await read()).elements[1].points[0].x,-0.25,'Typing a negative decimal preserves the minus sign and intermediate decimal text.');
   await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key:'z',code:'KeyZ',windowsVirtualKeyCode:90,modifiers:2});
   await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key:'z',code:'KeyZ',windowsVirtualKeyCode:90});await tick();
   assert.equal((await read()).elements[1].points[0].x,0);
-  assert.equal(await page.evaluate('document.activeElement.value'),'0','Focused numeric field follows undo.');
+  assert.equal(await page.evaluate(`document.querySelector('.polygon-point-controls input[aria-label="Point 1 X"]').value`),'0','The numeric field follows undo.');
   await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key:'Z',code:'KeyZ',windowsVirtualKeyCode:90,modifiers:10});
   await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key:'Z',code:'KeyZ',windowsVirtualKeyCode:90});await tick();
   assert.equal((await read()).elements[1].points[0].x,-0.25);
-  assert.equal(await page.evaluate('document.activeElement.value'),'-0.25','Focused numeric field follows redo.');
-  await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await tick();
+  assert.equal(await page.evaluate(`document.querySelector('.polygon-point-controls input[aria-label="Point 1 X"]').value`),'-0.25','The numeric field follows redo.');
   await click('Undo');assert.deepEqual((await read()).elements[1].points,polygonFixture.elements[1].points);
   await click('Redo');assert.equal((await read()).elements[1].points[0].x,-0.25);await click('Undo');
   const drag=await page.evaluate(`(()=>{const handle=document.querySelector('[data-polygon-point="0"]');const rect=handle.getBoundingClientRect();const m=handle.ownerSVGElement.getScreenCTM();const a=new DOMPoint(0,0).matrixTransform(m);const b=new DOMPoint(20,0).matrixTransform(m);return{x:rect.x+rect.width/2,y:rect.y+rect.height/2,dx:b.x-a.x,dy:b.y-a.y}})()`);
@@ -133,8 +134,8 @@ try {
   assert.deepEqual({...polygon,points:polygonFixture.elements[1].points},polygonFixture.elements[1],'Only existing points change.');
   await click('Undo');assert.deepEqual((await read()).elements[1].points,polygonFixture.elements[1].points);
   await click('Redo');assert.ok(Math.abs((await read()).elements[1].points[0].x-20)<0.001);
-  await field('Polygon appearance','Point X',15);assert.equal((await read()).elements[1].points[0].x,15);
-  await field('Polygon appearance','Point X',150);assert.equal((await read()).elements[1].points[0].x,15);
+  await field('Polygon appearance','Point 1 X',15);assert.equal((await read()).elements[1].points[0].x,15);
+  await field('Polygon appearance','Point 1 X',150);assert.equal((await read()).elements[1].points[0].x,15);
   assert.match(await page.evaluate('document.querySelector(".polygon-point-controls [role=alert]").textContent'),/not intersect/);
   await page.evaluate('document.querySelector("[data-polygon-point]").focus()');
   await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39,modifiers:8});
@@ -151,7 +152,7 @@ try {
   await click('Delete point');assert.equal((await read()).elements[1].points.length,4);
   await page.evaluate('document.querySelectorAll("[data-polygon-point]")[1].focus()');await tick();
   await click('Delete point');assert.equal((await read()).elements[1].points.length,3);
-  const triangle=await read();assert.ok(await page.evaluate('[...document.querySelectorAll("button")].find(b=>b.textContent === "Delete point").disabled'));
+  const triangle=await read();assert.ok(await page.evaluate(`document.querySelector('button[aria-label="Delete point"]').disabled`));
   await page.evaluate('document.querySelector("[data-polygon-point]").focus()');
   await page._client().send('Input.dispatchKeyEvent',{type:'keyDown',key:'Delete',code:'Delete',windowsVirtualKeyCode:46});
   await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key:'Delete',code:'Delete',windowsVirtualKeyCode:46});await tick();
@@ -185,6 +186,6 @@ try {
   await page.evaluate('document.querySelector("[data-element-id=polygon] .timeline-layer-select").click()');await tick();await click('Edit points');
   assert.equal(await page.evaluate('document.querySelectorAll("[data-polygon-point]").length'),0);
   assert.match(await page.evaluate('document.querySelector(".polygon-point-controls").textContent'),/Numeric editing remains available/);
-  await field('Polygon appearance','Point X',20);assert.equal((await read()).elements[1].points[0].x,20);
+  await field('Polygon appearance','Point 1 X',20);assert.equal((await read()).elements[1].points[0].x,20);
   console.log('PASS local polygon editor: transformed parent, dragging, numeric/keyboard edits, edge insertion, deletion limits, validation, undo/redo and pixels');
 } finally {await browser.close({silent:true});await new Promise<void>(r=>server.close(()=>r()));}
