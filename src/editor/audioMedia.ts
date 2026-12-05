@@ -28,7 +28,10 @@ export async function extractVideoAudio(src: string, filename: string, signal: A
     if (!track) throw new Error('This video has no audio stream to detach.');
     const duration = await input.computeDuration();
     if (!Number.isFinite(duration) || duration <= 0 || duration > 3600) throw new Error('Audio extraction supports sources up to one hour.');
-    conversion = await Conversion.init({ input, output, tracks: 'primary', video: { discard: true }, audio: { codec: 'aac', bitrate: 192_000 }, trim: { start: 0 }, showWarnings: false });
+    // Copy packets the M4A container already supports (the usual AAC case) so extraction needs no audio encoder,
+    // which some browsers lack; transcode to AAC only for other source codecs.
+    const sourceCodec = await track.getCodec(), copy = !!sourceCodec && output.format.getSupportedAudioCodecs().includes(sourceCodec);
+    conversion = await Conversion.init({ input, output, tracks: 'primary', video: { discard: true }, audio: copy ? {} : { codec: 'aac', bitrate: 192_000 }, trim: { start: 0 }, showWarnings: false });
     if (!conversion.isValid || conversion.discardedTracks.some(item => item.track.type === 'audio')) throw new Error('The browser cannot extract this audio codec.');
     conversion.onProgress = () => { signal.throwIfAborted(); if ((target.buffer?.byteLength ?? 0) > AUDIO_BYTE_LIMIT) throw new Error('Extracted audio exceeds the 32 MB asset limit.'); };
     await conversion.execute(); signal.throwIfAborted();
