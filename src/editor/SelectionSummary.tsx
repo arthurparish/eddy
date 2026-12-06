@@ -5,6 +5,7 @@ import { NumberField, TextContentField } from './InspectorFields';
 import { DraftInput } from './DraftInput';
 import type { HistoryUpdate } from './useEditorHistory';
 import { isMediaClip, editMediaClip } from './mediaClips';
+import { hasMotionPath } from './motionTrail';
 import { ENTRANCE_STYLES, readEntrance, refitEntrance, setEntranceStyle, setEntranceTiming, type EntranceStyle } from './entrance';
 
 // The element's main colour, where it has one: the property the Colour section edits.
@@ -41,12 +42,13 @@ export type SelectionSummaryProps = {
   endContinuous: (key?: string) => void;
   animatedStatus: (property: AnimatableProperty) => string | undefined;
   flashElement: (id: string) => void;
+  motionPath?: { active: boolean; toggle: () => void };
 };
 
 // The selection panel's fixed sections: Position, Timing, Animation, Text and Colour, always in this order and at the
 // same place, greyed out when they don't apply, so selecting another layer never moves a field. Every other control
 // is under More… below.
-export const SelectionSummary = ({ element, composition, selectedIds, readOnly, setBase, updateSingle, commitContinuous, endContinuous, animatedStatus, flashElement }: SelectionSummaryProps) => {
+export const SelectionSummary = ({ motionPath, element, composition, selectedIds, readOnly, setBase, updateSingle, commitContinuous, endContinuous, animatedStatus, flashElement }: SelectionSummaryProps) => {
   const locked = readOnly || element.locked;
   const colour = mainColour(element), presets = compositionColours(composition);
   const currentColour = colour?.get(element) ?? '#000000';
@@ -93,7 +95,7 @@ export const SelectionSummary = ({ element, composition, selectedIds, readOnly, 
         <NumberField label="In" unit="s" step={0.05} min={0} disabled={locked || element.kind === 'audio'} value={entrance.inFrames / composition.fps} onChange={value => commitContinuous(`entrance:${element.id}:in`, current => setEntranceTiming(current, element.id, { inFrames: value * composition.fps }))} onEditEnd={() => endContinuous(`entrance:${element.id}:in`)} />
         <NumberField label="Out" unit="s" step={0.05} min={0} disabled={locked || element.kind === 'audio'} value={entrance.outFrames / composition.fps} onChange={value => commitContinuous(`entrance:${element.id}:out`, current => setEntranceTiming(current, element.id, { outFrames: value * composition.fps }))} onEditEnd={() => endContinuous(`entrance:${element.id}:out`)} />
       </div>
-      <div className="summary-row"><span>{transitions === 0 ? 'No transitions' : `${transitions} transition${transitions === 1 ? '' : 's'}`}</span><button type="button" onClick={openMotion}>{transitions ? 'Edit…' : 'Add…'}</button></div>
+      <div className="summary-row"><span>{transitions === 0 ? 'No transitions' : `${transitions} transition${transitions === 1 ? '' : 's'}`}</span><span className="summary-row-actions">{motionPath && <button type="button" aria-label="Edit motion path" aria-pressed={motionPath.active} disabled={locked || !hasMotionPath(element)} title={hasMotionPath(element) ? 'Edit X and Y animation as one path on the canvas' : 'Animate X or Y (an Entrance, or a transition) to edit its path'} onClick={motionPath.toggle}>{motionPath.active ? 'Done' : 'Path…'}</button>}<button type="button" onClick={openMotion}>{transitions ? 'Edit…' : 'Add…'}</button></span></div>
     </fieldset>
     <fieldset className={`summary-section ${isText ? '' : 'is-not-applicable'}`} data-section="text" disabled={locked || !isText} aria-label="Text">
       <legend>Text</legend>

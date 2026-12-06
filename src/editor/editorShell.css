@@ -334,3 +334,4 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sound-mute { display: flex; align-items: center; gap: 4px; font-size: 13px; }
 .sound-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .sound-actions button, .sound-clip > button { min-height: 28px; padding: 0 10px; }
+.summary-row-actions { display: flex; gap: 6px; }

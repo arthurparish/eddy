@@ -65,7 +65,8 @@
     "audio:editor-check": "tsx scripts/audio-editor-check.ts",
     "speech:check": "tsx scripts/audio-speech-check.ts --output=.scratch/evidence && tsx scripts/audio-speech-store-check.ts",
     "speech:browser-check": "tsx scripts/audio-script-browser-check.ts",
-    "editor:entrance-check": "node --import tsx scripts/entrance-check.ts && tsx scripts/entrance-browser-check.ts"
+    "editor:entrance-check": "node --import tsx scripts/entrance-check.ts && tsx scripts/entrance-browser-check.ts",
+    "editor:motion-path-check": "node --import tsx scripts/motion-path-check.ts && tsx scripts/motion-path-browser-check.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",

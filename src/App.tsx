@@ -13,6 +13,8 @@ import { PreviewFit } from './editor/PreviewFit';
 import { MenuSelect } from './editor/MenuSelect';
 import { PREVIEW_PLAYBACK_RATES, Transport, type PreviewPlaybackRate } from './editor/Transport';
 import { FocusedPathEditor } from './editor/FocusedPathEditor';
+import { FocusedMotionEditor } from './editor/FocusedMotionEditor';
+import { hasMotionPath } from './editor/motionTrail';
 import { movePathNode, pathNodes } from './editor/pathGeometry';
 import type { FilledPathSegment } from './editor/document';
 import { FocusedPolygonEditor } from './editor/FocusedPolygonEditor';
@@ -198,6 +200,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const [selectedTransition, setSelectedTransition] = useState<SelectedTransition | null>(null);
   const [transitionError, setTransitionError] = useState('');
   const [pathEditId, setPathEditId] = useState<string | null>(null);
+  const [motionEditId, setMotionEditId] = useState<string | null>(null), [motionKey, setMotionKey] = useState(0);
   const [selectedPathNode, setSelectedPathNode] = useState(0);
   const [polygonEditId, setPolygonEditId] = useState<string | null>(null);
   const [maskEditId, setMaskEditId] = useState<string | null>(null);
@@ -387,6 +390,15 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   const maskEditing = maskEditId === selectedElement?.id && selectedElement?.mask && selectedElement.mask.type !== 'none' && !selectedElement.locked && !serverReadOnly;
   const finishMask = () => { if (maskEditId) endContinuous(`mask:${maskEditId}:geometry`); setMaskEditId(null); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Edit mask on canvas"]')?.focus()); };
   useEffect(() => { setPathEditId(null); setSelectedPathNode(0); }, [selectedElement?.id, selectedElement?.kind, selectedElement?.locked, viewKey, serverReadOnly]);
+  useEffect(() => { setMotionEditId(null); setMotionKey(0); }, [selectedElement?.id, selectedElement?.locked, viewKey, serverReadOnly]);
+  // The motion path: X and Y animation edited as one route on the canvas.
+  const motionEditing = motionEditId === selectedElement?.id && !!selectedElement && hasMotionPath(selectedElement) && !selectedElement.locked && !serverReadOnly;
+  const finishMotion = () => { if (motionEditId) endContinuous(`motion:${motionEditId}:path`); setMotionEditId(null); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Edit motion path"]')?.focus()); };
+  useEffect(() => {
+    if (!motionEditing) return;
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); finishMotion(); } };
+    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
+  }, [motionEditing, motionEditId]);
   const pathEditing = pathEditId === selectedElement?.id && selectedElement?.kind === 'filled-path' && !selectedElement.locked && !serverReadOnly;
   const editablePathNodes = selectedElement?.segments ? pathNodes(selectedElement.segments) : [];
   const pathNodeIndex = Math.min(selectedPathNode, Math.max(0, editablePathNodes.length-1));
@@ -437,9 +449,20 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   useEffect(() => { if (polygonEditId) setRightPane('inspector'); }, [polygonEditId]);
   useEffect(()=>{if(perspectiveEditId && (serverReadOnly||selectedIds.length!==1||selectedIds[0]!==perspectiveEditId||getElement(composition,perspectiveEditId)?.locked||!getElement(composition,perspectiveEditId)?.perspective?.enabled)){endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);}if(perspectiveContentsId&&!getElement(composition,perspectiveContentsId))setPerspectiveContentsId(null);},[selectedIds,perspectiveEditId,perspectiveContentsId,composition,serverReadOnly]);
   useEffect(()=>{if(!perspectiveEditId&&!perspectiveContentsId)return;const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();if(perspectiveEditId)endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);setPerspectiveContentsId(null);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[perspectiveEditId,perspectiveContentsId]);
-  useEffect(()=>{if(maskEditId||pathEditId||polygonEditId||reframeMode){if(perspectiveEditId)endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);setPerspectiveContentsId(null);}},[maskEditId,pathEditId,polygonEditId,reframeMode]);
+  useEffect(()=>{if(maskEditId||pathEditId||polygonEditId||perspectiveEditId||perspectiveContentsId||reframeMode){setMotionEditId(null);}},[maskEditId,pathEditId,polygonEditId,perspectiveEditId,perspectiveContentsId,reframeMode]);
+  useEffect(()=>{if(maskEditId||pathEditId||polygonEditId||motionEditId||reframeMode){if(perspectiveEditId)endContinuous(`perspective:${perspectiveEditId}:geometry`);setPerspectiveEditId(null);setPerspectiveContentsId(null);}},[maskEditId,pathEditId,polygonEditId,motionEditId,reframeMode]);
   useEffect(() => { if (selectedTransition) setRightPane('inspector'); }, [selectedTransition?.segmentId]);
   const finishPolygon = () => { if (polygonEditId) endContinuous(`polygon:${polygonEditId}:points`); setPolygonEditId(null); };
+  const toggleMotionPath = () => {
+    if (motionEditing) { finishMotion(); return; }
+    if (!selectedElement) return;
+    pausePlayback(); setReframeMode(false); finishPolygon();
+    if (maskEditId) { endContinuous(`mask:${maskEditId}:geometry`); setMaskEditId(null); }
+    if (pathEditId) { endContinuous(`path:${pathEditId}:nodes`); setPathEditId(null); }
+    if (perspectiveEditId) endContinuous(`perspective:${perspectiveEditId}:geometry`);
+    setPerspectiveEditId(null); setPerspectiveContentsId(null);
+    setMotionEditId(selectedElement.id); setMotionKey(0);
+  };
   useEffect(() => {
     if (!polygonEditing || !selectedElement?.points) return;
     const key = (event: KeyboardEvent) => {
@@ -1608,7 +1631,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest('input,textarea,select,[contenteditable],[role=dialog],[role=menu],[role=listbox]')) return;
-      if (polygonEditing || maskEditing || pathEditing || perspectiveEditId || perspectiveContentsId || reframeMode) return;
+      if (polygonEditing || maskEditing || pathEditing || motionEditing || perspectiveEditId || perspectiveContentsId || reframeMode) return;
       if (event.key === ' ') { if (target?.closest('button')) return; event.preventDefault(); if (playingRef.current) pausePlayback(); else startPlayback(); return; }
       if (serverReadOnly || server.projectBusy || !selectedIds.length) return;
       const arrow = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[event.key];
@@ -1711,7 +1734,9 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
             </section>
           </div>}
       </>}>
-        <section className={`stage-panel ${polygonEditing || maskEditing || pathEditing || perspectiveEditId || perspectiveContentsId ? 'is-geometry-focused' : ''}`}>
+        <section className={`stage-panel ${polygonEditing || maskEditing || pathEditing || motionEditing || perspectiveEditId || perspectiveContentsId ? 'is-geometry-focused' : ''}`}>
+          {motionEditing && selectedElement && <FocusedMotionEditor key={selectedElement.id} element={selectedElement} width={composition.width} height={composition.height} fps={composition.fps} onDone={finishMotion}
+            editing={{ selected: motionKey, onSelect: setMotionKey, onChange: next => commitContinuous(`motion:${selectedElement.id}:path`, current => updateElement(current, selectedElement.id, element => ({ ...element, base: next.base, tracks: next.tracks }))), onEnd: () => endContinuous(`motion:${selectedElement.id}:path`) }} />}
           {perspectiveEditId&&selectedElement?.perspective?.enabled&&<FocusedPerspectiveEditor key={selectedElement.id} composition={composition} element={selectedElement} frame={frame}
             onChange={perspective=>updateSingle(selectedElement.id,element=>({...element,perspective}),`perspective:${selectedElement.id}:geometry`)} onEnd={()=>endContinuous(`perspective:${selectedElement.id}:geometry`)} onDone={()=>{endContinuous(`perspective:${selectedElement.id}:geometry`);setPerspectiveEditId(null);}}/>}
           {perspectiveContentsId&&getElement(composition,perspectiveContentsId)&&<div className="focused-polygon focused-plane-contents" onPointerDown={event=>event.stopPropagation()} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setPerspectiveContentsId(null);}}}>
@@ -1735,7 +1760,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
             </div>
           ) : <div className="stage-viewport" role="status">Calculating exact reframe bounds…</div> : (
             <div ref={stageRef} className="stage-viewport sites-session-preview" title="Click to select an object. Alt-click selects its painted child; Shift-click adds or removes.">
-              <PreviewFit width={composition.width} height={composition.height} zoom={canvasZoom === 'fit' || polygonEditing || maskEditing || pathEditing ? undefined : Number(canvasZoom)/100} onPointerDownCapture={selectElementFromDockedPreview}>
+              <PreviewFit width={composition.width} height={composition.height} zoom={canvasZoom === 'fit' || polygonEditing || maskEditing || pathEditing || motionEditing ? undefined : Number(canvasZoom)/100} onPointerDownCapture={selectElementFromDockedPreview}>
                 <Player
                   key={`${composition.id}-${composition.width}-${composition.height}-${previewRecovery.generation}`}
                   ref={playerRef}
@@ -1776,7 +1801,7 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
             <small>Alt-click the canvas to select a painted child.</small>
           </nav>}
 
-          <SelectionPanel flashElement={flashElement} rightPane="inspector" serverReadOnly={serverReadOnly} selectedIds={selectedIds} alignSelection={alignSelection} nudge={nudge} composition={composition} setBase={setBase} selectedElement={selectedElement} updateSingle={updateSingle} endContinuous={endContinuous} animatedStatus={animatedStatus} fittingSize={fittingSize} fitSelectedContent={fitSelectedContent} selectedLayerCount={selectedLayerCount} selectedLayerPosition={selectedLayerPosition} commitContinuous={commitContinuous} perspectiveEditId={perspectiveEditId} commit={commit} setPerspectiveEditId={setPerspectiveEditId} pausePlayback={pausePlayback} setReframeMode={setReframeMode} finishPolygon={finishPolygon} maskEditId={maskEditId} setMaskEditId={setMaskEditId} pathEditId={pathEditId} setPathEditId={setPathEditId} setPerspectiveContentsId={setPerspectiveContentsId} motionProperty={motionProperty} setMotionProperty={setMotionProperty} selectedTransition={selectedTransition} setSelectedTransition={setSelectedTransition} frame={frame} maskEditing={maskEditing} finishMask={finishMask} hasNonUniformScaleAnimation={hasNonUniformScaleAnimation} pathEditing={pathEditing} finishPath={finishPath} setSelectedPathNode={setSelectedPathNode} editablePathNodes={editablePathNodes} pathNodeIndex={pathNodeIndex} changePathSegments={changePathSegments} polygonEditId={polygonEditId} setPolygonError={setPolygonError} setSelectedPolygonPoint={setSelectedPolygonPoint} setPolygonEditId={setPolygonEditId} setSvgInput={setSvgInput} polygonPointIndex={polygonPointIndex} changePolygonPoints={changePolygonPoints} reorderPolygonPoint={reorderPolygonPoint} polygonError={polygonError} openAudioMagnifier={openAudioMagnifier} selectedPath={selectedPath} updatePathPoint={updatePathPoint} compositionRef={compositionRef} dormantTransitions={dormantTransitions} selectedActiveRange={selectedActiveRange} transitionContext={transitionContext} addTransition={addTransition} setMagnifierOpen={setMagnifierOpen} seek={seek} deleteTransition={deleteTransition} editTransition={editTransition} transitionError={transitionError} inspectorSpeedRef={inspectorSpeedRef} transitionPreviewMode={transitionPreviewMode} setTransitionPreviewMode={setTransitionPreviewMode} transitionPreviewRate={transitionPreviewRate} setTransitionPreviewRate={setTransitionPreviewRate} />
+          <SelectionPanel flashElement={flashElement} rightPane="inspector" serverReadOnly={serverReadOnly} selectedIds={selectedIds} alignSelection={alignSelection} nudge={nudge} composition={composition} setBase={setBase} selectedElement={selectedElement} updateSingle={updateSingle} endContinuous={endContinuous} animatedStatus={animatedStatus} fittingSize={fittingSize} fitSelectedContent={fitSelectedContent} selectedLayerCount={selectedLayerCount} selectedLayerPosition={selectedLayerPosition} commitContinuous={commitContinuous} perspectiveEditId={perspectiveEditId} commit={commit} setPerspectiveEditId={setPerspectiveEditId} pausePlayback={pausePlayback} setReframeMode={setReframeMode} finishPolygon={finishPolygon} maskEditId={maskEditId} setMaskEditId={setMaskEditId} pathEditId={pathEditId} setPathEditId={setPathEditId} motionPath={{ active: motionEditing, toggle: toggleMotionPath }} setPerspectiveContentsId={setPerspectiveContentsId} motionProperty={motionProperty} setMotionProperty={setMotionProperty} selectedTransition={selectedTransition} setSelectedTransition={setSelectedTransition} frame={frame} maskEditing={maskEditing} finishMask={finishMask} hasNonUniformScaleAnimation={hasNonUniformScaleAnimation} pathEditing={pathEditing} finishPath={finishPath} setSelectedPathNode={setSelectedPathNode} editablePathNodes={editablePathNodes} pathNodeIndex={pathNodeIndex} changePathSegments={changePathSegments} polygonEditId={polygonEditId} setPolygonError={setPolygonError} setSelectedPolygonPoint={setSelectedPolygonPoint} setPolygonEditId={setPolygonEditId} setSvgInput={setSvgInput} polygonPointIndex={polygonPointIndex} changePolygonPoints={changePolygonPoints} reorderPolygonPoint={reorderPolygonPoint} polygonError={polygonError} openAudioMagnifier={openAudioMagnifier} selectedPath={selectedPath} updatePathPoint={updatePathPoint} compositionRef={compositionRef} dormantTransitions={dormantTransitions} selectedActiveRange={selectedActiveRange} transitionContext={transitionContext} addTransition={addTransition} setMagnifierOpen={setMagnifierOpen} seek={seek} deleteTransition={deleteTransition} editTransition={editTransition} transitionError={transitionError} inspectorSpeedRef={inspectorSpeedRef} transitionPreviewMode={transitionPreviewMode} setTransitionPreviewMode={setTransitionPreviewMode} transitionPreviewRate={transitionPreviewRate} setTransitionPreviewRate={setTransitionPreviewRate} />
         </aside>
 
         <Profiler id="timeline" onRender={recordTimelineRender}>
