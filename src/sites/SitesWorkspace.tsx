@@ -21,7 +21,7 @@ import { followLink } from '../editor/AppMenu';
 // The editor loads when a project opens, so the Projects page paints without it.
 const App = lazy(() => import('../App').then(module => ({ default: module.App })));
 
-type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null; take_set?: string | null; takes?: number; running?: number };
+type Project = { id: string; title: string; revision: number; updated_at: string; active_session_id: string | null; take_set?: string | null; set_name?: string | null; takes?: number; running?: number };
 type ProjectPage = { items: Project[]; nextCursor: string | null };
 type ProjectStatus = Pick<Project, 'revision' | 'active_session_id'>;
 type Revision = { revision: number; label: string; created_at: string; kind: string };
@@ -48,7 +48,8 @@ const cardDate = (date: string) => {
 // A short project name from a brief: its first sentence, at most 60 characters.
 const nameFromBrief = (brief: string) => { const first = brief.trim().split(/(?<=[.!?])\s|\n/)[0].replace(/[.!?]$/, ''); return first.length > 60 ? first.slice(0, 57).trimEnd() + '…' : first || 'Untitled'; };
 // A take set's card shows the set's name, not its cover take's ("Launch teaser · take 3").
-const cardTitle = (project: { title: string; take_set?: string | null }) => project.take_set ? project.title.replace(/ · take [\d.]+$/i, '') : project.title;
+// A take set is one project with one name: the set's own, else its cover take's title without the take number.
+const cardTitle = (project: { title: string; take_set?: string | null; set_name?: string | null }) => project.take_set ? project.set_name?.trim() || project.title.replace(/ · take [\d.]+$/i, '') : project.title;
 const formatDate = (date: string) => new Date(date).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const download = (document: CompositionDocument) => {
   const snapshot = createProjectSnapshot({ projectId: document.id, projectTitle: document.name, baseSourceRevision: document.sourceRevision ?? null, document });

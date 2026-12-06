@@ -17,6 +17,8 @@ import { movePathNode, pathNodes } from './editor/pathGeometry';
 import type { FilledPathSegment } from './editor/document';
 import { FocusedPolygonEditor } from './editor/FocusedPolygonEditor';
 import { DraftInput } from './editor/DraftInput';
+
+const inArtifact = Boolean((globalThis as { __eddyArtifact?: boolean }).__eddyArtifact);
 import { FocusedMaskEditor } from './editor/FocusedMaskEditor';
 import { SvgImportDialog } from './editor/SvgImportDialog';
 import { elementsFromSvg, replacePolygonFromSvg } from './editor/svgGeometry';
@@ -1664,8 +1666,9 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
           { label: 'Import JSON…', onSelect: server.onImportProject, divider: true },
           { label: 'Export JSON', onSelect: () => void exportProjectJson() },
           { label: 'New project…', onSelect: server.onNewProject },
-          { label: detached ? 'Dock preview' : 'Detach preview', onSelect: detached ? closeDetachedPreview : detachPreview, divider: true },
-          { label: 'Audio & speech…', onSelect: () => openDialog('audio') },
+          // In the artifact a detached preview can only be an overlay, so the menu leaves it out there.
+          ...(inArtifact ? [] : [{ label: detached ? 'Dock preview' : 'Detach preview', onSelect: detached ? closeDetachedPreview : detachPreview, divider: true }]),
+          { label: 'Audio & speech…', onSelect: () => openDialog('audio'), divider: inArtifact },
           { label: 'Model defaults & benchmark…', onSelect: () => openDialog('models') },
         ]} />
       </>}

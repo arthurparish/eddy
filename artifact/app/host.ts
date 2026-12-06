@@ -12,6 +12,8 @@ const nav: Nav = {
   go(url) { nav.search = new URL(url, location.origin).search; remount(); },
 } as Nav;
 (globalThis as any).__eddyNav = nav;
+// The editor hides what only works as a standalone page (a separate preview window).
+(globalThis as any).__eddyArtifact = true;
 export { nav };
 
 export function ask(question: string, options: string[]): Promise<string> {
