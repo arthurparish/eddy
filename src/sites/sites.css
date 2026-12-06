@@ -346,7 +346,7 @@ button.sites-primary:hover:not(:disabled) { background: #8ceee3; border-color: #
 .export-duration { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #aeb8c4; }
 .export-duration output { color: #e1e6eb; }
 .project-view-status { display: grid; gap: 8px; font-size: 12px; color: #ffd166; }
-.sites-editor :is(.project-view-status,.sites-export,.sites-revision-form,.sites-history-panel,.sites-media-panel,.script-panel,.sites-agent-activity) button { min-height: 32px; border: 1px solid #414852; border-radius: 5px; padding: 6px 12px; background: #1b2027; color: #e1e6eb; font: 600 14px/1.4 "Hanken Grotesk", system-ui, sans-serif; text-align: left; cursor: pointer; }
+.sites-editor :is(.project-view-status,.sites-export,.sites-revision-form,.sites-history-panel,.sites-media-panel,.script-panel,.sound-list,.sites-agent-activity) button { min-height: 32px; border: 1px solid #414852; border-radius: 5px; padding: 6px 12px; background: #1b2027; color: #e1e6eb; font: 600 14px/1.4 "Hanken Grotesk", system-ui, sans-serif; text-align: left; cursor: pointer; }
 .sites-editor button.sites-primary { background: #63e6d7; border-color: #63e6d7; color: #092c28; }
 .sites-editor :is(button,input,textarea,summary):focus-visible { outline: 2px solid #8ceee3; outline-offset: 2px; }
 .sites-editor button:disabled { cursor: default; opacity: .5; }

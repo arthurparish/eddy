@@ -322,3 +322,15 @@ fieldset:disabled .number-field-label { cursor: default; }
 .summary-entrance { margin-bottom: 6px; }
 .summary-entrance .summary-select { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; color: #c3cad3; }
 .summary-entrance select { min-height: 28px; width: 100%; }
+/* Audio & speech: Sound takes what it needs (at most 40%, then scrolls); Script fills the rest and scrolls itself. */
+.editor-audio-dialog .editor-dialog-body { gap: 8px; }
+.editor-audio-dialog .editor-dialog-body > .sound-list { flex: none; max-height: 40%; overflow: auto; padding: 4px 16px 0; }
+.sound-list h2 { margin: 0 0 8px; font-size: 15px; }
+.sound-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sound-clip { display: grid; grid-template-columns: minmax(0, 1fr) 48px 132px 64px auto; align-items: center; gap: 8px; min-height: 38px; padding: 4px 8px; border: 1px solid var(--control-border, #2d333d); border-radius: 8px; }
+.sound-clip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sound-clip small { color: #98a1ad; }
+.sound-clip > button { grid-column: 3 / span 2; }
+.sound-mute { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.sound-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.sound-actions button, .sound-clip > button { min-height: 28px; padding: 0 10px; }

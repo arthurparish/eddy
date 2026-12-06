@@ -27,6 +27,7 @@ import { mediaKind, replaceElementMedia, type EditorMediaContext } from './edito
 import { clipAudio, detachVideoAudio, editMediaClip, enableCompositionAudio, isMediaClip, rippleReplacement, splitMediaClip, withClipAudio } from './editor/mediaClips';
 import { extractVideoAudio, inspectMedia } from './editor/audioMedia';
 import { AudioMagnifier, type AudioMagnifierHandle } from './editor/AudioMagnifier';
+import { SoundList } from './editor/SoundList';
 import { MediaClipBar } from './editor/MediaClipBar';
 import { ActionMenu } from './editor/ActionMenu';
 import { ReframeCanvas } from './editor/ReframeCanvas';
@@ -1554,29 +1555,31 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
 
   const openAudioMagnifier = () => { setMagnifierOpen(false); setSelectedTransition(null); setAudioMagnifierOpen(true); };
   const closeAudioMagnifier = () => { setAudioMagnifierOpen(false); setAudioAuditionId(null); requestAnimationFrame(() => focusTimelineTool('Magnify selected audio')); };
-  const changeAudioMix = (mix: import('./editor/document').AudioMix) => {
-    if (!selectedElement || serverReadOnly || server.projectBusy || elementAncestry(composition,selectedElement).some(item=>item.locked)) return;
-    commit(current=>{const enabled=enableCompositionAudio(current);return updateElement(enabled,selectedElement.id,element=>withClipAudio(element,mix));});
+  // Mixing, enabling and detaching take a clip, so the Audio & speech dialog can act on any clip, not only the selection.
+  const changeAudioMix = (mix: import('./editor/document').AudioMix, target: CompositionElement | null | undefined = selectedElement, historyKey?: string) => {
+    if (!target || serverReadOnly || server.projectBusy || elementAncestry(composition,target).some(item=>item.locked)) return;
+    const update = (current: CompositionDocument) => updateElement(enableCompositionAudio(current),target.id,element=>withClipAudio(element,mix));
+    if (historyKey) commitContinuous(historyKey, update); else commit(update);
   };
   const splitSelectedMedia = () => {
     if (!selectedElement || serverReadOnly || server.projectBusy || playing || frame<=selectedElement.inFrame || frame>=selectedElement.outFrame || elementAncestry(composition,selectedElement).some(item=>item.locked)) return;
     const id=`${selectedElement.kind}-${crypto.randomUUID()}`;
     commit(current=>splitMediaClip(current,selectedElement.id,frame,id)); setSelectedIds([id]);
   };
-  const enableSelectedAudio = async () => {
-    if (!selectedElement || audioBusy || serverReadOnly || server.projectBusy) return;
-    const baseline=composition, element=selectedElement, controller=new AbortController(); audioOperation.current=controller;
+  const enableSelectedAudio = async (target: CompositionElement | null | undefined = selectedElement) => {
+    if (!target || audioBusy || serverReadOnly || server.projectBusy) return;
+    const baseline=composition, element=target, controller=new AbortController(); audioOperation.current=controller;
     setAudioBusy(true);
     try {
       if (element.videoAppearance && !(await inspectMedia(element.videoAppearance.src,controller.signal)).hasAudio) throw new Error('This video has no audio stream.');
       if (audioAuthority.current.document!==baseline || audioAuthority.current.id!==element.id || audioAuthority.current.readOnly || audioAuthority.current.busy) return;
-      changeAudioMix({...clipAudio(element)??{muted:false,gain:1,fadeInFrames:0,fadeOutFrames:0},muted:false});
+      changeAudioMix({...clipAudio(element)??{muted:false,gain:1,fadeInFrames:0,fadeOutFrames:0},muted:false},element);
     } catch (error) { if(!controller.signal.aborted)setProjectDataNotice({tone:'error',message:error instanceof Error?error.message:String(error)}); }
     finally { if(audioOperation.current===controller){audioOperation.current=null;setAudioBusy(false);} }
   };
-  const detachSelectedAudio = async () => {
-    if (!selectedElement?.videoAppearance || serverReadOnly || server.projectBusy || audioBusy || elementAncestry(composition,selectedElement).some(item=>item.locked)) return;
-    const baseline=composition, element=selectedElement, controller=new AbortController(); audioOperation.current=controller;
+  const detachSelectedAudio = async (target: CompositionElement | null | undefined = selectedElement) => {
+    if (!target?.videoAppearance || serverReadOnly || server.projectBusy || audioBusy || elementAncestry(composition,target).some(item=>item.locked)) return;
+    const baseline=composition, element=target, controller=new AbortController(); audioOperation.current=controller;
     setAudioBusy(true);
     try {
       const file=await extractVideoAudio(element.videoAppearance!.src,element.name,controller.signal);
@@ -1688,7 +1691,12 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
               onReplacementPreview:ids=>setReplacementPreviewIds(previous=>previous.join('|')===ids.join('|')?previous:ids),
               onSelectElement:id=>{setSelectedIds([id]);setRightPane('inspector');},
             }) : server.mediaPanel}</EditorDialog>
-          <EditorDialog open={dialog === 'audio'} title="Audio & speech" onClose={closeDialog} className="editor-audio-dialog">{audioLoaded && <Suspense fallback={null}><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={dialog === 'audio'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></Suspense>}</EditorDialog>
+          <EditorDialog open={dialog === 'audio'} title="Audio & speech" onClose={closeDialog} className="editor-audio-dialog"><SoundList document={composition} readOnly={serverReadOnly || server.projectBusy} busy={audioBusy}
+            onMix={(element, mix, key) => { setSelectedIds([element.id]); changeAudioMix(mix, element, key); }} onEditEnd={key => endContinuous(key)}
+            onEnable={element => { setSelectedIds([element.id]); void enableSelectedAudio(element); }}
+            onDetach={element => { setSelectedIds([element.id]); void detachSelectedAudio(element); }}
+            onMagnify={element => { setSelectedIds([element.id]); closeDialog(); openAudioMagnifier(); }} />
+          {audioLoaded && <Suspense fallback={null}><ScriptPanel document={composition} readOnly={serverReadOnly || server.projectBusy} open={dialog === 'audio'} onChange={commit} onInsert={(asset,url)=>addElement('audio',{url,name:asset.filename,durationSeconds:asset.metadata?.durationSeconds})}/></Suspense>}</EditorDialog>
           <EditorDialog open={dialog === 'models'} title="Model defaults & benchmark" onClose={closeDialog} className="editor-models-dialog">{modelsLoaded && <Suspense fallback={null}><ModelDefaults open={dialog === 'models'} readOnly={serverReadOnly} /></Suspense>}</EditorDialog>
           {projectDataNotice && <p className={`project-data-notice editor-notice is-${projectDataNotice.tone}`} role={projectDataNotice.tone === 'error' ? 'alert' : 'status'}>{projectDataNotice.message}<button type="button" aria-label="Dismiss" onClick={() => setProjectDataNotice(null)}>✕</button></p>}
           {saveConflict && <div className="project-confirm-backdrop">
