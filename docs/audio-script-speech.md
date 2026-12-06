@@ -109,3 +109,7 @@ transcription changes, semantic video understanding and blend modes.
 
 Provider references: [ElevenLabs speech with timestamps](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps/),
 [voice listing](https://elevenlabs.io/docs/api-reference/voices/get-all).
+
+## One place for audio
+
+The project menu's **Audio & speech…** holds every audio tool. Sound, at the top, lists each audio and video clip with Gain and Mute. It also has Enable sound (for a video whose audio isn't on, or an older composition), Detach audio (for a video with sound) and Magnify…, which selects the clip and opens its Magnify tool for fades, trimming and listening. Script and speech generation follow below. Acting on a clip selects it, so the timeline and inspector show the same clip. The timeline's per-clip Detach Audio and Magnify remain as shortcuts.

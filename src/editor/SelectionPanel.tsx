@@ -221,7 +221,7 @@ export const SelectionPanel = ({ flashElement, rightPane, serverReadOnly, select
     {selectedElement.kind === 'audio' && selectedElement.audioAppearance && <section aria-label="Audio controls"><h3>Audio</h3>
       <p className="section-note">Trim, volume and fades are edited in Audio Magnify. Choose replacements in Media.</p>
       <div className="button-grid"><button onClick={openAudioMagnifier}>Magnify audio</button></div>
-      {!composition.audioEnabled && <p className="section-note">Sound is disabled for this older composition. Enable it in audio Magnify.</p>}
+      {!composition.audioEnabled && <p className="section-note">Sound is off for this older composition. Turn it on in Audio &amp; speech… (project menu).</p>}
     </section>}
     {selectedElement.kind === 'video' && selectedElement.videoAppearance && <section><h3>Video</h3>
       <div className="button-grid"><button onClick={openAudioMagnifier}>Magnify audio</button></div>
