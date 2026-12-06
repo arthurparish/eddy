@@ -9,7 +9,7 @@ import { makeBase,makePerspective,perspectiveCorners,perspectivePropertyFields,p
 import { projectiveBounds,assertPerspectiveSurface,reservePerspectiveFrame } from '../src/editor/perspectiveRaster';
 import { queryCapabilities } from '../src/shared/compositionCapabilities';
 import { extractDocumentDeclarations } from '../src/shared/compositionDeclarations.mjs';
-const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane';await mkdir(output,{recursive:true});
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/eddy-output/brief-35-perspective-plane';await mkdir(output,{recursive:true});
 const checks:string[]=[],references:any[]=[];
 const pass=(name:string,check:()=>void)=>{check();checks.push(name);};
 const referencePoint=([a,b,c,d,e,f,g,h,i]:Homography,{x,y}:{x:number;y:number})=>({x:(a*x+b*y+c)/(g*x+h*y+i),y:(d*x+e*y+f)/(g*x+h*y+i)});

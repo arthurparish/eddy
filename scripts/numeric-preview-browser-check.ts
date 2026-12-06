@@ -11,7 +11,7 @@ import {makeBase, makePerspective} from '../src/editor/document';
 // @ts-expect-error Disposable local D1/R2 runtime.
 import {sitesRuntime} from './sites-runtime.mjs';
 
-const output = path.resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? 'C:/dev/Eddy/output/perspective-input-recovery/browser');
+const output = path.resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? '.cache/eddy-output/perspective-input-recovery/browser');
 await mkdir(output, {recursive:true});
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'eddy-numeric-recovery-'));
 const runtime = await sitesRuntime(temporary), browser = await openEddyBrowser({logLevel:'error'});
