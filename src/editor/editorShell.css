@@ -318,3 +318,7 @@ fieldset:disabled .number-field-label { cursor: default; }
 .sites-editor :is(.object-time-header, .property-lane, .magnifier-track, .audio-source-waveform, .timeline-layer-cell[draggable="true"]) { cursor: default; }
 .sites-editor .timeline-layer-cell[draggable="true"]:active { cursor: grabbing; }
 .sites-editor .editor-title .workspace-status:is(.is-saved, .is-saving):not(:has(.agent-flag, [role=alert], button)) b { overflow: visible; }
+/* Entrance spans the row; In and Out share the next. */
+.summary-entrance { margin-bottom: 6px; }
+.summary-entrance .summary-select { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; color: #c3cad3; }
+.summary-entrance select { min-height: 28px; width: 100%; }

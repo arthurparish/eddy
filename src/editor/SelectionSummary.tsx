@@ -1,10 +1,11 @@
 import type { MouseEvent } from 'react';
-import { editorValue, documentValue, propertyMetadata, defaultProperty, type AnimatableProperty, type CompositionDocument, type CompositionElement } from './document';
+import { editorValue, documentValue, updateElement, propertyMetadata, defaultProperty, type AnimatableProperty, type CompositionDocument, type CompositionElement } from './document';
 import { elementDisplayName } from './editorViewModel';
 import { NumberField, TextContentField } from './InspectorFields';
 import { DraftInput } from './DraftInput';
 import type { HistoryUpdate } from './useEditorHistory';
 import { isMediaClip, editMediaClip } from './mediaClips';
+import { ENTRANCE_STYLES, readEntrance, refitEntrance, setEntranceStyle, setEntranceTiming, type EntranceStyle } from './entrance';
 
 // The element's main colour, where it has one: the property the Colour section edits.
 type ColourTarget = { get: (element: CompositionElement) => string; set: (element: CompositionElement, value: string) => CompositionElement };
@@ -55,6 +56,7 @@ export const SelectionSummary = ({ element, composition, selectedIds, readOnly, 
     updateSingle(element.id, item => colour.set(item, value), key);
     if (end) endContinuous(key);
   };
+  const entrance = readEntrance(element);
   const transitions = element.tracks.reduce((count, track) => count + track.segments.length, 0);
   const openMotion = (event: MouseEvent<HTMLButtonElement>) => {
     const scroll = event.currentTarget.closest('.inspector-scroll');
@@ -77,12 +79,20 @@ export const SelectionSummary = ({ element, composition, selectedIds, readOnly, 
     <fieldset className="summary-section" data-section="timing" disabled={locked} aria-label="Timing">
       <legend>Timing</legend>
       <div className="summary-grid">
-        <NumberField label="Start" unit="s" step={0.01} disabled={locked} value={element.inFrame / composition.fps} onChange={value => isMediaClip(element) ? commitContinuous(`active-range:${element.id}:in`, current => editMediaClip(current, element.id, 'start', value * current.fps)) : updateSingle(element.id, item => ({ ...item, inFrame: Math.max(0, Math.min(item.outFrame - 1, Math.round(value * composition.fps))) }), `active-range:${element.id}:in`)} onEditEnd={() => endContinuous(`active-range:${element.id}:in`)} />
-        <NumberField label="End" unit="s" step={0.01} disabled={locked} value={element.outFrame / composition.fps} onChange={value => isMediaClip(element) ? commitContinuous(`active-range:${element.id}:out`, current => editMediaClip(current, element.id, 'end', value * current.fps)) : updateSingle(element.id, item => ({ ...item, outFrame: Math.min(composition.duration, Math.max(item.inFrame + 1, Math.round(value * composition.fps))) }), `active-range:${element.id}:out`)} onEditEnd={() => endContinuous(`active-range:${element.id}:out`)} />
+        <NumberField label="Start" unit="s" step={0.01} disabled={locked} value={element.inFrame / composition.fps} onChange={value => isMediaClip(element) ? commitContinuous(`active-range:${element.id}:in`, current => refitEntrance(editMediaClip(current, element.id, 'start', value * current.fps), element.id)) : commitContinuous(`active-range:${element.id}:in`, current => refitEntrance(updateElement(current, element.id, item => ({ ...item, inFrame: Math.max(0, Math.min(item.outFrame - 1, Math.round(value * composition.fps))) })), element.id))} onEditEnd={() => endContinuous(`active-range:${element.id}:in`)} />
+        <NumberField label="End" unit="s" step={0.01} disabled={locked} value={element.outFrame / composition.fps} onChange={value => isMediaClip(element) ? commitContinuous(`active-range:${element.id}:out`, current => refitEntrance(editMediaClip(current, element.id, 'end', value * current.fps), element.id)) : commitContinuous(`active-range:${element.id}:out`, current => refitEntrance(updateElement(current, element.id, item => ({ ...item, outFrame: Math.min(composition.duration, Math.max(item.inFrame + 1, Math.round(value * composition.fps))) })), element.id))} onEditEnd={() => endContinuous(`active-range:${element.id}:out`)} />
       </div>
     </fieldset>
     <fieldset className="summary-section" data-section="animation" disabled={element.kind === 'audio'} aria-label="Animation">
       <legend>Animation</legend>
+      <div className="summary-grid summary-entrance">
+        <label className="summary-select"><span>Entrance</span><select aria-label="Entrance" disabled={locked || element.kind === 'audio'} value={entrance.style} onChange={event => { const key = `entrance:${element.id}`; commitContinuous(key, current => setEntranceStyle(current, element.id, event.target.value as EntranceStyle)); endContinuous(key); }}>
+          {ENTRANCE_STYLES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {entrance.style === 'custom' && <option value="custom" disabled>Custom</option>}
+        </select></label>
+        <NumberField label="In" unit="s" step={0.05} min={0} disabled={locked || element.kind === 'audio'} value={entrance.inFrames / composition.fps} onChange={value => commitContinuous(`entrance:${element.id}:in`, current => setEntranceTiming(current, element.id, { inFrames: value * composition.fps }))} onEditEnd={() => endContinuous(`entrance:${element.id}:in`)} />
+        <NumberField label="Out" unit="s" step={0.05} min={0} disabled={locked || element.kind === 'audio'} value={entrance.outFrames / composition.fps} onChange={value => commitContinuous(`entrance:${element.id}:out`, current => setEntranceTiming(current, element.id, { outFrames: value * composition.fps }))} onEditEnd={() => endContinuous(`entrance:${element.id}:out`)} />
+      </div>
       <div className="summary-row"><span>{transitions === 0 ? 'No transitions' : `${transitions} transition${transitions === 1 ? '' : 's'}`}</span><button type="button" onClick={openMotion}>{transitions ? 'Edit…' : 'Add…'}</button></div>
     </fieldset>
     <fieldset className={`summary-section ${isText ? '' : 'is-not-applicable'}`} data-section="text" disabled={locked || !isText} aria-label="Text">
