@@ -48,6 +48,11 @@ account can use it, including cloud sessions, with the `ArtifactData` tool on th
 | `export_mp4` | `{projectId}`, optional `revision` and `quality` (`low`, `medium` (default), `high`, `very-high`). Renders like the editor's Export (capability check, one software-encoder retry). Up to 20 MB returns `asset`; larger returns `parts`, asset ids to read and join in order. `bytes` is the total |
 | `cancel` | `{id}`: stops the running `export_mp4` request with that document id |
 | `export_project`, `import_project` | A whole project as JSON; import takes `asset` or a published `projects/` path |
+| `start_round` | `{brief, takes?, name?, context?}` starts a new take set of `takes` (1–16, default 4). Add `projectId` (any take in a set) to add another round to that set; the brief then defaults to the set's. Answers `setId`, `roundId` and each take's `label`, `runId` and `projectId` |
+| `fork_take` | `{projectId, direction?, takes?, spread?}` forks a finished take. Each new take starts from its saved source. `spread` goes from 0 (stay close) to 1 (take liberties), default 0.5. Answers like `start_round` |
+| `takes` | `{projectId}` lists the set that take belongs to: rounds, labels, each take's status (`pending`, `active`, `completed`, `failed`) and which take is starred |
+
+Rounds start building at once when the answering page can run Claude (`building: true`). Otherwise they are prepared and wait, and `note` says how to run them. Poll `takes` to follow them, then `open` a take or `export_mp4` it.
 
 - Read an asset with the `Artifact` tool: `action: "read"`, `path: <asset id>`.
 - `resultAsset` in an answer means it was too large for a document: read that asset.

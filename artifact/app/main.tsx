@@ -18,6 +18,7 @@ import { Persistence, type SaveState } from './persistence';
 import { ask, installHost, nav, offerFile, onNavigate, toast } from './host';
 import { authorComposition, runComparisonHere, sessionCaller, type ToolResult } from './agent';
 import { startBridge } from './bridge';
+import { takeOps } from './rounds';
 import './handoff';
 import { diagnostics, executorState, watchPage } from './diagnostics';
 import { installBackground, steadyInterval } from './background';
@@ -179,6 +180,7 @@ async function boot() {
   if (db && assets) startBridge(db, assets, {
     status: async () => ({ ...diagnostics(), save: saveState, view: nav.search, agent: agentLine }),
     tool, tools: async () => (await rpc('tools/list')).tools, exportMp4, exportProject, importProject,
+    ...(() => { const ops = takeOps(json, () => (globalThis as any).__eddyComparisons); return { startRound: ops.startRound, forkTake: ops.forkTake, takes: ops.takes }; })(),
     open: async ({ projectId }) => { nav.go(projectId ? `/?project=${projectId}` : '/'); return { opened: projectId ?? 'library' }; },
     // The library lists projects once when it mounts.
     changed: () => { const at = new URLSearchParams(nav.search); if (!at.has('project') && !at.has('comparisons')) render(); },

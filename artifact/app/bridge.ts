@@ -5,7 +5,7 @@ import type { ToolResult } from './agent';
 import { steadyInterval } from './background';
 import { note } from './diagnostics';
 
-type Handlers = { tool(name: string, args: Record<string, unknown>): Promise<ToolResult>; tools(): Promise<unknown>; exportMp4(input: any, signal?: AbortSignal): Promise<{ blob: Blob; detail: object }>; exportProject(input: any): Promise<object>; importProject(input: any): Promise<object>; open(input: any): Promise<object>; changed(): void; status(): Promise<object> };
+type Handlers = { tool(name: string, args: Record<string, unknown>): Promise<ToolResult>; tools(): Promise<unknown>; exportMp4(input: any, signal?: AbortSignal): Promise<{ blob: Blob; detail: object }>; exportProject(input: any): Promise<object>; importProject(input: any): Promise<object>; open(input: any): Promise<object>; changed(): void; status(): Promise<object> ; startRound(args: any): Promise<object>; forkTake(args: any): Promise<object>; takes(args: any): Promise<object> };
 // Answers keep the request's op and name only: the arguments may hold claim tokens and whole source trees.
 const beatMs = 60_000;
 // MP4s up to the conversation upload limit go back as one asset; larger ones as parts of this size, in order.
@@ -73,12 +73,15 @@ export function startBridge(db: any, assets: any, handlers: Handlers, writable: 
       } else if (request.op === 'export_project') await reply(id, request, { result: { asset: await store(new Blob([JSON.stringify(await handlers.exportProject(args))], { type: 'application/json' }), 'application/json') } });
       else if (request.op === 'import_project') { await reply(id, request, { result: await handlers.importProject(args) }); handlers.changed(); }
       else if (request.op === 'open') await reply(id, request, { result: await handlers.open(args) });
+      else if (request.op === 'start_round') { await reply(id, request, { result: await handlers.startRound(args) }); handlers.changed(); }
+      else if (request.op === 'fork_take') { await reply(id, request, { result: await handlers.forkTake(args) }); handlers.changed(); }
+      else if (request.op === 'takes') await reply(id, request, { result: await handlers.takes(args) });
       else if (request.op === 'cancel') {
         const target = controllers.get(String(args.id ?? ''));
         target?.abort(new Error(`Cancelled by request ${id}.`));
         await reply(id, request, { result: { cancelled: Boolean(target), id: args.id ?? null } });
       }
-      else throw new Error(`Unknown op ${request.op}. Use tools, status, tool, open, export_mp4, cancel, export_project or import_project.`);
+      else throw new Error(`Unknown op ${request.op}. Use tools, status, tool, open, export_mp4, cancel, export_project, import_project, start_round, fork_take or takes.`);
     } catch (error: any) { await reply(id, request, { isError: true, result: [{ type: 'text', text: String(error?.message ?? error) }] }).catch(() => {}); }
     finally { stop(); finished.add(id); running.delete(id); }
   };
