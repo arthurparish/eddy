@@ -16,6 +16,7 @@ import { FocusedPathEditor } from './editor/FocusedPathEditor';
 import { movePathNode, pathNodes } from './editor/pathGeometry';
 import type { FilledPathSegment } from './editor/document';
 import { FocusedPolygonEditor } from './editor/FocusedPolygonEditor';
+import { DraftInput } from './editor/DraftInput';
 import { FocusedMaskEditor } from './editor/FocusedMaskEditor';
 import { SvgImportDialog } from './editor/SvgImportDialog';
 import { elementsFromSvg, replacePolygonFromSvg } from './editor/svgGeometry';
@@ -1628,14 +1629,12 @@ export const App = ({ workspaceId, server, activity, previewHandle, viewKey }: {
   return (
     <EditorShell readOnly={serverReadOnly} workspaceClassName={`studio-workspace editor-workspace is-tab-${rightPane} ${view === 'takes' ? 'is-takes' : ''}`} onExit={server.onExit}
       title={<>
-        <input key={canonicalProjectTitle} className="project-title" defaultValue={canonicalProjectTitle} disabled={serverReadOnly} maxLength={200} aria-label="Project name" title="Rename project" onBlur={(event) => {
-          const name = event.currentTarget.value.trim();
-          event.currentTarget.value = name || canonicalProjectTitle;
-          if (name && name !== canonicalProjectTitle) commit((current) => ({ ...current, name }));
-        }} onKeyDown={(event) => {
-          if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.value = canonicalProjectTitle; event.currentTarget.blur(); }
-          if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
-        }} />
+        <DraftInput className="project-title" value={canonicalProjectTitle} disabled={serverReadOnly} maxLength={200} aria-label="Project name" title="Rename project" onApply={draft => {
+          const name = draft.trim();
+          if (!name) return null;
+          if (name !== canonicalProjectTitle) commitContinuous('project:name', (current) => ({ ...current, name }));
+          return name;
+        }} onEditEnd={() => endContinuous('project:name')} />
         <div
           className={`workspace-status is-${saveState.kind}`}
           role="status"

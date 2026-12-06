@@ -84,7 +84,7 @@ try {
 
   const runs: any[] = [];
   for (let cycle = 1; cycle <= 3; cycle++) {
-    await page.evaluate(`(()=>{const input=document.querySelector('[aria-label="Project name"]');input.focus();input.value='Manual draft ${cycle}';input.blur();})()`);
+    await page.evaluate(`(()=>{const input=document.querySelector('[aria-label="Project name"]');input.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Manual draft ${cycle}');input.dispatchEvent(new Event('input',{bubbles:true}));input.blur();})()`);
     await wait(`fetch('/api/projects/${id}/workspace').then(r=>r.json()).then(s=>s.document.name==='Manual draft ${cycle}'&&s.workingDirty&&document.querySelector('.workspace-status b').textContent==='Saved')`);
     const before = await workspace();
     const choice = ['commit', 'preserve', 'discard'][cycle - 1];

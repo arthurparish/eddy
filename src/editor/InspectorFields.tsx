@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NumericInput } from './NumericInput';
+import { TYPING_GRACE_MS, useTypingGrace } from './typingGrace';
 import { resolveProperty, type CompositionElement } from './document';
 import { normaliseImageSourceInput, resolveImageSource } from './imageSource';
 
@@ -50,7 +51,7 @@ export const TextContentField = ({ value, onCommit, onEditEnd }: { value: string
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       commitRef.current(draft);
-    }, 180);
+    }, TYPING_GRACE_MS);
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -95,19 +96,23 @@ export const ImageSourceField = ({ value, onCommit, video = false }: { value: st
 
   useEffect(() => setDraft(value), [value]);
   const result = useMemo(() => normaliseImageSourceInput(draft), [draft]);
-  const apply = () => {
-    if (result.error) return;
-    setDraft(result.value);
-    if (result.value !== value) onCommit(result.value);
+  const grace = useTypingGrace();
+  const applyText = (text: string) => {
+    const next = normaliseImageSourceInput(text);
+    if (next.error) return;
+    setDraft(next.value);
+    if (next.value !== value) onCommit(next.value);
   };
+  const apply = () => { grace.cancel(); applyText(draft); };
   const addressField = <>
-    <label className="text-field"><span>{video ? 'Video URL' : 'Image URL'}</span><input value={draft} spellCheck={false} autoCapitalize="none" autoCorrect="off" placeholder="/api/projects/…/assets/…" onChange={(event) => setDraft(event.target.value)} onBlur={apply} onKeyDown={(event) => {
+    <label className="text-field"><span>{video ? 'Video URL' : 'Image URL'}</span><input value={draft} spellCheck={false} autoCapitalize="none" autoCorrect="off" placeholder="/api/projects/…/assets/…" onChange={(event) => { const text = event.target.value; setDraft(text); grace.schedule(() => applyText(text)); }} onBlur={apply} onKeyDown={(event) => {
       if (event.key === 'Enter') {
         event.preventDefault();
         apply();
       }
       if (event.key === 'Escape') {
         event.preventDefault();
+        grace.cancel();
         setDraft(value);
       }
     }} /></label>

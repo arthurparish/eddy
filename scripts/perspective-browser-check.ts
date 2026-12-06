@@ -4,13 +4,14 @@ import { menuItem, dialogOpen, closeDialog } from './editor-ui.mjs';
 import { mkdir,mkdtemp,readFile,writeFile,rm } from 'node:fs/promises';
 import http from 'node:http';import os from 'node:os';import path from 'node:path';
 import { openEddyBrowser } from './eddy-browser.mjs';
+import { perspectiveTestImage } from './perspective-test-image';
 import { blankDocument } from '../src/shared/compositionSession';
 import { perspectiveFixtures } from './perspective-fixtures';
 import { validateDocument } from '../src/shared/documentValidation';
 import { authorTransition,makeTransition,perspectivePropertyFields } from '../src/editor/document';
 // @ts-expect-error Disposable local D1/R2 only.
 import { sitesRuntime } from './sites-runtime.mjs';
-const output=path.resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane/browser');await mkdir(output,{recursive:true});
+const output=path.resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/perspective/browser');await mkdir(output,{recursive:true});
 const temporary=await mkdtemp(path.join(os.tmpdir(),'eddy-perspective-browser-'));
 const runtime=await sitesRuntime(temporary),browser=await openEddyBrowser({logLevel:'error'});
 const proxy=http.createServer(async(req,res)=>{try{const headers=new Headers();for(const [key,value]of Object.entries(req.headers))if(value)headers.set(key,String(value));headers.set('oai-authenticated-user-email','browser-check@example.test');const chunks:Buffer[]=[];for await(const chunk of req)chunks.push(chunk);const response=await runtime.dispatchFetch('http://'+req.headers.host+req.url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method!)?undefined:Buffer.concat(chunks)});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));}catch(error){res.writeHead(500);res.end(String(error));}});
@@ -19,7 +20,7 @@ try {
  await new Promise<void>(resolve=>proxy.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+(proxy.address() as {port:number}).port;
  const api=async(route:string,data?:unknown,method='POST')=>{const response=await fetch(origin+route,data===undefined?undefined:{method,headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)});const value=await response.json();assert.ok(response.ok,JSON.stringify(value));return value;};
  const project=await api('/api/projects',{document:blankDocument('perspective-browser','Perspective browser qualification')});let projectId=project.document.id;
- const bytes=await readFile('C:/dev/Eddy/output/brief-35-perspective-plane/parity-final/effects-image.png');
+ const bytes=await perspectiveTestImage();
  const uploaded=await fetch(origin+`/api/projects/${projectId}/assets`,{method:'POST',headers:{Origin:origin,'Content-Type':'image/png','X-Filename':'supplied-flat-artwork.png'},body:bytes});assert.ok(uploaded.ok);const asset=await uploaded.json();
  const fixture=perspectiveFixtures().find(f=>f.id==='group-identity')!.document;
  const initial={...fixture,id:projectId,name:'Perspective browser qualification',width:640,height:480,elements:fixture.elements.map(e=>e.id==='plane'?{...e,perspective:undefined}:e.imageAppearance?{...e,imageAppearance:{...e.imageAppearance,src:asset.url}}:e)};
@@ -32,7 +33,7 @@ try {
  const persist=async(predicate:(document:any)=>boolean)=>{const deadline=Date.now()+30000;while(true){const state=await workspace();if(predicate(state.document)){await wait("document.querySelector('.workspace-status b')?.textContent==='Saved'");return state;}assert.ok(Date.now()<deadline,'Perspective edit not saved');await new Promise(resolve=>setTimeout(resolve,80));}};
  const click=async(text:string,scope='document')=>{await page.evaluate(`(()=>{const b=[...${scope}.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)});if(!b)throw new Error('Missing button '+${JSON.stringify(text)});if(b.disabled)throw new Error('Disabled button '+${JSON.stringify(text)});b.click();})()`);};
  const select=async(name:string)=>{await page.evaluate(`(()=>{const b=[...document.querySelectorAll('.timeline-layer-select')].find(b=>b.querySelector('span')?.textContent===${JSON.stringify(name)});if(!b)throw new Error('Missing layer '+${JSON.stringify(name)});b.click();})()`);};
- const field=async(label:string,value:number)=>{await page.evaluate(`(()=>{const i=document.querySelector('input[aria-label=${JSON.stringify(label)}]');if(!i)throw new Error('Missing field');i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(String(value))});i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();})()`);};
+ const field=async(label:string,value:number)=>{await page.evaluate(`(()=>{let section=document.querySelector(${JSON.stringify(`input[aria-label="${label}"]`)})?.closest('details');while(section){if(!section.open)section.querySelector(':scope > summary').click();section=section.parentElement?.closest('details');}})()`);await page.evaluate(`(()=>{const i=document.querySelector('input[aria-label=${JSON.stringify(label)}]');if(!i)throw new Error('Missing field');i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(String(value))});i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();})()`);};
  const key=async(key:string,modifiers=0)=>{await page._client().send('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code:key,modifiers,windowsVirtualKeyCode:({z:90,ArrowRight:39,Escape:27} as Record<string,number>)[key]});await page._client().send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,modifiers});};
  const undo=async(redo=false)=>{await page.evaluate('document.activeElement?.blur()');await key('z',redo?10:2);};
  const shot=async(name:string)=>{const screenshot=await page._client().send('Page.captureScreenshot',{format:'png'});await writeFile(path.join(output,name+'.png'),Buffer.from(screenshot.value.data,'base64'));};

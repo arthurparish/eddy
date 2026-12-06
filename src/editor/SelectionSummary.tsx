@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { editorValue, documentValue, propertyMetadata, defaultProperty, type AnimatableProperty, type CompositionDocument, type CompositionElement } from './document';
 import { elementDisplayName } from './editorViewModel';
 import { NumberField, TextContentField } from './InspectorFields';
+import { DraftInput } from './DraftInput';
 import type { HistoryUpdate } from './useEditorHistory';
 import { isMediaClip, editMediaClip } from './mediaClips';
 
@@ -93,7 +94,7 @@ export const SelectionSummary = ({ element, composition, selectedIds, readOnly, 
       </div>
     </fieldset>
     <fieldset className={`summary-section ${colour ? '' : 'is-not-applicable'}`} data-section="colour" disabled={locked || !colour} aria-label="Colour">
-      <legend><span>Colour</span><input className="summary-hex" aria-label="Hex colour" maxLength={7} key={`${element.id}:${currentColour}`} defaultValue={colour ? currentColour : ''} placeholder="—" onBlur={event => { const value = '#' + event.currentTarget.value.trim().replace(/^#/, ''); if (/^#[0-9a-f]{6}$/i.test(value)) setColour(value.toLowerCase(), true); else event.currentTarget.value = currentColour; }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} /></legend>
+      <legend><span>Colour</span><DraftInput className="summary-hex" aria-label="Hex colour" maxLength={7} key={element.id} value={colour ? currentColour : ''} placeholder="—" onApply={draft => { const value = '#' + draft.trim().replace(/^#/, ''); if (!/^#[0-9a-f]{6}$/i.test(value)) return null; setColour(value.toLowerCase()); return value.toLowerCase(); }} onEditEnd={() => endContinuous(`summary-colour:${element.id}`)} /></legend>
       <div className="summary-swatches">
         {presets.map(value => <button type="button" key={value} className="summary-swatch" style={{ background: value }} aria-label={`Use ${value}`} aria-pressed={Boolean(colour) && value === currentColour.toLowerCase()} onClick={() => setColour(value, true)} />)}
         <label className={`summary-picker ${colour && !presets.includes(currentColour.toLowerCase()) ? 'is-active' : ''}`} title="Any colour"><input type="color" aria-label="Pick any colour" value={colour ? currentColour : '#000000'} onChange={event => setColour(event.target.value)} onBlur={() => endContinuous(`summary-colour:${element.id}`)} /></label>
