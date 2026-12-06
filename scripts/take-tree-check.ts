@@ -16,6 +16,7 @@ import { emptyComparisonGroup, emptyComparisonInputs, takeLabels, type Compariso
 import { sourceForDocument } from '../src/shared/compositionSession';
 import { syntheticDocument } from '../tests/synthetic';
 import { assemble, partition, serialize, unplaced, type Migration } from '../artifact/app/projectRows';
+import { takeOps } from '../artifact/app/rounds';
 // @ts-expect-error Shared disposable runtime.
 import { sitesRuntime } from './sites-runtime.mjs';
 // @ts-expect-error Standalone runner modules.
@@ -165,6 +166,27 @@ try {
   const applied = JSON.parse((await db.prepare('SELECT inputs FROM comparison_runs WHERE batch_id = ?').bind(prepared.id).first() as { inputs: string }).inputs);
   assert.deepEqual([applied.model, applied.thinking], ['synthetic-default', 'high']); await api(`/api/comparisons/${defaults.id}/cancel`, {});
 
+  // Bridge ops (artifact/app/rounds.ts): a conversation forks a take and adds a round, as the Takes view does.
+  let launched: string[] = [];
+  const ops = takeOps((route, method = 'GET', data) => api(route, data, method), () => async (id: string) => { launched.push(id); });
+  const viaBridge = await ops.forkTake({ projectId: deeper.runs[2].project_id, direction: 'Warmer palette', takes: 2, spread: 0.2 });
+  assert.equal(viaBridge.setId, first.id, 'A bridge fork joins the parent’s set.');
+  assert.deepEqual(viaBridge.takes.map((take: any) => take.label), ['3.2.3.1', '3.2.3.2'], 'Bridge fork takes carry lineage labels.');
+  assert.deepEqual(launched, [viaBridge.roundId], 'The page starts building the fork at once.'); assert.equal(viaBridge.building, true);
+  const forkDetail = await api(`/api/comparisons/${viaBridge.roundId}`);
+  assert.deepEqual([forkDetail.kind, forkDetail.parentRunId, forkDetail.direction, forkDetail.spread], ['fork', deeper.runs[2].id, 'Warmer palette', 0.2]);
+  const another = await ops.startRound({ projectId: first.runs[0].project_id, takes: 1 });
+  assert.equal(another.setId, first.id, 'start_round with a take adds a round to its set.');
+  assert.equal((await api(`/api/comparisons/${another.roundId}`)).definition.shared.brief, first.definition.shared.brief, 'The new round reuses the set’s brief.');
+  const listing = await ops.takes({ projectId: first.runs[0].project_id });
+  assert.ok([viaBridge.roundId, another.roundId].every(id => listing.rounds.some((item: any) => item.roundId === id)), 'takes lists the new rounds.');
+  assert.equal(listing.rounds.flatMap((item: any) => item.takes).filter((take: any) => take.starred).length, 1, 'One take is starred.');
+  await assert.rejects(ops.forkTake({ projectId: viaBridge.takes[0].projectId }), /has not finished/, 'An unbuilt take cannot be forked.');
+  await assert.rejects(ops.startRound({ brief: 'x', takes: 17 }), /1 to 16/);
+  const fresh = await takeOps((route, method = 'GET', data) => api(route, data, method), () => undefined).startRound({ brief: 'A logo sting. Bold type.', takes: 2 });
+  assert.equal(fresh.building, false); assert.match(fresh.note, /comparison-runner/); assert.notEqual(fresh.setId, first.id);
+  assert.equal((await api(`/api/comparisons/${fresh.roundId}`)).name, 'A logo sting', 'A new set is named from its brief.');
+
   // Artifact storage round trip: the artifact keeps one unit per project plus shared rows. Split this store into units,
   // rebuild it, and read the same rows and the same take tree back.
   await runtime.dispose(); disposed = true;
@@ -186,5 +208,5 @@ try {
     .map(([id, slot, batch, kind, parent, created]: any) => ({ id, slot, batch: { id: batch, kind, parent_run_id: parent, created_at: created } }));
   const labels = takeLabels(runs);
   assert.deepEqual([take3, take32, deeper.runs[3]].map((run: any) => labels.get(run.id)), ['3', '3.2', '3.2.4'], 'Labels and parents read back from the rebuilt store.');
-  console.log(`PASS: a round of 16, a fork of 4 from take 3 and a fork of 4 from 3.2 build with lineage labels and parents; forks start from the parent's saved source with copied media; the set is one library card, archived as one; a forked take exports to H.264 MP4; defaults fill unnamed models; 16 takes fit at 1440×820; the tree survives the artifact's project-unit storage round trip.`);
+  console.log(`PASS: a round of 16, a fork of 4 from take 3 and a fork of 4 from 3.2 build with lineage labels and parents; forks start from the parent's saved source with copied media; the set is one library card, archived as one; a forked take exports to H.264 MP4; defaults fill unnamed models; 16 takes fit at 1440×820; the bridge ops fork a take and add rounds to a set; the tree survives the artifact's project-unit storage round trip.`);
 } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await browser.close({ silent: true }); if (!disposed) await runtime.dispose(); await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }

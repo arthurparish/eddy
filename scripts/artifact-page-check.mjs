@@ -61,6 +61,15 @@ try {
     step('cancels a running MP4 export');
   }
   await page.evaluate(`window.__shown = true; document.dispatchEvent(new Event('visibilitychange'))`);
+  {
+    // Takes from a conversation: start a round, list it, refuse to fork an unbuilt take.
+    const started = await bridge('start_round', { arguments: { brief: 'A page check sting. Two takes.', takes: 2 } });
+    assert.equal(started.takes.length, 2); assert.equal(started.name, 'A page check sting');
+    const listed = await bridge('takes', { arguments: { projectId: started.takes[0].projectId } });
+    assert.deepEqual(listed.rounds.map(round => round.roundId), [started.roundId]);
+    await assert.rejects(bridge('fork_take', { arguments: { projectId: started.takes[0].projectId } }), /has not finished/);
+    step(`start_round prepares a take set (building: ${started.building}); takes lists it; fork_take waits for a finished take`);
+  }
   await bridge('open', { arguments: { projectId } }); await wait(page, '!!document.querySelector(".editor-workspace .stage-viewport")', 'editor'); await shot(page, 'editor'); step('opens the editor');
   // Media through the real upload route, then through an element.
   const media = await page.evaluate(`(async () => { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0,0,8,8); const b = await new Promise(r => c.toBlob(r)); const r = await fetch('/api/projects/${projectId}/assets', { method: 'POST', headers: { 'Content-Type': 'image/png', 'X-Filename': 'x.png' }, body: b }); const a = await r.json(); const i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = a.url; }); return JSON.stringify({ status: r.status, url: a.url, width: i.naturalWidth, src: i.src.slice(0, 5) }); })()`);
