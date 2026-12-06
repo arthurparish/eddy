@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {readFile,writeFile,mkdir} from 'node:fs/promises';import path from 'node:path';import http from 'node:http';
 import {build} from 'esbuild';import { openEddyBrowser } from './eddy-browser.mjs';import {mediaPreviewPlugin} from './media-preview-source';import {exec,ffmpeg} from './video-fixture';
-const base=process.argv.find(arg=>arg.startsWith('--input='))?.slice(8)??'C:/dev/Eddy/output/brief-35-perspective-plane/parity-final',output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane/codec-reference';await mkdir(output,{recursive:true});
+const base=process.argv.find(arg=>arg.startsWith('--input='))?.slice(8)??'.cache/eddy-output/brief-35-perspective-plane/parity-final',output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/eddy-output/brief-35-perspective-plane/codec-reference';await mkdir(output,{recursive:true});
 const sequence=process.argv.includes('--sequence');
 const summary=JSON.parse(await readFile(base+'/summary.json','utf8'));
 const cases=summary.results.filter((result:any)=>result.failures.length&&result.failures.every((failure:string)=>failure.includes('codec exceeds'))).map((result:any)=>({id:result.id,frame:result.samples.find((sample:any)=>sample.encoder.codec.mean>2||sample.encoder.codec.p99>12).frame,originalCodec:result.samples.find((sample:any)=>sample.encoder.codec.mean>2||sample.encoder.codec.p99>12).encoder.codec}));

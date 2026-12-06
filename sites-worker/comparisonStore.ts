@@ -207,7 +207,14 @@ export class ComparisonStore {
   }
   async favourite(id: string, value: unknown) {
     await this.run(id); if (typeof value !== 'boolean') throw new StoreError(400, 'Choose a favourite value.');
-    this.authorize(); await this.db.prepare('UPDATE comparison_runs SET favourite = ? WHERE id = ?').bind(value ? 1 : 0, id).run(); return { favourite: value };
+    // One starred take per set: it is the set's cover and the take that opens from the library.
+    this.authorize();
+    const set = 'SELECT coalesce(b.set_id, b.id) FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE r.id = ? AND b.owner_id = ?';
+    await this.db.batch([
+      ...(value ? [this.db.prepare(`UPDATE comparison_runs SET favourite = 0 WHERE favourite = 1 AND id <> ? AND batch_id IN (SELECT id FROM comparison_batches WHERE owner_id = ? AND coalesce(set_id, id) = (${set}))`).bind(id, this.owner, id, this.owner)] : []),
+      this.db.prepare('UPDATE comparison_runs SET favourite = ? WHERE id = ?').bind(value ? 1 : 0, id),
+    ]);
+    return { favourite: value };
   }
   async cancel(id: string) {
     await this.batch(id); this.authorize();

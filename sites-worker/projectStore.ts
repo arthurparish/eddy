@@ -38,6 +38,7 @@ export class ProjectStore {
     // a session that is prepared but not started, or whose agent went away, is not running.
     const rows = (await this.db.prepare(`WITH member AS (SELECT r.project_id, coalesce(b.set_id, b.id) set_id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE b.owner_id = ?)
       SELECT p.id, p.title, p.revision, p.updated_at, p.active_session_id, m.set_id take_set, (SELECT count(*) FROM member x WHERE x.set_id = m.set_id) takes,
+        (SELECT n.name FROM comparison_batches n WHERE n.id = m.set_id) set_name,
         (SELECT count(*) FROM composition_sessions s JOIN projects q ON q.active_session_id = s.id WHERE s.status = 'active' AND s.lease_until > ?
           AND (q.id = p.id OR q.id IN (SELECT x.project_id FROM member x WHERE m.set_id IS NOT NULL AND x.set_id = m.set_id))) running FROM projects p LEFT JOIN member m ON m.project_id = p.id
       WHERE p.owner_id = ? AND p.is_benchmark = 0 AND p.deleted_at IS NULL AND p.execution_revoked_at IS NULL AND p.archived_at IS ${archived ? 'NOT ' : ''}NULL AND (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) = 1
@@ -45,8 +46,16 @@ export class ProjectStore {
         WHERE b2.owner_id = p.owner_id AND coalesce(b2.set_id, b2.id) = m.set_id AND p2.is_benchmark = 0 AND p2.deleted_at IS NULL ORDER BY r2.favourite DESC, b2.created_at, b2.id, r2.slot LIMIT 1))
       ${point ? 'AND (p.updated_at < ? OR (p.updated_at = ? AND p.id < ?))' : ''}
       ORDER BY p.updated_at DESC, p.id DESC LIMIT ?`)
-      .bind(this.ownerId, Date.now(), this.ownerId, ...(point ? [point[0], point[0], point[1]] : []), pageSize + 1).all<Project & { take_set: string | null; takes: number; running: number }>()).results;
+      .bind(this.ownerId, Date.now(), this.ownerId, ...(point ? [point[0], point[0], point[1]] : []), pageSize + 1).all<Project & { take_set: string | null; set_name: string | null; takes: number; running: number }>()).results;
     return page(rows, row => [row.updated_at, row.id]);
+  }
+  // A take set has one name, kept on its first round. Renaming any of its takes renames the set; each take's own
+  // " · take N" suffix is not part of it.
+  private async renameTakeSet(id: string, title: string) {
+    const name = title.replace(/ · take [\d.]+$/i, '').trim();
+    if (!name) return;
+    await this.db.prepare(`UPDATE comparison_batches SET name = ? WHERE owner_id = ? AND name <> ? AND id = (SELECT coalesce(b.set_id, b.id) FROM comparison_runs r
+      JOIN comparison_batches b ON b.id = r.batch_id WHERE r.project_id = ? AND b.owner_id = ? LIMIT 1)`).bind(name, this.ownerId, name, id, this.ownerId).run();
   }
   async project(id: string) {
     const project = await this.db.prepare('SELECT id, title, revision, committed_revision, working_revision, updated_at, active_session_id, context_json, archived_at FROM projects WHERE id = ? AND owner_id = ? AND deleted_at IS NULL AND execution_revoked_at IS NULL AND (SELECT mutations_enabled FROM store_maintenance WHERE id = 1) = 1').bind(id, this.ownerId).first<Project>();
@@ -140,6 +149,7 @@ export class ProjectStore {
     // The primary key permits one Project row; D1 also counts native accounting-trigger writes.
     if (results[0].meta.changes < 1) throw new StoreError(409, 'Another save arrived first. Reload the latest revision.', { currentRevision: (await this.project(id)).revision });
     const receipt = results[2].results[0] as { workspaceRevision: number; workingRevision: number; committedRevision: number | null; workingDirty: number };
+    await this.renameTakeSet(id, document.name);
     await this.maintain(id);
     return { ...receipt, workingDirty: receipt.workingDirty === 1 };
   }

@@ -117,6 +117,14 @@ try {
   await db.batch([db.prepare('UPDATE projects SET active_session_id = NULL WHERE id = ?').bind(live), db.prepare('UPDATE composition_sessions SET status = ?, lease_until = ? WHERE id = ?').bind(held.status, held.lease_until, liveSession)]);
   await api(`/api/comparisons/runs/${deeper.runs[2].id}/favourite`, { favourite: true });
   assert.deepEqual((await cards()).map((item: any) => item.id), [deeper.runs[2].project_id], 'The starred take is the set’s cover.');
+  // One star per set: starring another take moves it, and the card keeps the set's one name.
+  await api(`/api/comparisons/runs/${first.runs[4].id}/favourite`, { favourite: true });
+  const stars = await db.prepare('SELECT r.id FROM comparison_runs r JOIN comparison_batches b ON b.id = r.batch_id WHERE r.favourite = 1 AND coalesce(b.set_id, b.id) = ?').bind(first.id).all();
+  assert.deepEqual(stars.results.map((row: any) => row.id), [first.runs[4].id], 'Starring a take unstars the set’s other take.');
+  assert.deepEqual((await cards()).map((item: any) => item.id), [first.runs[4].project_id], 'The newly starred take is the cover.');
+  const setName = (await db.prepare('SELECT name FROM comparison_batches WHERE id = ?').bind(first.id).first() as { name: string }).name;
+  assert.equal((await cards())[0].set_name, setName, 'The card carries the set’s name.');
+  await api(`/api/comparisons/runs/${deeper.runs[2].id}/favourite`, { favourite: true });
   const deletion = await fetch(`${origin}/api/projects/${fork.runs[0].project_id}/delete`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmation: fork.runs[0].project_id }) });
   assert.equal(deletion.status, 409, 'A take in a set is not deleted on its own.');
   await api(`/api/projects/${fork.runs[0].project_id}/workspace`);

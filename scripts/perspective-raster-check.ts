@@ -6,7 +6,7 @@ import { openEddyBrowser } from './eddy-browser.mjs';
 import { mediaPreviewPlugin } from './media-preview-source';
 import { blankDocument } from '../src/shared/compositionSession';
 import { makeBase,makePerspective,perspectiveFromPlane,type CompositionElement } from '../src/editor/document';
-const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane';await mkdir(output,{recursive:true});
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/eddy-output/brief-35-perspective-plane';await mkdir(output,{recursive:true});
 const doc={...blankDocument('resource','Resource'),width:320,height:240,duration:60,elements:[{id:'plane',name:'Plane',kind:'group',parentId:null,visible:true,locked:false,inFrame:0,outFrame:60,base:makeBase({x:60,y:45,width:180,height:140}),tracks:[],perspective:perspectiveFromPlane(180,140,{yaw:30,pitch:-12,distance:800})},{id:'content',name:'Content',kind:'shape',parentId:'plane',visible:true,locked:false,inFrame:0,outFrame:60,base:makeBase({width:180,height:140}),tracks:[],shapeAppearance:{fill:'#bfc8d0',borderColor:'transparent',borderWidth:0,radius:0}}] as CompositionElement[]};
 const bundle=await build({jsx:'automatic',stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
 import {DocumentRenderer} from './src/editor/DocumentRenderer';import {renderStillOnWeb} from '@remotion/web-renderer';

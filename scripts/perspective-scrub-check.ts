@@ -8,7 +8,7 @@ import {mediaPreviewPlugin} from './media-preview-source';
 import {blankDocument} from '../src/shared/compositionSession';
 import {authorTransition, makeBase, makePerspective, makeTransition} from '../src/editor/document';
 
-const output = path.resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? 'C:/dev/Eddy/output/corner-pin-review');
+const output = path.resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? '.cache/eddy-output/corner-pin-review');
 await mkdir(output, {recursive:true});
 const effects = !process.argv.includes('--no-effects');
 const document = authorTransition({...blankDocument('scrub', 'Synthetic Corner Pin scrub'), width:640, height:480, duration:90, elements:[

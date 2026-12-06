@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {motionTypographyFixtures} from './motion-typography-fixtures';
-const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/springs-typography/parity';
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/eddy-output/springs-typography/parity';
 await mkdir(output,{recursive:true});await mkdir('.cache',{recursive:true});
 const canonical=await readFile('scripts/compositor-parity.ts','utf8'), seam="await waitForMedia(document.getElementById('preview'));await document.fonts.ready;await paint();";
 assert.equal(canonical.split(seam).length,2);

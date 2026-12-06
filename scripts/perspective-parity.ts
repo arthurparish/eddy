@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { perspectiveFixtures } from './perspective-fixtures';
 import { validateDocument } from '../src/shared/documentValidation';
-const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'C:/dev/Eddy/output/brief-35-perspective-plane/parity';
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'.cache/eddy-output/brief-35-perspective-plane/parity';
 await mkdir(output,{recursive:true});await mkdir('.cache',{recursive:true});
 const fixtures=perspectiveFixtures();for(const fixture of fixtures)validateDocument(fixture.document);
 const documents=output+'/perspective-documents.json';await writeFile(documents,JSON.stringify(fixtures,null,2));

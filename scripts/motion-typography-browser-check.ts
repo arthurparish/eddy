@@ -10,7 +10,7 @@ import {makeTransition} from '../src/editor/document';
 import {typographyTarget} from './motion-typography-fixtures';
 // @ts-expect-error Existing disposable Site runtime.
 import {sitesRuntime} from './sites-runtime.mjs';
-const output='C:/dev/Eddy/output/springs-typography/browser';await mkdir(output,{recursive:true});
+const output='.cache/eddy-output/springs-typography/browser';await mkdir(output,{recursive:true});
 const temporary=await mkdtemp(path.join(os.tmpdir(),'eddy-motion-')),runtime=await sitesRuntime(temporary),browser=await openEddyBrowser({logLevel:'error'});
 const proxy=http.createServer(async(req,res)=>{try{const headers=new Headers();for(const [k,v] of Object.entries(req.headers))if(v)headers.set(k,String(v));headers.set('oai-authenticated-user-email','browser-check@example.test');const chunks:Buffer[]=[];for await(const chunk of req)chunks.push(chunk);const response=await runtime.dispatchFetch('http://'+req.headers.host+req.url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method!)?undefined:Buffer.concat(chunks)});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));}catch(error){res.writeHead(500);res.end(String(error));}});
 const checks:string[]=[];

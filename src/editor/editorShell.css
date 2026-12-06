@@ -79,7 +79,7 @@
 .editor-titlebar.is-side { grid-area: bar; position: relative; flex: none; flex-wrap: wrap; height: auto; row-gap: 8px; padding: 8px 46px 10px 9px; border-left: 1px solid #262c35; }
 .editor-titlebar.is-side .editor-title { flex: 1 1 0; flex-wrap: nowrap; gap: 4px; }
 .sites-editor .editor-titlebar.is-side .editor-title .project-title { flex: 1 1 auto; min-width: 0; text-align: left; }
-.sites-editor.is-wide .editor-titlebar.is-side .editor-title .workspace-status.is-saved { display: none; }
+.sites-editor.is-wide .editor-titlebar.is-side .editor-title .workspace-status.is-saved:not(:has(.agent-flag, [role=alert], button)) { display: none; }
 .editor-titlebar.is-side .editor-actions { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; margin-right: -37px; }
 .editor-titlebar.is-side .editor-actions > .action-menu-trigger { position: absolute; top: 8px; right: 9px; }
 .editor-titlebar.is-side .editor-actions > .editor-wide-only { display: none; }
@@ -97,7 +97,7 @@
 .editor-shell.is-wide .editor-ask-dock { border-left: 1px solid #262c35; }
 
 .editor-shell.is-narrow .editor-wide-only, .editor-shell.is-narrow .editor-brand { display: none !important; }
-.sites-editor.is-narrow .editor-title .workspace-status.is-saved { display: none; }
+.sites-editor.is-narrow .editor-title .workspace-status.is-saved:not(:has(.agent-flag, [role=alert], button)) { display: none; }
 .editor-shell.is-narrow .editor-titlebar { gap: 5px; padding-inline: 6px; }
 .sites-editor.is-narrow .editor-title .workspace-status small, .sites-editor.is-narrow .editor-title .project-view-status { display: none; }
 .sites-editor.is-narrow .editor-actions > button, .sites-editor.is-narrow .editor-popover > button, .sites-editor.is-narrow .editor-actions .action-menu > button, .sites-editor.is-narrow .editor-view-switch button { padding-inline: 7px; }
