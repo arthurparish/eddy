@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,6 +17,15 @@ const output = process.argv.find(arg => arg.startsWith('--output='))?.slice(9);
 const root = await mkdtemp(path.join(os.tmpdir(), 'eddy-executor-browser-'));
 const runtime = await sitesRuntime(path.join(root, 'data'));
 const browser = await openBrowser('chrome', { logLevel: 'error' });
+// The library and editor shell are split into several chunks; identify the web
+// renderer by its contents instead of counting initial scripts.
+const assets = path.resolve(process.env.EDDY_TEST_DIST ?? 'dist', 'client/assets');
+const rendererChunks = new Set<string>();
+for (const name of (await readdir(assets)).filter(name => name.endsWith('.js'))) {
+  const text = await readFile(path.join(assets, name), 'utf8');
+  if (text.includes('eddyCapturePerspectiveLocalLayer') && text.includes('renderStillOnWeb')) rendererChunks.add(name);
+}
+assert.ok(rendererChunks.size > 0, 'Build includes an identifiable web renderer chunk.');
 const traffic: { path: string; at: number; raw: number; gzip: number; action?: string }[] = [];
 let holdCompiler = false, dependencyFailures = 0, failedDependency = '', loseAcknowledgement = false;
 const compilerWaiters: (() => void)[] = [];
@@ -105,7 +114,7 @@ try {
   const compilerLoaded = idle.some(r => r.path === '/source-compiler.js');
   // The only initially requested JS assets are bootstrap and authenticatedMain; the third is web rendering.
   const idleScripts = idle.filter(r => r.path.startsWith('/assets/') && r.path.endsWith('.js'));
-  const rendererLoaded = idleScripts.length > 2;
+  const rendererLoaded = idleScripts.some(r => rendererChunks.has(path.basename(r.path)));
   const report: any = { baseline, browser: await page.evaluate('navigator.userAgent'), idle: { windowMs: Date.now() - idleStart, compilerLoaded, rendererLoaded, assets: snapshot(idle.filter(r => !r.path.startsWith('/api/'))), requests: idle.filter(r => r.at >= idleStart && r.path.startsWith('/api/')).map(r => r.path), observations, observerSql: idleSql, observerR2: idleR2 } };
   if (!baseline) {
     assert.equal(compilerLoaded, false); assert.equal(rendererLoaded, false);
@@ -125,7 +134,7 @@ try {
   report.work = { queuedToStartMs: started.at - queuedAt, queueDetectionMs: detected!.at - queuedAt, detectedToStartMs: started.at - detected!.at };
   const submissions = traffic.filter(r => r.path.endsWith('/operation/' + id) && !r.action).length;
   assert.equal(submissions, 1);
-  const renderer = traffic.find(r => r.path.startsWith('/assets/') && r.path.endsWith('.js') && !idleScripts.some(initial => initial.path === r.path));
+  const renderer = traffic.find(r => r.path.startsWith('/assets/') && rendererChunks.has(path.basename(r.path)));
   if (!baseline) {
     assert.ok(traffic.some(r => r.path === '/source-compiler.js'), 'Queued work loads the compiler.');
     assert.ok(renderer, 'Queued work loads the renderer.');

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { Player, type PlayerRef } from '@remotion/player';
 import { AbsoluteFill, Img, useCurrentFrame, useRemotionEnvironment } from 'remotion';
 import type { CompositionDocument, CompositionElement } from './document';
-import { getElement, resolveElementPosition, resolveProperty, stackedChildElements, resolvedPerspective, perspectiveHomography, makePerspective, makeBase, isPerspectiveProperty, EFFECT_SURFACE_DIMENSION, EFFECT_SURFACE_PIXELS, EFFECT_FRAME_BYTES } from './document';
+import { getElement, resolveElementPosition, resolveProperty, stackedChildElements, resolvedPerspective, perspectiveHomography, makePerspective, makeBase, isPerspectiveProperty, isMaskProperty, EFFECT_SURFACE_DIMENSION, EFFECT_SURFACE_PIXELS, EFFECT_FRAME_BYTES } from './document';
 import { elementAncestry } from './editorViewModel';
 import { ProjectiveSurface } from './ProjectiveSurface';
 import { AnimatedText } from './AnimatedText';
@@ -147,7 +147,10 @@ const ElementNode = ({
   const width = value('width');
   const height = value('height');
   const perspective = useMemo(() => resolvedPerspective(element,frame),[element,frame]);
-  const maskImage = useMemo(() => visibility.visible && !feedbackOnly ? maskImageForElement(element, frame, width, height) : undefined, [element, frame, width, height, visibility.visible, feedbackOnly]);
+  // Moving an object does not change its local mask. Rebuild only for mask
+  // animation, edits, dimensions or visibility changes, not every playback tick.
+  const maskFrame = element.mask && element.tracks.some(track => isMaskProperty(track.property)) ? frame : 0;
+  const maskImage = useMemo(() => visibility.visible && !feedbackOnly ? maskImageForElement(element, maskFrame, width, height) : undefined, [element, maskFrame, width, height, visibility.visible, feedbackOnly]);
   if (!visibility.visible && !highlightedPath?.has(element.id) && !previewMedia) return null;
   const maskData = { 'data-eddy-radial-mask': element.mask?.type === 'radial' ? '' : undefined };
   const position = resolveElementPosition(composition, element, frame);
