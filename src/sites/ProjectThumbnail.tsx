@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { DocumentRenderer } from '../editor/DocumentRenderer';
 import type { CompositionDocument } from '../editor/document';
 import { remotionLicenseKey } from './remotionLicense';
 
@@ -20,7 +19,10 @@ export function ProjectThumbnail({ id, updatedAt }: { id: string; updatedAt: str
       const saved = await response.json() as { document: CompositionDocument; error?: string };
       if (!response.ok) throw new Error(saved.error ?? 'Preview unavailable.');
       controller.signal.throwIfAborted();
-      const { renderStillOnWeb } = await import('@remotion/web-renderer');
+      const [{renderStillOnWeb},{DocumentRenderer}]=await Promise.all([
+        import('@remotion/web-renderer'),import('../editor/DocumentRenderer')
+      ]);
+      controller.signal.throwIfAborted();
       const document = saved.document;
       const still = await renderStillOnWeb({
         composition: { id: 'eddy-project-preview', component: DocumentRenderer, width: document.width, height: document.height, fps: document.fps, durationInFrames: document.duration, defaultProps: { composition: document } },

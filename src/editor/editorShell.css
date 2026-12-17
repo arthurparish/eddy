@@ -78,7 +78,11 @@
 /* The title bar as the head of the right-hand column: brand, name and menu on the first line, the actions under them. */
 .editor-titlebar.is-side { grid-area: bar; position: relative; flex: none; flex-wrap: wrap; height: auto; row-gap: 8px; padding: 8px 46px 10px 9px; border-left: 1px solid #262c35; }
 .editor-titlebar.is-side .editor-title { flex: 1 1 0; flex-wrap: nowrap; gap: 4px; }
-.sites-editor .editor-titlebar.is-side .editor-title .project-title { flex: 1 1 auto; min-width: 0; text-align: left; }
+/* The ☰ sits in the bar's reserved right padding. A host status (Read only, Edit here, full screen) that does not fit
+   beside the project title wraps under it instead of running beneath the menu. */
+.editor-titlebar.is-side .editor-title { min-width: 0; flex-wrap: wrap; row-gap: 6px; }
+.editor-titlebar.is-side .editor-status-slot { display: flex; justify-content: flex-end; min-width: 0; max-width: 100%; margin-left: auto; }
+.sites-editor .editor-titlebar.is-side .editor-title .project-title { flex: 1 1 0; min-width: 72px; text-align: left; }
 .sites-editor.is-wide .editor-titlebar.is-side .editor-title .workspace-status.is-saved:not(:has(.agent-flag, [role=alert], button)) { display: none; }
 .editor-titlebar.is-side .editor-actions { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; margin-right: -37px; }
 .editor-titlebar.is-side .editor-actions > .action-menu-trigger { position: absolute; top: 8px; right: 9px; }
